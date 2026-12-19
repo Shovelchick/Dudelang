@@ -20,6 +20,27 @@ public static class Messages
 
     public const string ParseDepthDetailTemplate = "Nested deeper than {max} levels";
 
+    public const string UnexpectedCharacterDetailTemplate = "Unexpected character {character}";
+
+    public const string UnterminatedStringDetail = "Missing closing quote for this string";
+
+    public const string UnknownEscapeDetailTemplate = @"Unknown escape '\{character}'";
+
+    public const string UnterminatedCommentDetailTemplate =
+        "Missing V.I. LENIN for the comment opened at line {line}";
+
+    public const string UnclosedBracketDetailTemplate =
+        "Missing '{closer}' for the '{opener}' opened at line {line}";
+
+    public const string MismatchedBracketDetailTemplate =
+        "Expected '{closer}' to close the '{opener}' opened at line {line}, but found '{found}'";
+
+    public const string UnopenedBracketDetailTemplate = "Found '{closer}' with no '{opener}' to close";
+
+    public const string NumberTooLargeDetail = "Number is too large";
+
+    public const string WordAfterNumberDetailTemplate = "Unexpected '{word}' right after a number";
+
     public const string BreakContinueOutsideLoopTemplate =
         "You're not even bowling, Dude. '{keyword}' only works inside a loop.";
 
@@ -71,6 +92,42 @@ public static class Messages
     /// <summary>The source-nesting error: the general template with its own detail.</summary>
     public static string ParseDepthExceeded(int max) =>
         GeneralSyntaxError(Fill(ParseDepthDetailTemplate, ("max", Number(max))));
+
+    /// <param name="character">The character in single quotes, or its code point (<c>U+00A0</c>) when it is invisible.</param>
+    public static string UnexpectedCharacter(string character) =>
+        GeneralSyntaxError(Fill(UnexpectedCharacterDetailTemplate, ("character", character)));
+
+    public static string UnterminatedString() => GeneralSyntaxError(UnterminatedStringDetail);
+
+    /// <param name="character">What follows the backslash, or its code point when it is invisible.</param>
+    public static string UnknownEscape(string character) =>
+        GeneralSyntaxError(Fill(UnknownEscapeDetailTemplate, ("character", character)));
+
+    /// <summary>The unterminated-block-comment error, located at the opener.</summary>
+    public static string UnterminatedComment(int openerLine) =>
+        GeneralSyntaxError(Fill(UnterminatedCommentDetailTemplate, ("line", Number(openerLine))));
+
+    /// <summary>The error for a bracket still open at the end of input, located at the opener.</summary>
+    public static string UnclosedBracket(string opener, string closer, int openerLine) =>
+        GeneralSyntaxError(Fill(UnclosedBracketDetailTemplate, ("closer", closer), ("opener", opener), ("line", Number(openerLine))));
+
+    /// <summary>The error for a closer that doesn't fit the innermost open bracket, located at the closer.</summary>
+    public static string MismatchedBracket(string opener, string closer, int openerLine, string found) =>
+        GeneralSyntaxError(Fill(
+            MismatchedBracketDetailTemplate,
+            ("closer", closer),
+            ("opener", opener),
+            ("line", Number(openerLine)),
+            ("found", found)));
+
+    /// <summary>The error for a closer with nothing open, located at the closer.</summary>
+    public static string UnopenedBracket(string closer, string opener) =>
+        GeneralSyntaxError(Fill(UnopenedBracketDetailTemplate, ("closer", closer), ("opener", opener)));
+
+    public static string NumberTooLarge() => GeneralSyntaxError(NumberTooLargeDetail);
+
+    public static string WordAfterNumber(string word) =>
+        GeneralSyntaxError(Fill(WordAfterNumberDetailTemplate, ("word", word)));
 
     public static string BreakContinueOutsideLoop(string keyword) =>
         Fill(BreakContinueOutsideLoopTemplate, ("keyword", keyword));

@@ -42,6 +42,7 @@
 | 27 | Build sessions no longer pick their own reading of the spec when the choice is visible to users. They stop and ask (see §8). | §8, §9 |
 | 28 | The toolchain moves from .NET 10 to **.NET 11** (`net11.0`) and **C# 15**, at the owner's request (2026-12-19). .NET 11 is a released (GA, November 2026) Standard Term Support version, so no preview SDK or preview flags are needed. Replaces the framework part of row 5. | §2 |
 | 29 | Display rules settled during Step 2 (owner decisions, 2026-12-19): numbers never use an exponent, curly double quotes are escaped in strings shown inside lists, and a display string stops after `MaxDisplayElements` list elements and ends with `...`. | §3 Display, §3 Limits |
+| 30 | Lexical details settled during Step 3 (owner decisions, 2026-12-19): the wording and location of every lexical error, `.5` and `5.` are not numbers, only spaces and tabs are horizontal whitespace, and LF, CRLF, and CR all end a line. | §3 Lexical, §3 Errors |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -78,14 +79,14 @@
 * **Quote normalization:** Before matching, the lexer treats `’` (U+2019) and `‘` (U+2018) as `'`. It accepts `“` (U+201C) and `”` (U+201D) as string delimiters, just like `"`. Characters *inside* string literals are never changed.
 * **Mixed string delimiters:** A string opens with `"`, `“`, or `”` and closes at the first unescaped `"`, `“`, or `”`, whichever kind it is. So `"Hello World”`, `“Hello World"`, and `“Hello World”` are all the string `Hello World`. To put a literal double quote of any kind inside a string, escape it: `\"`, `\“`, or `\”`.
 * **Optional commas in phrases:** Where a phrase contains a comma (`ALL RIGHT, PLAN B`, `WELP, THAT ABOUT DOES HER`, `FUCK IT, LET'S GO BOWLING`, `THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES`), that comma is optional. At most **one** comma may appear there, with any spaces or tabs before or after it. `ALL RIGHT, PLAN B`, `ALL RIGHT PLAN B`, `ALL RIGHT , PLAN B`, and `ALL RIGHT,PLAN B` all match. `ALL RIGHT,, PLAN B` does not match the phrase, which leads to a syntax error.
-* **Statement separation:** Newlines end statements. Blank lines and leading/trailing horizontal whitespace are ignored. Assignment is a statement, not an expression, so assignments never nest.
+* **Statement separation:** Newlines end statements. A line ends with LF, CRLF, or a lone CR. Blank lines and leading/trailing horizontal whitespace are ignored. Only spaces and tabs are horizontal whitespace; any other space character, such as a non-breaking space (U+00A0), is an unexpected character. Assignment is a statement, not an expression, so assignments never nest.
 * **Line continuation inside brackets:** While the lexer is inside `(` … `)` or `[` … `]`, newlines are whitespace and produce no `Newline` token. The lexer keeps a **stack** of open brackets (type and position), not just a count. A closing bracket that doesn't match the innermost open one (`[1, 2)`) is a syntax error at the closer, and so is a closer with nothing open.
 * **Comments:**
   * Single-line: `DONNY:` ignores everything until the end of the line. It can start wherever a token can start.
   * Multi-line: `I AM THE WALRUS` … `V.I. LENIN` ignores everything between and including the delimiters. Block comments **do not nest**. An unterminated block comment is a syntax error.
   * A comment always **ends a phrase**. Words on opposite sides of a comment are never joined into one keyword, so `KEEP ROLLING I AM THE WALRUS x V.I. LENIN WHILE FAR OUT` is not a `while` loop.
 * **Literals:**
-  * Numbers: 64-bit floating-point (`double`). Both integers (`42`) and decimals (`3.14`) are allowed. They are parsed with `CultureInfo.InvariantCulture` (`.` is always the decimal separator). There is no exponent syntax in v0.1. A literal too large to represent as a finite `double` is a syntax error. (Arithmetic may still produce `Infinity` at runtime.)
+  * Numbers: 64-bit floating-point (`double`). Both integers (`42`) and decimals (`3.14`) are allowed. They are parsed with `CultureInfo.InvariantCulture` (`.` is always the decimal separator). A decimal point needs a digit on both sides, so `.5` and `5.` are syntax errors. There is no exponent syntax in v0.1. A letter or underscore can't directly follow a number (`1e3`, `5PLUS 3`, and `12abc` are syntax errors). A literal too large to represent as a finite `double` is a syntax error. (Arithmetic may still produce `Infinity` at runtime.)
   * Strings: Double-quoted (see mixed delimiters above) with escape sequences `\n`, `\r`, `\t`, `\"`, `\“`, `\”`, `\\`. An unknown escape or an unterminated string is a syntax error. Strings cannot span lines.
   * Booleans & Null: `FAR OUT` (`true`), `BUMMER` (`false`), `NOSSING` (`null`).
   * Lists: `OUR MOST MODESTLY PRICED RECEPTACLE [expr, ...]` or `[expr, ...]`. A trailing comma is allowed (also in call arguments and function parameters).
@@ -299,6 +300,20 @@ Every diagnostic has a `SourceSpan` (`Line`, `Column`, `Length`, all 1-based exc
 **Syntax errors (reported before anything runs):**
 
 * **General syntax error:** `Smokey, this is not 'Nam. This is Dudelang. There are rules. ({detail})`. This covers unexpected tokens and characters, unterminated strings and block comments, bad escapes, mismatched brackets, number literals too large to represent, misplaced bookends, chained comparisons, bare non-call expression statements, duplicate parameters, and source nested deeper than `MaxParseDepth` (detail `Nested deeper than {max} levels`).
+* **Lexical errors:** the general template with one of these details:
+
+  | Problem | Detail | Located at |
+  | --- | --- | --- |
+  | Unexpected character | `Unexpected character '@'`, or its code point if it is invisible (`Unexpected character U+00A0`) | The character |
+  | Unterminated string | `Missing closing quote for this string` | The opening quote |
+  | Unknown escape | `Unknown escape '\q'` | The backslash |
+  | Unterminated block comment | `Missing V.I. LENIN for the comment opened at line {line}` | `I AM THE WALRUS` |
+  | Bracket never closed | `Missing ']' for the '[' opened at line {line}` | The opening bracket |
+  | Mismatched closing bracket | `Expected ']' to close the '[' opened at line {line}, but found ')'` | The closing bracket |
+  | Closing bracket with nothing open | `Found ')' with no '(' to close` | The closing bracket |
+  | Number literal too large | `Number is too large` | The number |
+  | Word touching a number | `Unexpected 'PLUS' right after a number` | The word |
+
 * **Unterminated block:** the general template with detail `Missing SHUT THE FUCK UP DONNY for the block opened at line {line}`, located at the opener.
 * **Break/continue outside a loop:** `You're not even bowling, Dude. '{keyword}' only works inside a loop.`
 * **Return outside a function:** `This is a very complicated case, Maude. '{keyword}' only works inside a function.`

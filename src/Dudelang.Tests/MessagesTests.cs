@@ -14,6 +14,15 @@ public class MessagesTests
         Assert.Equal("Smokey, this is not 'Nam. This is Dudelang. There are rules. ({detail})", Messages.GeneralSyntaxErrorTemplate);
         Assert.Equal("Missing SHUT THE FUCK UP DONNY for the block opened at line {line}", Messages.UnterminatedBlockDetailTemplate);
         Assert.Equal("Nested deeper than {max} levels", Messages.ParseDepthDetailTemplate);
+        Assert.Equal("Unexpected character {character}", Messages.UnexpectedCharacterDetailTemplate);
+        Assert.Equal("Missing closing quote for this string", Messages.UnterminatedStringDetail);
+        Assert.Equal("Unknown escape '\\{character}'", Messages.UnknownEscapeDetailTemplate);
+        Assert.Equal("Missing V.I. LENIN for the comment opened at line {line}", Messages.UnterminatedCommentDetailTemplate);
+        Assert.Equal("Missing '{closer}' for the '{opener}' opened at line {line}", Messages.UnclosedBracketDetailTemplate);
+        Assert.Equal("Expected '{closer}' to close the '{opener}' opened at line {line}, but found '{found}'", Messages.MismatchedBracketDetailTemplate);
+        Assert.Equal("Found '{closer}' with no '{opener}' to close", Messages.UnopenedBracketDetailTemplate);
+        Assert.Equal("Number is too large", Messages.NumberTooLargeDetail);
+        Assert.Equal("Unexpected '{word}' right after a number", Messages.WordAfterNumberDetailTemplate);
         Assert.Equal("You're not even bowling, Dude. '{keyword}' only works inside a loop.", Messages.BreakContinueOutsideLoopTemplate);
         Assert.Equal("This is a very complicated case, Maude. '{keyword}' only works inside a function.", Messages.ReturnOutsideFunctionTemplate);
         Assert.Equal("Were you listening to the Dude's story, Donny? '{name}' has no frame of reference.", Messages.UndefinedVariableTemplate);

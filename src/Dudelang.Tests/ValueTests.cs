@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using Dudelang.Core.Diagnostics;
 using Dudelang.Core.Runtime;
+using static Dudelang.Tests.TestCultures;
 
 namespace Dudelang.Tests;
 
@@ -9,7 +10,7 @@ public class ValueTests
 {
     private const string NestingDepth128Message = "Nothing is fucked?! Maximum nesting depth (128) exceeded.";
 
-    public static TheoryData<string> Cultures => ["", "de-DE", "fr-FR", "tr-TR"];
+    public static TheoryData<string> Cultures => TestCultures.All;
 
     private static DudeNumber Num(double value) => new(value);
 
@@ -27,24 +28,6 @@ public class ValueTests
         }
 
         return list;
-    }
-
-    private static void InCulture(string name, Action action)
-    {
-        var originalCulture = CultureInfo.CurrentCulture;
-        var originalUiCulture = CultureInfo.CurrentUICulture;
-        try
-        {
-            var culture = CultureInfo.GetCultureInfo(name);
-            CultureInfo.CurrentCulture = culture;
-            CultureInfo.CurrentUICulture = culture;
-            action();
-        }
-        finally
-        {
-            CultureInfo.CurrentCulture = originalCulture;
-            CultureInfo.CurrentUICulture = originalUiCulture;
-        }
     }
 
     // ---------------------------------------------------------------- truthiness
