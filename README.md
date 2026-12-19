@@ -4,8 +4,8 @@
 
 > [!WARNING]
 > Dudelang is in early development. The repository currently contains the
-> solution scaffold, diagnostics, and runtime value model only. There is no
-> lexer, parser, or interpreter yet, and `.dude` programs cannot be run.
+> solution scaffold, diagnostics, runtime value model, and lexer only. There is
+> no parser or interpreter yet, and `.dude` programs cannot be run.
 
 ***
 
@@ -64,7 +64,7 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 |------|-------|-------|
 | 1 | Solution scaffold and CI | Done |
 | 2 | Diagnostics and runtime value model | Done, reviewed |
-| 3 | Lexer and multi-word phrase table | Not started |
+| 3 | Lexer and multi-word phrase table | Done |
 | 4 | AST, printer, and parser | Not started |
 | 5A-5C | Interpreter | Not started |
 | 6 onward | Standard library, CLI, REPL, examples, language reference, hardening | Not started |
@@ -74,8 +74,13 @@ What exists today:
 * `Dudelang.Core`: source spans, themed diagnostics and exceptions, the message
   templates, evaluation limits, and the runtime value model (numbers, strings,
   Booleans, lists) with display, truthiness, and cycle-safe equality.
+* A lexer that turns source text into tokens: case-insensitive multi-word
+  phrases matched longest-first (with optional commas and curly apostrophes),
+  both comment styles, strings with straight or curly quotes, numbers, symbols,
+  and bracket tracking. Bad source never throws; every lexical error is
+  collected with its exact location.
 * `Dudelang.Cli`: an empty entry point.
-* `Dudelang.Tests`: xUnit v3 tests for the above.
+* `Dudelang.Tests`: xUnit v3 tests for the above, including phrase-table self-checks and a randomized lexer fuzz test.
 * CI on Linux, Windows, and macOS for every pull request.
 
 ## Build from source

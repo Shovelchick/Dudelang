@@ -20,7 +20,8 @@
 
 Version 0.1.0.0 is the in-development foundation of Dudelang. It is not published,
 and no `.dude` program can be run yet. It covers Step 1 (solution scaffold and
-CI) and Step 2 (diagnostics and runtime value model, with its review) of the
+CI), Step 2 (diagnostics and runtime value model, with its review), and Step 3
+(lexer and phrase table) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
 
 ## Source code
@@ -31,7 +32,9 @@ CI) and Step 2 (diagnostics and runtime value model, with its review) of the
 * Themed diagnostics in `Dudelang.Core`: `SourceSpan`, `DudeError`, `DudeException` (with syntax and runtime variants), and `Messages`, which holds every message template from the plan.
 * `DudeLimits`, the evaluation limits for nesting depth and display size.
 * The `DudeValue` hierarchy (numbers, strings, Booleans, lists) with display, truthiness, and cycle-safe, depth-limited `ValueEquals`.
-* Tests for diagnostics, messages, and values.
+* The lexer in `Dudelang.Core/Lexing`: `Lexer`, `Token`, `TokenType`, `LexResult`, and `PhraseTable`. It matches multi-word phrases longest-first and case-insensitively, accepts optional commas and curly apostrophes, handles both comment styles and strings with mixed straight or curly double quotes, reads numbers and symbols, and tracks open brackets so the REPL can tell when input is incomplete.
+* Themed messages for every lexical error, each reported at an exact location.
+* Tests for diagnostics, messages, values, the lexer, and the phrase table, including a randomized fuzz test.
 
 ### Changed
 
@@ -40,6 +43,11 @@ CI) and Step 2 (diagnostics and runtime value model, with its review) of the
   * Numbers always display as plain digits, never with an exponent.
   * Curly double quotes inside strings shown within a list are escaped.
   * A list's display stops after 10,000 elements and ends with `...`.
+* Lexical rules decided during Step 3:
+  * `.5` and `5.` are syntax errors; a decimal point needs a digit on both sides.
+  * Only spaces and tabs are horizontal whitespace. Other space characters, such as a non-breaking space, are unexpected characters.
+  * LF, CRLF, and a lone CR all end a line.
+  * Lexical errors use the general themed syntax-error message with a specific detail (see the plan, section 3).
 
 ### Fixed
 
@@ -53,7 +61,7 @@ None.
 
 ## Known issues
 
-None recorded. The lexer, parser, interpreter, CLI, and REPL are not built yet.
+None recorded. The parser, interpreter, CLI, and REPL are not built yet.
 
 ## Repository
 
