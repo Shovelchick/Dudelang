@@ -41,6 +41,26 @@ public static class Messages
 
     public const string WordAfterNumberDetailTemplate = "Unexpected '{word}' right after a number";
 
+    public const string UnexpectedTokenDetailTemplate = "Expected {expected}, but found {found}";
+
+    public const string ChainedComparisonDetail = "Comparisons can't be chained";
+
+    public const string BareExpressionDetail = "Only a call can stand alone as a statement";
+
+    public const string DuplicateParameterDetailTemplate = "Duplicate parameter '{name}'";
+
+    public const string MisplacedProgramStartDetail =
+        "'THIS STORY I'M ABOUT TO UNFOLD' must be the first statement";
+
+    public const string MisplacedProgramEndDetail =
+        "'WELP, THAT ABOUT DOES HER' must be the last statement";
+
+    public const string UnopenedBlockDetail = "Found 'SHUT THE FUCK UP DONNY' with no block to close";
+
+    public const string StrayBranchDetailTemplate = "Found '{keyword}' with no '{opener}' waiting for it";
+
+    public const string NestedTooDeeplyDetail = "Nested too deeply";
+
     public const string BreakContinueOutsideLoopTemplate =
         "You're not even bowling, Dude. '{keyword}' only works inside a loop.";
 
@@ -128,6 +148,32 @@ public static class Messages
 
     public static string WordAfterNumber(string word) =>
         GeneralSyntaxError(Fill(WordAfterNumberDetailTemplate, ("word", word)));
+
+    /// <param name="expected">What would have been valid: <c>a value</c>, or a phrase in single quotes.</param>
+    /// <param name="found">What was there instead, in the same form.</param>
+    public static string UnexpectedToken(string expected, string found) =>
+        GeneralSyntaxError(Fill(UnexpectedTokenDetailTemplate, ("expected", expected), ("found", found)));
+
+    public static string ChainedComparison() => GeneralSyntaxError(ChainedComparisonDetail);
+
+    public static string BareExpression() => GeneralSyntaxError(BareExpressionDetail);
+
+    public static string DuplicateParameter(string name) =>
+        GeneralSyntaxError(Fill(DuplicateParameterDetailTemplate, ("name", name)));
+
+    public static string MisplacedProgramStart() => GeneralSyntaxError(MisplacedProgramStartDetail);
+
+    public static string MisplacedProgramEnd() => GeneralSyntaxError(MisplacedProgramEndDetail);
+
+    /// <summary>The error for a block terminator with nothing open.</summary>
+    public static string UnopenedBlock() => GeneralSyntaxError(UnopenedBlockDetail);
+
+    /// <summary>The error for an else, else-if, or catch that no open block can take.</summary>
+    public static string StrayBranch(string keyword, string opener) =>
+        GeneralSyntaxError(Fill(StrayBranchDetailTemplate, ("keyword", keyword), ("opener", opener)));
+
+    /// <summary>The error when the host stack runs low before the source-nesting limit is reached.</summary>
+    public static string NestedTooDeeply() => GeneralSyntaxError(NestedTooDeeplyDetail);
 
     public static string BreakContinueOutsideLoop(string keyword) =>
         Fill(BreakContinueOutsideLoopTemplate, ("keyword", keyword));

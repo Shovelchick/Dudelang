@@ -210,38 +210,13 @@ public abstract class DudeValue
     private static string DisplayScalar(DudeValue value, bool quoteStrings) => value switch
     {
         DudeNumber number => DudeNumber.Format(number.Value),
-        DudeString text => quoteStrings ? Quote(text.Value) : text.Value,
+        DudeString text => quoteStrings ? DudeString.Quote(text.Value) : text.Value,
         DudeBool boolean => boolean.Value ? "FAR OUT" : "BUMMER",
         DudeNull => "NOSSING",
         DudeFunction function => $"<function {function.Name}>",
         DudeBuiltIn builtIn => $"<built-in {builtIn.Name}>",
         _ => throw new InvalidOperationException($"Unhandled value type {value.GetType().Name}."),
     };
-
-    // Strings inside lists are shown with the same escapes the lexer accepts, so the output reads back
-    // as a literal. Both curly double quotes are escaped as well because either one can close a string.
-    private static string Quote(string text)
-    {
-        var builder = new StringBuilder(text.Length + 2);
-        builder.Append('"');
-        foreach (var c in text)
-        {
-            switch (c)
-            {
-                case '"': builder.Append("\\\""); break;
-                case '\u201C': builder.Append("\\\u201C"); break;
-                case '\u201D': builder.Append("\\\u201D"); break;
-                case '\\': builder.Append("\\\\"); break;
-                case '\n': builder.Append("\\n"); break;
-                case '\r': builder.Append("\\r"); break;
-                case '\t': builder.Append("\\t"); break;
-                default: builder.Append(c); break;
-            }
-        }
-
-        builder.Append('"');
-        return builder.ToString();
-    }
 }
 
 /// <summary>A 64-bit floating-point number.</summary>
@@ -334,6 +309,33 @@ public sealed class DudeString : DudeValue
     public string Value { get; }
 
     public override bool IsTruthy() => Value.Length > 0;
+
+    /// <summary>
+    /// The text as a string literal, with the same escapes the lexer accepts, so the output reads back.
+    /// Both curly double quotes are escaped as well because either one can close a string.
+    /// </summary>
+    internal static string Quote(string text)
+    {
+        var builder = new StringBuilder(text.Length + 2);
+        builder.Append('"');
+        foreach (var c in text)
+        {
+            switch (c)
+            {
+                case '"': builder.Append("\\\""); break;
+                case '\u201C': builder.Append("\\\u201C"); break;
+                case '\u201D': builder.Append("\\\u201D"); break;
+                case '\\': builder.Append("\\\\"); break;
+                case '\n': builder.Append("\\n"); break;
+                case '\r': builder.Append("\\r"); break;
+                case '\t': builder.Append("\\t"); break;
+                default: builder.Append(c); break;
+            }
+        }
+
+        builder.Append('"');
+        return builder.ToString();
+    }
 }
 
 /// <summary>FAR OUT or BUMMER. Use <see cref="True"/>, <see cref="False"/> or <see cref="From"/>.</summary>

@@ -150,6 +150,9 @@ public static class PhraseTable
         new(new("MODULO"), TokenType.Modulo),
     ]);
 
+    private static readonly Dictionary<TokenType, string> Spellings =
+        Keywords.ToDictionary(keyword => keyword.Type, keyword => keyword.Phrase.Text);
+
     /// <summary>Starts a comment that runs to the end of the line.</summary>
     public static Phrase LineComment { get; } = new("DONNY:");
 
@@ -158,6 +161,9 @@ public static class PhraseTable
 
     /// <summary>Ends a block comment.</summary>
     public static Phrase BlockCommentEnd { get; } = new("V.I. LENIN");
+
+    /// <summary>The canonical spelling of a keyword, for error messages.</summary>
+    internal static string SpellingOf(TokenType keyword) => Spellings[keyword];
 
     /// <summary>
     /// Straightens curly apostrophes so phrases can be compared. Characters are swapped one for one, so
