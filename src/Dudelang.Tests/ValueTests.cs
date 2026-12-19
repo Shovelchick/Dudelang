@@ -666,7 +666,7 @@ public class ValueTests
     [Fact]
     public void ToDisplayString_WhenTheHostStackRunsLow_RaisesTheNestingDepthGuard()
     {
-        var exception = RunWithAlmostNoStackLeft(() => Assert.Throws<DudeRuntimeException>(() => Nest(100).ToDisplayString()));
+        var exception = SmallStack.RunWithAlmostNoneLeft(() => Assert.Throws<DudeRuntimeException>(() => Nest(100).ToDisplayString()));
 
         Assert.Equal(NestingDepth128Message, exception.Message);
     }
@@ -674,57 +674,9 @@ public class ValueTests
     [Fact]
     public void ValueEquals_WhenTheHostStackRunsLow_RaisesTheNestingDepthGuard()
     {
-        var exception = RunWithAlmostNoStackLeft(
+        var exception = SmallStack.RunWithAlmostNoneLeft(
             () => Assert.Throws<DudeRuntimeException>(() => DudeValue.ValueEquals(Nest(100), Nest(100))));
 
         Assert.Equal(NestingDepth128Message, exception.Message);
-    }
-
-    /// <summary>
-    /// Runs <paramref name="action"/> on a small-stack thread after recursing until
-    /// <see cref="RuntimeHelpers.TryEnsureSufficientExecutionStack"/> says the stack is nearly spent.
-    /// </summary>
-    private static T RunWithAlmostNoStackLeft<T>(Func<T> action)
-    {
-        T? result = default;
-        Exception? failure = null;
-
-        var thread = new Thread(
-            () =>
-            {
-                try
-                {
-                    result = ConsumeStackThenRun(action);
-                }
-                catch (Exception e)
-                {
-                    failure = e;
-                }
-            },
-            maxStackSize: 1024 * 1024);
-        thread.Start();
-        thread.Join();
-
-        if (failure is not null)
-        {
-            throw new InvalidOperationException("The small-stack thread failed.", failure);
-        }
-
-        return result!;
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static T ConsumeStackThenRun<T>(Func<T> action)
-    {
-        if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
-        {
-            return action();
-        }
-
-        Span<byte> padding = stackalloc byte[512];
-        padding[0] = 1;
-        var value = ConsumeStackThenRun(action);
-        GC.KeepAlive(padding.ToArray());
-        return value;
     }
 }

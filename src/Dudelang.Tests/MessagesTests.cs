@@ -23,6 +23,15 @@ public class MessagesTests
         Assert.Equal("Found '{closer}' with no '{opener}' to close", Messages.UnopenedBracketDetailTemplate);
         Assert.Equal("Number is too large", Messages.NumberTooLargeDetail);
         Assert.Equal("Unexpected '{word}' right after a number", Messages.WordAfterNumberDetailTemplate);
+        Assert.Equal("Expected {expected}, but found {found}", Messages.UnexpectedTokenDetailTemplate);
+        Assert.Equal("Comparisons can't be chained", Messages.ChainedComparisonDetail);
+        Assert.Equal("Only a call can stand alone as a statement", Messages.BareExpressionDetail);
+        Assert.Equal("Duplicate parameter '{name}'", Messages.DuplicateParameterDetailTemplate);
+        Assert.Equal("'THIS STORY I'M ABOUT TO UNFOLD' must be the first statement", Messages.MisplacedProgramStartDetail);
+        Assert.Equal("'WELP, THAT ABOUT DOES HER' must be the last statement", Messages.MisplacedProgramEndDetail);
+        Assert.Equal("Found 'SHUT THE FUCK UP DONNY' with no block to close", Messages.UnopenedBlockDetail);
+        Assert.Equal("Found '{keyword}' with no '{opener}' waiting for it", Messages.StrayBranchDetailTemplate);
+        Assert.Equal("Nested too deeply", Messages.NestedTooDeeplyDetail);
         Assert.Equal("You're not even bowling, Dude. '{keyword}' only works inside a loop.", Messages.BreakContinueOutsideLoopTemplate);
         Assert.Equal("This is a very complicated case, Maude. '{keyword}' only works inside a function.", Messages.ReturnOutsideFunctionTemplate);
         Assert.Equal("Were you listening to the Dude's story, Donny? '{name}' has no frame of reference.", Messages.UndefinedVariableTemplate);

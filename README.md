@@ -4,8 +4,8 @@
 
 > [!WARNING]
 > Dudelang is in early development. The repository currently contains the
-> solution scaffold, diagnostics, runtime value model, and lexer only. There is
-> no parser or interpreter yet, and `.dude` programs cannot be run.
+> solution scaffold, diagnostics, runtime value model, lexer, and parser only.
+> There is no interpreter yet, and `.dude` programs cannot be run.
 
 ***
 
@@ -65,7 +65,7 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 1 | Solution scaffold and CI | Done |
 | 2 | Diagnostics and runtime value model | Done, reviewed |
 | 3 | Lexer and multi-word phrase table | Done |
-| 4 | AST, printer, and parser | Not started |
+| 4 | AST, printer, and parser | Done |
 | 5A-5C | Interpreter | Not started |
 | 6 onward | Standard library, CLI, REPL, examples, language reference, hardening | Not started |
 
@@ -79,8 +79,12 @@ What exists today:
   both comment styles, strings with straight or curly quotes, numbers, symbols,
   and bracket tracking. Bad source never throws; every lexical error is
   collected with its exact location.
+* A recursive-descent parser that turns tokens into an immutable syntax tree,
+  following the grammar in the plan. It reports every bad statement at once and
+  can tell unfinished input from invalid input. `AstPrinter` writes the tree in
+  one canonical text format.
 * `Dudelang.Cli`: an empty entry point.
-* `Dudelang.Tests`: xUnit v3 tests for the above, including phrase-table self-checks and a randomized lexer fuzz test.
+* `Dudelang.Tests`: xUnit v3 tests for the above, including phrase-table self-checks and randomized lexer and parser fuzz tests.
 * CI on Linux, Windows, and macOS for every pull request.
 
 ## Build from source

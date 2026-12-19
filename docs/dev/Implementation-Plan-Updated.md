@@ -43,6 +43,7 @@
 | 28 | The toolchain moves from .NET 10 to **.NET 11** (`net11.0`) and **C# 15**, at the owner's request (2026-12-19). .NET 11 is a released (GA, November 2026) Standard Term Support version, so no preview SDK or preview flags are needed. Replaces the framework part of row 5. | §2 |
 | 29 | Display rules settled during Step 2 (owner decisions, 2026-12-19): numbers never use an exponent, curly double quotes are escaped in strings shown inside lists, and a display string stops after `MaxDisplayElements` list elements and ends with `...`. | §3 Display, §3 Limits |
 | 30 | Lexical details settled during Step 3 (owner decisions, 2026-12-19): the wording and location of every lexical error, `.5` and `5.` are not numbers, only spaces and tabs are horizontal whitespace, and LF, CRLF, and CR all end a line. | §3 Lexical, §3 Errors |
+| 31 | Parser details settled during Step 4 (owner decisions, 2026-12-19): the wording and location of every parser error, every bad statement is reported at once, only the innermost of several unclosed blocks is reported, keywords in errors use their canonical spelling, and `(f(1))` may stand alone as a statement. Step 4 also fixed the `AstPrinter` format. | §3 Grammar, §3 Errors, §4 Detail 5 |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -224,7 +225,7 @@ list           = [ "OUR MOST MODESTLY PRICED RECEPTACLE" ] ,
 prefixedCall   = "IT'S YOUR ROLL" , ( IDENT | "(" , expression , ")" ) , arguments ;
 ```
 
-Notes: binary operators are left-associative and parsed with loops, not recursion. A callee can be any postfix expression (`f(1)(2)` and `fns[0](3)` are fine); the `IT'S YOUR ROLL` prefix takes an identifier or a parenthesized expression, and postfix operators may follow its argument list. The index target of an assignment is one level deep in v0.1.
+Notes: binary operators are left-associative and parsed with loops, not recursion. A callee can be any postfix expression (`f(1)(2)` and `fns[0](3)` are fine); the `IT'S YOUR ROLL` prefix takes an identifier or a parenthesized expression, and postfix operators may follow its argument list. The index target of an assignment is one level deep in v0.1. Parentheses only group and leave no node in the tree, so `(f(1))` is a call and may stand alone as a statement.
 
 **Accepted examples** (grouping shown with parentheses; Step 4 fixes the exact `AstPrinter` format):
 
@@ -314,9 +315,25 @@ Every diagnostic has a `SourceSpan` (`Line`, `Column`, `Length`, all 1-based exc
   | Number literal too large | `Number is too large` | The number |
   | Word touching a number | `Unexpected 'PLUS' right after a number` | The word |
 
-* **Unterminated block:** the general template with detail `Missing SHUT THE FUCK UP DONNY for the block opened at line {line}`, located at the opener.
+* **Parser errors:** the general template with one of these details:
+
+  | Problem | Detail | Located at |
+  | --- | --- | --- |
+  | Wrong or missing token | `Expected {expected}, but found {found}`, such as `Expected a value, but found 'PLUS'`. `{expected}` is `a value`, `a name`, `a statement`, `the end of the line`, or the phrase or symbol in quotes. `{found}` is the token in quotes, `the end of the line`, or `the end of the input` | The token found |
+  | Chained equality or comparison | `Comparisons can't be chained` | The second operator |
+  | Bare expression that isn't a call | `Only a call can stand alone as a statement` | The start of the statement |
+  | Duplicate parameter | `Duplicate parameter '{name}'` | The repeated name |
+  | Misplaced start bookend | `'THIS STORY I'M ABOUT TO UNFOLD' must be the first statement` | The bookend |
+  | Misplaced end bookend | `'WELP, THAT ABOUT DOES HER' must be the last statement` | The bookend |
+  | Terminator with nothing open | `Found 'SHUT THE FUCK UP DONNY' with no block to close` | The terminator |
+  | Stray `else`, `else if`, or `catch` | `Found '{keyword}' with no '{opener}' waiting for it` | The stray phrase |
+  | Host stack runs low while parsing | `Nested too deeply` | Where parsing stopped |
+
+* **Unterminated block:** the general template with detail `Missing SHUT THE FUCK UP DONNY for the block opened at line {line}`, located at the opener. When several blocks are open at the end of the input, only the innermost is reported. A branch or `catch` that belongs to a block further out also ends the blocks inside it, which are then unterminated.
 * **Break/continue outside a loop:** `You're not even bowling, Dude. '{keyword}' only works inside a loop.`
 * **Return outside a function:** `This is a very complicated case, Maude. '{keyword}' only works inside a function.`
+
+**Reporting syntax errors:** every bad statement is reported, in source order. After an error the rest of that line is skipped, and the body of a block with a bad first line still belongs to that block. Nesting past `MaxParseDepth` stops parsing. If the lexer found errors, only those are reported, except that an unclosed bracket or comment is reported together with any parser errors before the end of the input. Keyword phrases in messages (`{keyword}`, `{expected}`, `{found}`) always use their canonical spelling, however they were typed; symbols, names, and literals appear as written.
 
 **Runtime errors (`DudeRuntimeException`, catchable):**
 
@@ -521,6 +538,20 @@ docs/man/
    * Tests: recursion to depth 500 and exactly 512 succeeds, depth 513 yields the guard message, and a normal recursion right after the guard error succeeds again, all run under xUnit. Parse depth 256 parses and 257 fails. A list nested 128 deep displays and 129 raises the nesting-depth guard. `--ast` gets its own deep-nesting test.
 5. **AST and value equality:**
    * Record equality compares collections by reference, so tests never compare ASTs with `Assert.Equal(recordA, recordB)`. They compare `AstPrinter.Print(ast)` against an expected S-expression string. `--ast` prints the same format.
+   * The format is one S-expression per statement, with bodies indented two spaces, `\n` line breaks on every platform, and no final line break. Operators print as their symbols (`-` with one operand is unary minus), names print bare, strings print quoted with escapes, and the fixed values print as `#true`, `#false`, and `#null` because `true` is a valid name. Bookends, parentheses, and which spelling was used don't show. For example:
+
+     ```text
+     (program
+       (function f (a b)
+         (if
+           (when (== a 0)
+             (return b))
+           (else
+             (return (call f (- a 1) b)))))
+       (assign-index x 0 (call f 1 2)))
+     ```
+
+     The other forms are `var`, `const`, `assign`, `print`, `while`, `for-each`, `break`, `continue`, `(try (do ...) (catch e ...))`, `throw`, `assert`, `append`, `list`, `index`, and `(read-line)`.
    * `DudeValue` is a sealed class hierarchy with explicit `DudeValue.ValueEquals(a, b)` (cycle-safe, as in §3). Built-in record equality isn't used for values.
 6. **CLI and REPL (`CliApp`, `Repl`):**
    * `CliApp.Run(string[] args, TextReader stdin, TextWriter stdout, TextWriter stderr)` returns the exit code. `Program.Main` only wires up the real console.

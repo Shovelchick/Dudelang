@@ -26,12 +26,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Lexer and multi-word phrase table: longest-match, case-insensitive phrases with optional commas and curly apostrophes, both comment styles, strings with straight or curly double quotes, numbers, and bracket tracking. Source with errors never throws; every lexical error is collected with an exact location.
 - Themed messages for each lexical error (unexpected character, unterminated string, unknown escape, unterminated block comment, and unclosed, mismatched or unmatched brackets).
 - Lexer and phrase-table tests, including a randomized fuzz test.
+- Syntax tree, recursive-descent parser, and `AstPrinter`, covering the full v0.1 grammar. Source with errors never throws; every bad statement is reported with its location, and unfinished input is told apart from invalid input.
+- Themed messages for each parser error (unexpected tokens, chained comparisons, bare expressions, duplicate parameters, misplaced bookends, and stray block keywords).
+- Parser and printer tests, including nesting-limit boundaries and a randomized token test.
 
 ### Changed
 
 - Toolchain moved to .NET 11 and C# 15, with the SDK pinned in `global.json`.
 
 - Lexical rules settled in Step 3: `.5` and `5.` are not numbers, a letter or underscore directly after a number (such as `12abc`) is an error, only spaces and tabs count as horizontal whitespace (a non-breaking space is an unexpected character), and LF, CRLF, and CR all end a line.
+- Parser rules settled in Step 4: every bad statement is reported at once, only the innermost of several unclosed blocks is reported, keywords in errors use their canonical spelling, and a call in parentheses may stand alone as a statement.
 
 ### Fixed
 

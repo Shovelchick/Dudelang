@@ -20,8 +20,8 @@
 
 Version 0.1.0.0 is the in-development foundation of Dudelang. It is not published,
 and no `.dude` program can be run yet. It covers Step 1 (solution scaffold and
-CI), Step 2 (diagnostics and runtime value model, with its review), and Step 3
-(lexer and phrase table) of the
+CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
+(lexer and phrase table), and Step 4 (syntax tree, printer, and parser) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
 
 ## Source code
@@ -34,7 +34,9 @@ CI), Step 2 (diagnostics and runtime value model, with its review), and Step 3
 * The `DudeValue` hierarchy (numbers, strings, Booleans, lists) with display, truthiness, and cycle-safe, depth-limited `ValueEquals`.
 * The lexer in `Dudelang.Core/Lexing`: `Lexer`, `Token`, `TokenType`, `LexResult`, and `PhraseTable`. It matches multi-word phrases longest-first and case-insensitively, accepts optional commas and curly apostrophes, handles both comment styles and strings with mixed straight or curly double quotes, reads numbers and symbols, and tracks open brackets so the REPL can tell when input is incomplete.
 * Themed messages for every lexical error, each reported at an exact location.
-* Tests for diagnostics, messages, values, the lexer, and the phrase table, including a randomized fuzz test.
+* The parser in `Dudelang.Core/Parsing`: `Parser`, `ParseResult`, the `Expr` and `Stmt` syntax tree, and `AstPrinter`. It follows the grammar in the plan, limits source nesting to 256 levels, and tells the REPL when input is unfinished rather than invalid.
+* Themed messages for every parser error, each reported at an exact location.
+* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, and the printer, including randomized tests.
 
 ### Changed
 
@@ -48,6 +50,11 @@ CI), Step 2 (diagnostics and runtime value model, with its review), and Step 3
   * Only spaces and tabs are horizontal whitespace. Other space characters, such as a non-breaking space, are unexpected characters.
   * LF, CRLF, and a lone CR all end a line.
   * Lexical errors use the general themed syntax-error message with a specific detail (see the plan, section 3).
+* Parser rules decided during Step 4:
+  * Every bad statement is reported at once. If the lexer found errors, only those are shown.
+  * When several blocks are left open, only the innermost one is reported.
+  * Keywords in error messages use their canonical spelling, however they were typed.
+  * A call in parentheses, such as `(f(1))`, may stand alone as a statement.
 
 ### Fixed
 
@@ -61,7 +68,7 @@ None.
 
 ## Known issues
 
-None recorded. The parser, interpreter, CLI, and REPL are not built yet.
+None recorded. The interpreter, CLI, and REPL are not built yet.
 
 ## Repository
 
