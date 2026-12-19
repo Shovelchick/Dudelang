@@ -19,9 +19,10 @@
 ## About this release
 
 Version 0.1.0.0 is the in-development foundation of Dudelang. It is not published,
-and no `.dude` program can be run yet. It covers Step 1 (solution scaffold and
+and no `.dude` file can be run yet. It covers Step 1 (solution scaffold and
 CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
-(lexer and phrase table), and Step 4 (syntax tree, printer, and parser) of the
+(lexer and phrase table), Step 4 (syntax tree, printer, and parser), and Step 5A
+(interpreter for variables, expressions, and statements) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
 
 ## Source code
@@ -37,7 +38,9 @@ CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 * The parser in `Dudelang.Core/Parsing`: `Parser`, `ParseResult`, the `Expr` and `Stmt` syntax tree, and `AstPrinter`. It follows the grammar in the plan, limits source nesting to 256 levels, and tells the REPL when input is unfinished rather than invalid.
 * `AstPrinter` writes the tree as one S-expression per statement, the format the CLI's `--ast` option will show once the CLI exists.
 * Themed messages for every parser error, each reported at an exact location.
-* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, and the printer, including randomized tests.
+* The first part of the interpreter in `Dudelang.Core/Runtime`: `Interpreter` and `InterpreterOptions`. It runs variables, constants, every operator, lists and indexing, print, input, `if`, `while`, `for-each`, `break`/`continue`, asserts, and `SLIP`. Functions, built-ins, `try`/`catch`, and `throw` follow in Steps 5B and 5C.
+* Themed messages for every kind of type mismatch. Every runtime error is reported at an exact location.
+* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests.
 
 ### Changed
 
@@ -57,6 +60,10 @@ CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
   * Keywords in error messages use their canonical spelling, however they were typed.
   * A call in parentheses, such as `(f(1))`, may stand alone as a statement.
   * A line that starts with an expression followed by something that cannot continue it, such as `print x`, is reported at its first token, because the first word is usually the mistake.
+* Runtime rules decided during Step 5A:
+  * A statement that declares or changes a name runs its expressions first, then looks the name up and checks it.
+  * A `for-each` variable shares the scope of the loop body, so declaring it again directly in the body is an error. Function parameters will follow the same rule.
+  * Type-mismatch messages name operators by their phrase, even when the symbol was typed.
 
 ### Fixed
 
@@ -71,7 +78,7 @@ None.
 
 ## Known issues
 
-None recorded. The interpreter, CLI, and REPL are not built yet.
+None recorded. The rest of the interpreter, the CLI, and the REPL are not built yet.
 
 ## Repository
 
