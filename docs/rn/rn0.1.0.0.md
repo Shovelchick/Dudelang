@@ -1,10 +1,10 @@
-❰ [Dudelang](../../README.md) ❬ [Release notes](./README.md) ❬ Release 0.0
+❰ [Dudelang](../../README.md) ❬ [Release notes](./README.md) ❬ Release 0.1.0.0
 
 <div align="center">
 
   <img src="../../.github/logo/RepositoryTemplate-336x220.png" alt="Dudelang">
 
-  <h1>Release 0.0 Release notes</h1>
+  <h1>Version 0.1.0.0 Release notes</h1>
 
 </div>
 
@@ -18,7 +18,7 @@
 
 ## About this release
 
-Release 0.0 is the in-development foundation of Dudelang. It is not published,
+Version 0.1.0.0 is the in-development foundation of Dudelang. It is not published,
 and no `.dude` program can be run yet. It covers Step 1 (solution scaffold and
 CI) and Step 2 (diagnostics and runtime value model, with its review) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
@@ -69,4 +69,4 @@ None.
 
 ***
 
-❰ [Dudelang](../../README.md) ❬ [Release notes](./README.md) ❬ Release 0.0
+❰ [Dudelang](../../README.md) ❬ [Release notes](./README.md) ❬ Release 0.1.0.0

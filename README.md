@@ -27,7 +27,7 @@
 
 <h6 align="center">
 
-  [CHANGELOG](docs/CHANGELOG.md)&nbsp;&bull;&nbsp;[RELEASE NOTES](docs/rn/rn0.0.md)&nbsp;&bull;&nbsp;[ROADMAP](docs/ROADMAP.md)&nbsp;&bull;&nbsp;[KNOWN ISSUES](docs/KNOWN-ISSUES.md)
+  [CHANGELOG](docs/CHANGELOG.md)&nbsp;&bull;&nbsp;[RELEASE NOTES](docs/rn/rn0.1.0.0.md)&nbsp;&bull;&nbsp;[ROADMAP](docs/ROADMAP.md)&nbsp;&bull;&nbsp;[KNOWN ISSUES](docs/KNOWN-ISSUES.md)
 
 </h6>
 
@@ -103,7 +103,7 @@ dotnet test src/Dudelang.slnx
 
 * [Implementation plan](docs/dev/Implementation-Plan-Updated.md): the language specification and architecture for v0.1.
 * [Implementation steps](docs/dev/Implementation-Steps.md): the staged build and review workflow.
-* [Changelog](docs/CHANGELOG.md) and [release notes](docs/rn/rn0.0.md).
+* [Changelog](docs/CHANGELOG.md) and [release notes](docs/rn/rn0.1.0.0.md).
 
 A user-facing language reference will be added to `docs/man/` in a later step.
 
