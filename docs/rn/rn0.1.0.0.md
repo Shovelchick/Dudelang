@@ -52,7 +52,7 @@ CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
   * Lexical errors use the general themed syntax-error message with a specific detail (see the plan, section 3).
 * Parser rules decided during Step 4:
   * Every bad statement is reported at once. If the lexer found errors, only those are shown.
-  * When several blocks are left open, only the innermost one is reported.
+  * When several blocks are left open, only the innermost one is reported, also when `WELP, THAT ABOUT DOES HER` follows.
   * Keywords in error messages use their canonical spelling, however they were typed.
   * A call in parentheses, such as `(f(1))`, may stand alone as a statement.
 

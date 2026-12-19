@@ -35,7 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Toolchain moved to .NET 11 and C# 15, with the SDK pinned in `global.json`.
 
 - Lexical rules settled in Step 3: `.5` and `5.` are not numbers, a letter or underscore directly after a number (such as `12abc`) is an error, only spaces and tabs count as horizontal whitespace (a non-breaking space is an unexpected character), and LF, CRLF, and CR all end a line.
-- Parser rules settled in Step 4: every bad statement is reported at once, only the innermost of several unclosed blocks is reported, keywords in errors use their canonical spelling, and a call in parentheses may stand alone as a statement.
+- Parser rules settled in Step 4: every bad statement is reported at once, only the innermost of several unclosed blocks is reported (also when the end bookend follows), keywords in errors use their canonical spelling, and a call in parentheses may stand alone as a statement.
 
 ### Fixed
 

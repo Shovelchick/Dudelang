@@ -111,7 +111,9 @@ public sealed class Parser
     {
         TokenType.EndOfInput => true,
         TokenType.BlockEnd => _openBlocks.Count > 0,
-        TokenType.ProgramEnd => _openBlocks.Count == 0 && IsLastLine(),
+
+        // Also inside a block: the bookend is where it belongs, and only the terminator is missing.
+        TokenType.ProgramEnd => IsLastLine(),
 
         // A branch that belongs to a block further out also ends this one, which is then unterminated.
         TokenType.ElseIf or TokenType.Else or TokenType.Catch => _openBlocks.Exists(block => block.Awaits(Current.Type)),

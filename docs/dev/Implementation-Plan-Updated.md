@@ -44,6 +44,7 @@
 | 29 | Display rules settled during Step 2 (owner decisions, 2026-12-19): numbers never use an exponent, curly double quotes are escaped in strings shown inside lists, and a display string stops after `MaxDisplayElements` list elements and ends with `...`. | §3 Display, §3 Limits |
 | 30 | Lexical details settled during Step 3 (owner decisions, 2026-12-19): the wording and location of every lexical error, `.5` and `5.` are not numbers, only spaces and tabs are horizontal whitespace, and LF, CRLF, and CR all end a line. | §3 Lexical, §3 Errors |
 | 31 | Parser details settled during Step 4 (owner decisions, 2026-12-19): the wording and location of every parser error, every bad statement is reported at once, only the innermost of several unclosed blocks is reported, keywords in errors use their canonical spelling, and `(f(1))` may stand alone as a statement. Step 4 also fixed the `AstPrinter` format. | §3 Grammar, §3 Errors, §4 Detail 5 |
+| 32 | Two error details settled in the Step 4 review (owner decisions, 2026-12-19): a block left open before a closing `WELP, THAT ABOUT DOES HER` reports only the missing terminator, and a line that starts with an expression followed by something that can't continue it (`print x`) is reported at its first token. | §3 Errors |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -320,6 +321,7 @@ Every diagnostic has a `SourceSpan` (`Line`, `Column`, `Length`, all 1-based exc
   | Problem | Detail | Located at |
   | --- | --- | --- |
   | Wrong or missing token | `Expected {expected}, but found {found}`, such as `Expected a value, but found 'PLUS'`. `{expected}` is `a value`, `a name`, `a statement`, `the end of the line`, or the phrase or symbol in quotes. `{found}` is the token in quotes, `the end of the line`, or `the end of the input` | The token found |
+  | Statement that starts with an expression other than a call, followed by something that can't continue it (`print x`) | `Expected a statement, but found {first token}`, because the first word is usually the mistake | The start of the statement |
   | Chained equality or comparison | `Comparisons can't be chained` | The second operator |
   | Bare expression that isn't a call | `Only a call can stand alone as a statement` | The start of the statement |
   | Duplicate parameter | `Duplicate parameter '{name}'` | The repeated name |
@@ -329,7 +331,7 @@ Every diagnostic has a `SourceSpan` (`Line`, `Column`, `Length`, all 1-based exc
   | Stray `else`, `else if`, or `catch` | `Found '{keyword}' with no '{opener}' waiting for it` | The stray phrase |
   | Host stack runs low while parsing | `Nested too deeply` | Where parsing stopped |
 
-* **Unterminated block:** the general template with detail `Missing SHUT THE FUCK UP DONNY for the block opened at line {line}`, located at the opener. When several blocks are open at the end of the input, only the innermost is reported. A branch or `catch` that belongs to a block further out also ends the blocks inside it, which are then unterminated.
+* **Unterminated block:** the general template with detail `Missing SHUT THE FUCK UP DONNY for the block opened at line {line}`, located at the opener. When several blocks are open at the end of the input, only the innermost is reported. A branch or `catch` that belongs to a block further out also ends the blocks inside it, which are then unterminated. So does a `WELP, THAT ABOUT DOES HER` on the last line: it is in its place, so only the missing terminator is reported.
 * **Break/continue outside a loop:** `You're not even bowling, Dude. '{keyword}' only works inside a loop.`
 * **Return outside a function:** `This is a very complicated case, Maude. '{keyword}' only works inside a function.`
 

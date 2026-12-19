@@ -655,6 +655,17 @@ public class ParserTests
             "Missing SHUT THE FUCK UP DONNY for the block opened at line 3", 3, 1, 18);
     }
 
+    [Fact]
+    public void UnterminatedBlock_BeforeTheEndBookend_IsTheOnlyError()
+    {
+        AssertError(
+            Lines(Start, If + "x", "f()", Finish, ""),
+            "Missing SHUT THE FUCK UP DONNY for the block opened at line 2", 2, 1, 15);
+        AssertError(
+            Lines(Function + "f()", Try, While + "x", Finish),
+            "Missing SHUT THE FUCK UP DONNY for the block opened at line 3", 3, 1, 18);
+    }
+
     // -------------------------------------------------------------- IsIncomplete
 
     [Theory]
