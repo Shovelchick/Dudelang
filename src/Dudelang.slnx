@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Dudelang.Core/Dudelang.Core.csproj" />
+  <Project Path="Dudelang.Cli/Dudelang.Cli.csproj" />
+  <Project Path="Dudelang.Tests/Dudelang.Tests.csproj" />
+</Solution>
