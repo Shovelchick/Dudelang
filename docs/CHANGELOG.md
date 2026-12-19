@@ -31,7 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Interpreter, first part: variables, constants, lexical scopes, every operator, lists and indexing, print, input, `if`, `while`, `for-each`, `break`/`continue`, asserts, and `SLIP`. Functions, built-ins, and `try`/`catch` follow in later steps.
 - Themed messages for each kind of type mismatch, and a location for every runtime error.
 - Parser and printer tests, including the 256-level nesting limit for every kind of block, long operator and call chains, and a randomized token test.
-- Interpreter tests, including scoping, evaluation order, and operator and index chains of 20,000 links.
+- Interpreter tests, including scoping, evaluation order, operator and index chains of 20,000 links, and the location of every runtime error.
 
 ### Changed
 

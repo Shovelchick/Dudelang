@@ -117,6 +117,17 @@ public class InterpreterTests
     public void Print_WritesTheDisplayStringAndANewline(string expression, string expected) => AssertValue(expression, expected);
 
     [Fact]
+    public void Print_EndsLinesTheWayTheOutputDoes()
+    {
+        var output = new StringWriter { NewLine = "\r\n" };
+        var interpreter = new Interpreter(new InterpreterOptions { Output = output, Input = TextReader.Null });
+
+        interpreter.Run(Parser.Parse(Lines(Print + "1", Print + "2")).Program!);
+
+        Assert.Equal("1\r\n2\r\n", output.ToString());
+    }
+
+    [Fact]
     public void ReadLine_ReturnsEachLineThenNossing()
     {
         var session = new Session("bowling\n\nlast");
@@ -498,8 +509,23 @@ public class InterpreterTests
     [InlineData("[1][NOSSING]", "An index must be a whole number, but got NOSSING.", 5)]
     [InlineData("5[0]", "Only a list or a string can be indexed, but got a number.", 1)]
     [InlineData("NOSSING[\"a\"]", "Only a list or a string can be indexed, but got NOSSING.", 1)]
+    [InlineData("(1 PLUS 1)[0]", "Only a list or a string can be indexed, but got a number.", 4)]
+    [InlineData("[1][0][0]", "Only a list or a string can be indexed, but got a number.", 1)]
     public void WrongTypesInIndexing_Fail(string expression, string detail, int column) =>
         AssertExpressionFails(expression, NotAGolfer(detail), column);
+
+    [Theory]
+    [InlineData("inf", "Infinity")]
+    [InlineData("-inf", "-Infinity")]
+    [InlineData("inf MINUS inf", "NaN")]
+    public void InfinityAndNaN_AreNotWholeNumbers(string index, string shown)
+    {
+        var huge = "1" + new string('0', 300);
+
+        var error = new Session().Fails(Var("inf", $"{huge} TIMES {huge}"), Print + $"[1][{index}]");
+
+        Assert.Equal(NotAGolfer($"An index must be a whole number, but got {shown}."), error.Message);
+    }
 
     [Fact]
     public void IndexAssignment_ReportsBadTargetsAndIndexes()
@@ -544,7 +570,9 @@ public class InterpreterTests
     {
         AssertFails([.. Nested(129), Print + "x"], Nesting, (7, Print.Length + 1));
         AssertFails([.. Nested(129), Print + "\"\" PLUS x"], Nesting, (7, Print.Length + 4));
+        AssertFails([.. Nested(129), Print + "x PLUS \"\""], Nesting, (7, Print.Length + 3));
         AssertFails([.. Nested(129), Print + "x IS [x[0]]"], Nesting, (7, Print.Length + 3));
+        AssertFails([.. Nested(129), Print + "x IS NOT [x[0]]"], Nesting, (7, Print.Length + 3));
     }
 
     // ------------------------------------------------------------ if and assert

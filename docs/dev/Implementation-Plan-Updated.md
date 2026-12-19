@@ -376,7 +376,7 @@ Every diagnostic has a `SourceSpan` (`Line`, `Column`, `Length`, all 1-based exc
 | Value that can't be indexed, looped over, or (past the nesting limit) printed | That value |
 | Failed assert | The start of the statement |
 
-An index or value that is itself an operation is located at its operator.
+An index or value that is itself an operation is located at its operator. Calls and indexing have no operator, so `x[0][1]` is located at its first token, `x`, when `x[0]` can't be indexed.
 
 All templates live as constants in one class (`Diagnostics/Messages.cs`) so tests and docs can refer to them.
 

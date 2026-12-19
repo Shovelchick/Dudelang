@@ -22,7 +22,7 @@ Version 0.1.0.0 is the in-development foundation of Dudelang. It is not publishe
 and no `.dude` file can be run yet. It covers Step 1 (solution scaffold and
 CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 (lexer and phrase table), Step 4 (syntax tree, printer, and parser), and Step 5A
-(interpreter for variables, expressions, and statements) of the
+(interpreter for variables, expressions, and statements, with its review) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
 
 ## Source code
