@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Dudelang.Core.Diagnostics;
+using Dudelang.Core.Parsing;
 using Dudelang.Core.Runtime;
 using static Dudelang.Tests.TestCultures;
 
@@ -17,6 +18,14 @@ public class ValueTests
     private static DudeString Str(string value) => new(value);
 
     private static DudeList List(params DudeValue[] items) => new(items);
+
+    private static DudeFunction Function(string name)
+    {
+        var span = new SourceSpan(1, 1, 1);
+        return new(new FunctionStmt(new Identifier(name, span), [], [], span), new DudeEnvironment(parent: null));
+    }
+
+    private static DudeBuiltIn BuiltIn(string name) => new(name, 0, (_, _) => DudeNull.Instance);
 
     /// <summary>A list nested <paramref name="levels"/> deep: 1 is <c>[]</c>, 2 is <c>[[]]</c>.</summary>
     private static DudeList Nest(int levels)
@@ -53,8 +62,8 @@ public class ValueTests
         { "single space", Str(" "), true },
         { "[0]", List(Num(0)), true },
         { "[[]]", List(new DudeList()), true },
-        { "function", new DudeFunction("f"), true },
-        { "built-in", new DudeBuiltIn("STRANDS"), true },
+        { "function", Function("f"), true },
+        { "built-in", BuiltIn("STRANDS"), true },
     };
 
     [Theory]
@@ -187,14 +196,14 @@ public class ValueTests
     [Fact]
     public void ValueEquals_FunctionsAndBuiltIns_CompareByReference()
     {
-        var function = new DudeFunction("greet");
-        var builtIn = new DudeBuiltIn("STRANDS");
+        var function = Function("greet");
+        var builtIn = BuiltIn("STRANDS");
 
         Assert.True(DudeValue.ValueEquals(function, function));
-        Assert.False(DudeValue.ValueEquals(function, new DudeFunction("greet")));
+        Assert.False(DudeValue.ValueEquals(function, Function("greet")));
         Assert.True(DudeValue.ValueEquals(builtIn, builtIn));
-        Assert.False(DudeValue.ValueEquals(builtIn, new DudeBuiltIn("STRANDS")));
-        Assert.False(DudeValue.ValueEquals(new DudeFunction("STRANDS"), new DudeBuiltIn("STRANDS")));
+        Assert.False(DudeValue.ValueEquals(builtIn, BuiltIn("STRANDS")));
+        Assert.False(DudeValue.ValueEquals(Function("STRANDS"), BuiltIn("STRANDS")));
         Assert.True(DudeValue.ValueEquals(List(function), List(function)));
     }
 
@@ -459,8 +468,8 @@ public class ValueTests
         Assert.Equal("FAR OUT", DudeBool.True.ToDisplayString());
         Assert.Equal("BUMMER", DudeBool.False.ToDisplayString());
         Assert.Equal("NOSSING", DudeNull.Instance.ToDisplayString());
-        Assert.Equal("<function greet>", new DudeFunction("greet").ToDisplayString());
-        Assert.Equal("<built-in STRANDS>", new DudeBuiltIn("STRANDS").ToDisplayString());
+        Assert.Equal("<function greet>", Function("greet").ToDisplayString());
+        Assert.Equal("<built-in STRANDS>", BuiltIn("STRANDS").ToDisplayString());
     }
 
     [Fact]
@@ -471,7 +480,7 @@ public class ValueTests
         Assert.Equal("[1, [2, [3]], []]", List(Num(1), List(Num(2), List(Num(3))), new DudeList()).ToDisplayString());
         Assert.Equal(
             "[NOSSING, BUMMER, <function f>, <built-in STRANDS>]",
-            List(DudeNull.Instance, DudeBool.False, new DudeFunction("f"), new DudeBuiltIn("STRANDS")).ToDisplayString());
+            List(DudeNull.Instance, DudeBool.False, Function("f"), BuiltIn("STRANDS")).ToDisplayString());
     }
 
     [Fact]
@@ -657,7 +666,7 @@ public class ValueTests
             Assert.Equal("\u0130", "i".ToUpper(CultureInfo.CurrentCulture));
 
             Assert.Equal("[\"is in\", FAR OUT, NOSSING]", List(Str("is in"), DudeBool.True, DudeNull.Instance).ToDisplayString());
-            Assert.Equal("<function item>", new DudeFunction("item").ToDisplayString());
+            Assert.Equal("<function item>", Function("item").ToDisplayString());
         });
     }
 

@@ -48,9 +48,16 @@ public class MessagesTests
         Assert.Equal("Only a list's elements can be changed, but '{name}' is {value}.", Messages.NotChangeableDetailTemplate);
         Assert.Equal("Only a list or a string can be looped over, but got {value}.", Messages.NotIterableDetailTemplate);
         Assert.Equal("Only a list can be appended to, but '{name}' is {value}.", Messages.NotAppendableDetailTemplate);
+        Assert.Equal("'STRANDS' needs a list or a string, but got {value}.", Messages.StrandsDetailTemplate);
+        Assert.Equal("'BONES_OR_CLAMS' needs a number, a string, or a Boolean, but got {value}.", Messages.BonesOrClamsDetailTemplate);
+        Assert.Equal("'BONES_OR_CLAMS' can't read {text} as a number.", Messages.NotNumericDetailTemplate);
+        Assert.Equal("'SOMETIMES_YOU_EAT_THE_BAR' needs whole numbers from -9007199254740992 to 9007199254740992, but got {value}.", Messages.RandomBoundDetailTemplate);
+        Assert.Equal("'SOMETIMES_YOU_EAT_THE_BAR' needs the lower number first, but got {min} and {max}.", Messages.RandomOrderDetailTemplate);
+        Assert.Equal("'SHOMER_SHABBAS' needs a whole number from 0 to 2147483647, but got {value}.", Messages.SleepDetailTemplate);
         Assert.Equal("Over the line, Smokey! Index {index} is out of bounds.", Messages.IndexOutOfBoundsTemplate);
         Assert.Equal("What in God's holy name are you blathering about? '{name}' expects {expected} arguments, got {actual}.", Messages.WrongArgumentCountTemplate);
         Assert.Equal("Forget it, Donny. You're out of your element\u2014'{name}' is not callable.", Messages.NotCallableTemplate);
+        Assert.Equal("Forget it, Donny. You're out of your element\u2014{value} is not callable.", Messages.NotCallableValueTemplate);
         Assert.Equal("Has the whole world gone crazy? Am I the only one around here who gives a shit about the rules? Assertion failed.", Messages.AssertionFailed);
         Assert.Equal("Nothing is fucked?! Maximum recursion depth ({max}) exceeded.", Messages.StackOverflowGuardTemplate);
         Assert.Equal("Nothing is fucked?! Maximum nesting depth ({max}) exceeded.", Messages.NestingDepthGuardTemplate);

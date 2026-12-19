@@ -8,4 +8,13 @@ public sealed class InterpreterOptions
 
     /// <summary>Where input is read from.</summary>
     public required TextReader Input { get; init; }
+
+    /// <summary>Where <c>SOMETIMES_YOU_EAT_THE_BAR</c> gets its numbers. Pass a seeded one for repeatable runs.</summary>
+    public Random Random { get; init; } = Random.Shared;
+
+    /// <summary>How <c>SHOMER_SHABBAS</c> waits, given a number of milliseconds that is never negative.</summary>
+    public Action<int> Sleep { get; init; } = Thread.Sleep;
+
+    /// <summary>How many function calls may be active at once (plan §3 Limits).</summary>
+    public int MaxCallDepth { get; init; } = DudeLimits.MaxCallDepth;
 }

@@ -10,13 +10,15 @@ namespace Dudelang.Core.Runtime;
 /// programs run one after another see each other's names, and whatever finished before an error stays.
 /// </summary>
 /// <remarks>
-/// Not built yet: functions, calls and built-ins (Step 5B), try/catch and throw (Step 5C). They throw
-/// <see cref="NotSupportedException"/>.
+/// Not built yet: try/catch and throw (Step 5C). They throw <see cref="NotSupportedException"/>.
 /// </remarks>
 public sealed class Interpreter
 {
     private readonly InterpreterOptions _options;
     private readonly DudeEnvironment _globals;
+
+    // Active function calls. Every call restores it on the way out, so it is 0 between runs.
+    private int _callDepth;
 
     public Interpreter(InterpreterOptions options)
     {
@@ -24,8 +26,10 @@ public sealed class Interpreter
 
         _options = options;
 
-        // The root scope is for built-ins. Keeping it separate lets programs reuse their names.
-        _globals = new DudeEnvironment(new DudeEnvironment(parent: null));
+        // Built-ins get a scope of their own around the global one, so programs can reuse their names.
+        var root = new DudeEnvironment(parent: null);
+        BuiltIns.DeclareIn(root, options);
+        _globals = new DudeEnvironment(root);
     }
 
     /// <exception cref="DudeRuntimeException">The program failed while running.</exception>
@@ -93,7 +97,15 @@ public sealed class Interpreter
                 return ExecResult.Break;
             case ContinueStmt:
                 return ExecResult.Continue;
-            case FunctionStmt or ReturnStmt or CallStmt or TryStmt or ThrowStmt:
+            case FunctionStmt s:
+                scope.Declare(s.Name.Name, new DudeFunction(s, scope), isConstant: true, s.Name.Span);
+                return ExecResult.Normal;
+            case ReturnStmt s:
+                return ExecResult.Return(s.Value is { } value ? Evaluate(value, scope) : DudeNull.Instance);
+            case CallStmt s:
+                Evaluate(s.Call, scope);
+                return ExecResult.Normal;
+            case TryStmt or ThrowStmt:
                 throw NotBuiltYet(statement);
             default:
                 throw new InvalidOperationException($"Unhandled statement type {statement.GetType().Name}.");
@@ -235,7 +247,7 @@ public sealed class Interpreter
                         ? value.IsTruthy()
                         : Evaluate(e.Right, scope).IsTruthy()),
                 IndexExpr e => ReadElement(e, value, Evaluate(e.Index, scope)),
-                CallExpr => throw NotBuiltYet(operation),
+                CallExpr e => Call(e, value, EvaluateAll(e.Arguments, scope)),
                 _ => throw new InvalidOperationException($"Unhandled expression type {operation.GetType().Name}."),
             };
         }
@@ -250,12 +262,73 @@ public sealed class Interpreter
         BoolExpr e => DudeBool.From(e.Value),
         NullExpr => DudeNull.Instance,
         NameExpr e => scope.Get(e.Name, e.Span),
-        ListExpr e => new DudeList(e.Items.Select(item => Evaluate(item, scope))),
+        ListExpr e => new DudeList(EvaluateAll(e.Items, scope)),
         ReadLineExpr => _options.Input.ReadLine() is { } line ? new DudeString(line) : DudeNull.Instance,
         UnaryExpr { Operator: UnaryOperator.Not } e => DudeBool.From(!Evaluate(e.Operand, scope).IsTruthy()),
         UnaryExpr { Operator: UnaryOperator.Negate } e => Negate(e, Evaluate(e.Operand, scope)),
         _ => throw new InvalidOperationException($"Unhandled expression type {expression.GetType().Name}."),
     };
+
+    private DudeValue[] EvaluateAll(IReadOnlyList<Expr> expressions, DudeEnvironment scope)
+    {
+        var values = new DudeValue[expressions.Count];
+        for (var i = 0; i < values.Length; i++)
+        {
+            values[i] = Evaluate(expressions[i], scope);
+        }
+
+        return values;
+    }
+
+    private DudeValue Call(CallExpr call, DudeValue callee, DudeValue[] arguments)
+    {
+        var (name, parameterCount) = callee switch
+        {
+            DudeFunction f => (f.Name, f.Declaration.Parameters.Count),
+            DudeBuiltIn b => (b.Name, b.ParameterCount),
+            _ => throw new DudeRuntimeException(
+                call.Callee is NameExpr variable
+                    ? Messages.NotCallable(variable.Name)
+                    : Messages.NotCallableValue(callee.TypeDescription),
+                call.Span),
+        };
+
+        if (arguments.Length != parameterCount)
+        {
+            throw new DudeRuntimeException(Messages.WrongArgumentCount(name, parameterCount, arguments.Length), call.Span);
+        }
+
+        if (_callDepth >= _options.MaxCallDepth)
+        {
+            throw new DudeRuntimeException(Messages.StackOverflowGuard(_options.MaxCallDepth), call.Span);
+        }
+
+        _callDepth++;
+        try
+        {
+            return callee is DudeFunction function
+                ? RunFunction(function, arguments)
+                : ((DudeBuiltIn)callee).Body(arguments, call);
+        }
+        finally
+        {
+            _callDepth--;
+        }
+    }
+
+    private DudeValue RunFunction(DudeFunction function, DudeValue[] arguments)
+    {
+        // The parameters share the body's scope, like a for-each variable.
+        var scope = new DudeEnvironment(function.Closure);
+        for (var i = 0; i < arguments.Length; i++)
+        {
+            var parameter = function.Declaration.Parameters[i];
+            scope.Declare(parameter.Name, arguments[i], isConstant: false, parameter.Span);
+        }
+
+        // The parser keeps break and continue inside loops, so only a return can stop the body early.
+        return ExecuteAll(function.Declaration.Body, scope).Value ?? DudeNull.Instance;
+    }
 
     private static DudeNumber Negate(UnaryExpr expression, DudeValue operand) => operand is DudeNumber number
         ? new DudeNumber(-number.Value)
@@ -356,7 +429,7 @@ public sealed class Interpreter
     private static DudeString CodeUnit(char c) => new(c.ToString());
 
     // Display and equality don't know where they were used, so their depth errors get a location here.
-    private static string Display(DudeValue value, SourceSpan span)
+    internal static string Display(DudeValue value, SourceSpan span)
     {
         try
         {
@@ -380,11 +453,11 @@ public sealed class Interpreter
         }
     }
 
-    private static DudeRuntimeException TypeMismatch(string detail, SourceSpan span) =>
+    internal static DudeRuntimeException TypeMismatch(string detail, SourceSpan span) =>
         new(Messages.TypeMismatch(detail), span);
 
     private static NotSupportedException NotBuiltYet(object node) =>
-        new($"{node.GetType().Name} can't run yet (Steps 5B and 5C).");
+        new($"{node.GetType().Name} can't run yet (Step 5C).");
 
     // The tree doesn't record whether the phrase or the symbol was typed, so errors always use the phrase.
     private static string Spelling(BinaryOperator op) => PhraseTable.SpellingOf(op switch

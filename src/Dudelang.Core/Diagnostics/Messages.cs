@@ -104,6 +104,22 @@ public static class Messages
 
     public const string NotAppendableDetailTemplate = "Only a list can be appended to, but '{name}' is {value}.";
 
+    public const string StrandsDetailTemplate = "'STRANDS' needs a list or a string, but got {value}.";
+
+    public const string BonesOrClamsDetailTemplate =
+        "'BONES_OR_CLAMS' needs a number, a string, or a Boolean, but got {value}.";
+
+    public const string NotNumericDetailTemplate = "'BONES_OR_CLAMS' can't read {text} as a number.";
+
+    public const string RandomBoundDetailTemplate =
+        "'SOMETIMES_YOU_EAT_THE_BAR' needs whole numbers from -9007199254740992 to 9007199254740992, but got {value}.";
+
+    public const string RandomOrderDetailTemplate =
+        "'SOMETIMES_YOU_EAT_THE_BAR' needs the lower number first, but got {min} and {max}.";
+
+    public const string SleepDetailTemplate =
+        "'SHOMER_SHABBAS' needs a whole number from 0 to 2147483647, but got {value}.";
+
     public const string IndexOutOfBoundsTemplate = "Over the line, Smokey! Index {index} is out of bounds.";
 
     public const string WrongArgumentCountTemplate =
@@ -111,6 +127,9 @@ public static class Messages
 
     public const string NotCallableTemplate =
         "Forget it, Donny. You're out of your element—'{name}' is not callable.";
+
+    public const string NotCallableValueTemplate =
+        "Forget it, Donny. You're out of your element—{value} is not callable.";
 
     public const string AssertionFailed =
         "Has the whole world gone crazy? Am I the only one around here who gives a shit about the rules? Assertion failed.";
@@ -240,6 +259,22 @@ public static class Messages
     public static string NotAppendableDetail(string name, string value) =>
         Fill(NotAppendableDetailTemplate, ("name", name), ("value", value));
 
+    public static string StrandsDetail(string value) => Fill(StrandsDetailTemplate, ("value", value));
+
+    public static string BonesOrClamsDetail(string value) => Fill(BonesOrClamsDetailTemplate, ("value", value));
+
+    /// <param name="text">The string that isn't a number, as a literal with quotes and escapes.</param>
+    public static string NotNumericDetail(string text) => Fill(NotNumericDetailTemplate, ("text", text));
+
+    /// <param name="value">A type description, or the number itself when it is one.</param>
+    public static string RandomBoundDetail(string value) => Fill(RandomBoundDetailTemplate, ("value", value));
+
+    public static string RandomOrderDetail(string min, string max) =>
+        Fill(RandomOrderDetailTemplate, ("min", min), ("max", max));
+
+    /// <param name="value">A type description, or the number itself when it is one.</param>
+    public static string SleepDetail(string value) => Fill(SleepDetailTemplate, ("value", value));
+
     /// <param name="index">The index as the language would display it (see <c>DudeNumber.Format</c>).</param>
     public static string IndexOutOfBounds(string index) =>
         Fill(IndexOutOfBoundsTemplate, ("index", index));
@@ -249,6 +284,10 @@ public static class Messages
 
     public static string NotCallable(string name) =>
         Fill(NotCallableTemplate, ("name", name));
+
+    /// <summary>The not-callable error for a callee that isn't a plain name.</summary>
+    public static string NotCallableValue(string value) =>
+        Fill(NotCallableValueTemplate, ("value", value));
 
     public static string StackOverflowGuard(int max) =>
         Fill(StackOverflowGuardTemplate, ("max", Number(max)));

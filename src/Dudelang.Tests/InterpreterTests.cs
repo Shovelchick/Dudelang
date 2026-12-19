@@ -8,9 +8,9 @@ namespace Dudelang.Tests;
 
 /// <summary>
 /// Programs run from source and are judged by what they print. Expected output and messages are typed out
-/// from plan §3, not read from <see cref="Messages"/>.
+/// from plan §3, not read from <see cref="Messages"/>. Functions and built-ins have their own files.
 /// </summary>
-public class InterpreterTests
+public partial class InterpreterTests
 {
     private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
     private const string ReadLine = "WHERE'S THE FUCKING MONEY LEBOWSKI";
@@ -57,16 +57,22 @@ public class InterpreterTests
         private readonly StringBuilder _output = new();
         private readonly Interpreter _interpreter;
 
-        public Session(string input = "")
+        public Session(string input = "", int maxCallDepth = DudeLimits.MaxCallDepth)
         {
             _interpreter = new Interpreter(new InterpreterOptions
             {
                 Output = new StringWriter(_output) { NewLine = "\n" },
                 Input = new StringReader(input),
+                Random = new Random(7),
+                Sleep = Slept.Add,
+                MaxCallDepth = maxCallDepth,
             });
         }
 
         public string Output => _output.ToString();
+
+        /// <summary>Every sleep the program asked for, in milliseconds. Nothing really waits.</summary>
+        public List<int> Slept { get; } = [];
 
         public void Run(params string[] lines)
         {

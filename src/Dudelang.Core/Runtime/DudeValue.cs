@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Dudelang.Core.Diagnostics;
+using Dudelang.Core.Parsing;
 
 namespace Dudelang.Core.Runtime;
 
@@ -404,40 +405,49 @@ public sealed class DudeList : DudeValue
     internal override string TypeDescription => "a list";
 }
 
-/// <summary>
-/// A user-defined function. Only the name exists so far; the declaration and captured scope arrive
-/// with the interpreter (Step 5B). Functions compare by reference.
-/// </summary>
+/// <summary>A user-defined function, together with the scope it was declared in. Functions compare by reference.</summary>
 public sealed class DudeFunction : DudeValue
 {
-    public DudeFunction(string name)
+    internal DudeFunction(FunctionStmt declaration, DudeEnvironment closure)
     {
-        ArgumentNullException.ThrowIfNull(name);
-        Name = name;
+        Declaration = declaration;
+        Closure = closure;
     }
 
-    public string Name { get; }
+    public string Name => Declaration.Name.Name;
+
+    internal FunctionStmt Declaration { get; }
+
+    /// <summary>The defining scope. Shared, not copied, so the function sees later changes to it.</summary>
+    internal DudeEnvironment Closure { get; }
 
     public override bool IsTruthy() => true;
 
     internal override string TypeDescription => "a function";
 }
 
-/// <summary>
-/// A standard-library function such as <c>STRANDS</c>. Only the name exists so far; the implementation
-/// arrives with the built-ins (Step 5B). Built-ins compare by reference.
-/// </summary>
+/// <summary>A standard-library function such as <c>STRANDS</c>. Built-ins compare by reference.</summary>
 public sealed class DudeBuiltIn : DudeValue
 {
-    public DudeBuiltIn(string name)
+    internal DudeBuiltIn(string name, int parameterCount, BuiltInBody body)
     {
-        ArgumentNullException.ThrowIfNull(name);
         Name = name;
+        ParameterCount = parameterCount;
+        Body = body;
     }
 
     public string Name { get; }
+
+    internal int ParameterCount { get; }
+
+    internal BuiltInBody Body { get; }
 
     public override bool IsTruthy() => true;
 
     internal override string TypeDescription => "a built-in";
 }
+
+/// <summary>What a built-in does.</summary>
+/// <param name="arguments">The argument values; the interpreter has already checked how many there are.</param>
+/// <param name="call">The call being made, which says where errors should point.</param>
+internal delegate DudeValue BuiltInBody(IReadOnlyList<DudeValue> arguments, CallExpr call);
