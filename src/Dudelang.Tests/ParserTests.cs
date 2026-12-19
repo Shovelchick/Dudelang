@@ -347,6 +347,28 @@ public class ParserTests
     }
 
     [Fact]
+    public void PlanFormatExample_PrintsAsDocumented()
+    {
+        Assert.Equal(
+            """
+            (program
+              (function f (a b)
+                (if
+                  (when (== a 0)
+                    (return b))
+                  (else
+                    (return (call f (- a 1) b)))))
+              (assign-index x 0 (call f 1 2)))
+            """.ReplaceLineEndings("\n"),
+            Ast(Lines(
+                Function + "f(a, b)",
+                If + "a IS 0", "THROWING ROCKS TONIGHT b",
+                Else, "THROWING ROCKS TONIGHT f(a MINUS 1, b)", End,
+                End,
+                Assign + "x[0] IT'S YOUR ROLL f(1, 2)")));
+    }
+
+    [Fact]
     public void ReferenceSampleProgram_Parses()
     {
         const string source = """
