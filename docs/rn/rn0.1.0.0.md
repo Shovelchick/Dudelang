@@ -40,7 +40,7 @@ CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 * Themed messages for every parser error, each reported at an exact location.
 * The first part of the interpreter in `Dudelang.Core/Runtime`: `Interpreter` and `InterpreterOptions`. It runs variables, constants, every operator, lists and indexing, print, input, `if`, `while`, `for-each`, `break`/`continue`, asserts, and `SLIP`. Functions, built-ins, `try`/`catch`, and `throw` follow in Steps 5B and 5C.
 * Themed messages for every kind of type mismatch. Every runtime error is reported at an exact location.
-* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests.
+* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests. The Step 5A review added tests for errors on values that are themselves operations or index chains, `Infinity` and `NaN` as an index, the nesting guard from either side of `PLUS` and from `IS NOT`, and the output's own line ending.
 
 ### Changed
 
@@ -67,6 +67,7 @@ CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 
 ### Fixed
 
+* Step 5A review: the plan now says calls and indexing are located at their first token, as the parser already does. The review found no defects in how programs run.
 * Displaying lists with heavily shared sub-lists no longer takes exponential time.
 * A shared sub-list reached again past the nesting-depth limit now raises the depth guard whichever occurrence is compared first.
 * A cycle through exactly 128 lists now compares as equal instead of raising the depth guard, matching how it displays.
@@ -85,6 +86,7 @@ None recorded. The rest of the interpreter, the CLI, and the REPL are not built 
 * Added the approved implementation plan and step-by-step guide in `docs/dev/`, plus a second-opinion review.
 * Added CI (`.github/workflows/ci.yml`) that restores, builds, and tests on Linux, Windows, and macOS for every pull request and for pushes to `development` and `main`.
 * Replaced the README template with the Dudelang README.
+* Replaced the template logo with the Dudelang logo (minimalist version) in the README and every page under `docs/`.
 
 ## Miscellaneous
 
