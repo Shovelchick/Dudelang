@@ -45,6 +45,7 @@
 | 30 | Lexical details settled during Step 3 (owner decisions, 2026-12-19): the wording and location of every lexical error, `.5` and `5.` are not numbers, only spaces and tabs are horizontal whitespace, and LF, CRLF, and CR all end a line. | §3 Lexical, §3 Errors |
 | 31 | Parser details settled during Step 4 (owner decisions, 2026-12-19): the wording and location of every parser error, every bad statement is reported at once, only the innermost of several unclosed blocks is reported, keywords in errors use their canonical spelling, and `(f(1))` may stand alone as a statement. Step 4 also fixed the `AstPrinter` format. | §3 Grammar, §3 Errors, §4 Detail 5 |
 | 32 | Two error details settled in the Step 4 review (owner decisions, 2026-12-19): a block left open before a closing `WELP, THAT ABOUT DOES HER` reports only the missing terminator, and a line that starts with an expression followed by something that can't continue it (`print x`) is reported at its first token. | §3 Errors |
+| 33 | Runtime details settled during Step 5A (owner decisions, 2026-12-19): the wording of every type mismatch, the location of every runtime error, a statement that changes a name runs its expressions before it looks the name up, and a `for-each` variable or function parameter shares the scope of the body, so redeclaring it directly in the body is an error. | §3 Statements, §3 Values, §3 Scoping, §3 Errors |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -109,7 +110,7 @@
 | `else if` | `HAS IT EVER OCCURRED TO YOU MAN THAT <cond>` | Optional chained branch (zero or more). |
 | `else` | `ALL RIGHT, PLAN B` | Optional fallback branch. |
 | `while` loop | `KEEP ROLLING WHILE <cond>` | Repeats the body while `<cond>` is truthy. |
-| `for-each` loop | `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER <ident> IN <expr>` | Iterates over list elements or string characters (UTF-16 code units, see §3 Values). The loop takes a **shallow snapshot** of the list when it starts, so adding, removing, or replacing elements inside the body doesn't affect the iteration. Nested lists in the snapshot are the same references, so changes made *inside* them are visible. Each iteration creates a **fresh mutable binding** for `<ident>` in a new scope, so closures capture that iteration's value. |
+| `for-each` loop | `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER <ident> IN <expr>` | Iterates over list elements or string characters (UTF-16 code units, see §3 Values). The loop takes a **shallow snapshot** of the list when it starts, so adding, removing, or replacing elements inside the body doesn't affect the iteration. Nested lists in the snapshot are the same references, so changes made *inside* them are visible. Each iteration creates a **fresh mutable binding** for `<ident>` in a new scope, so closures capture that iteration's value. The body runs in that same scope, so declaring `<ident>` again directly in the body is the redeclaration error. |
 | `break` / `continue` | `OVER THE LINE` / `NEXT FRAME` | Valid only inside a loop body, checked at parse time. A function body inside a loop does not count as inside the loop. |
 | Function definition | `THIS IS WHAT HAPPENS WHEN YOU <ident>(p1, p2)` | Declares a lexically scoped closure as a **constant** binding in the current scope (so the redeclaration rule applies). Duplicate parameter names are a syntax error. The body may be empty. A call that reaches the closing `SHUT THE FUCK UP DONNY` without a return gives `NOSSING`. |
 | Function call | `IT'S YOUR ROLL <callee>(a1, a2)` or `<callee>(a1, a2)` | Valid as an expression or a statement. |
@@ -271,7 +272,7 @@ Notes: binary operators are left-associative and parsed with loops, not recursio
 * **Lists:** Lists are **mutable and shared by reference**. Assigning a list or passing it to a function aliases it.
 * **Strings and Unicode:** A string is a sequence of UTF-16 code units, like a .NET `string`. `STRANDS`, indexing, and `for-each` all count and step by code units, so `STRANDS("😀")` is `2`. This keeps all three consistent; grapheme-aware strings can come in a later version.
 * **Indexing:** `list[i]` and `string[i]` need an integral number `i` with `0 <= i < length`. A non-integral index is a type mismatch, and an index outside the range (including a negative one) is out of bounds. String indexing returns a one-code-unit string. Strings are immutable, so index assignment on a string is a type mismatch.
-* **Evaluation order:** Always left to right. Binary operands run left then right (except where short-circuiting skips the right side). In a call, the callee runs first, then the arguments from left to right. In `a[i]`, `a` runs before `i`. In index assignment, the index runs before the new value. In `SLIP <expr> UNDER MY DOOR <ident>`, `<expr>` runs before `<ident>` is looked up.
+* **Evaluation order:** Always left to right. Binary operands run left then right (except where short-circuiting skips the right side). In a call, the callee runs first, then the arguments from left to right. In `a[i]`, `a` runs before `i`. In index assignment, the index runs before the new value. A statement that declares or changes a name runs all its expressions first, and only then looks the name up and checks it (already declared, undefined, constant, or not a list). This covers declarations, reassignment, index assignment, and `SLIP <expr> UNDER MY DOOR <ident>`. Type, range, and division-by-zero checks run after all operands of the operation.
 * **Display (`ToDisplayString()`), always with `CultureInfo.InvariantCulture`:**
   * Numbers use the shortest round-trip form, so whole numbers have no decimal point (`1`, `-3`, `3.14`, `0.1`). They are always plain digits, never an exponent (`1000000000000000000000`, not `1E+21`). Special values print as `NaN`, `Infinity`, and `-Infinity`. Negative zero prints as `0` (.NET would print `-0`, so handle it explicitly).
   * Strings print raw (no quotes) at top level, and quoted with escapes inside lists. Curly double quotes are escaped there too (`\“` and `\”`), because either one can close a string.
@@ -282,7 +283,7 @@ Notes: binary operators are left-associative and parsed with loops, not recursio
 ### Scoping
 
 * Built-ins live in a root scope as constants. The program runs in a global scope that is a child of the root, so user code may shadow a built-in name.
-* Each block (`if` branch, loop body, function body, try body, catch body) creates a new scope.
+* Each block (`if` branch, loop body, function body, try body, catch body) creates a new scope. A `for-each` variable, a function's parameters, and a catch variable belong to the scope of their body, so the body can't declare the same name again except in a nested block.
 * Closures capture their defining scope by reference. Mutual recursion works as long as both functions are declared before the first call runs.
 
 ### Built-in Standard Library
@@ -343,13 +344,39 @@ Every diagnostic has a `SourceSpan` (`Line`, `Column`, `Length`, all 1-based exc
 * **Redeclaration in the same scope:** `That's just, like, your opinion, man. '{name}' is already declared in this scope.` (Runtime only. The parser never reports it, so a `try`/`catch` around the duplicate always gets to catch it.)
 * **Reassigning a constant:** `Across this line you do not cross, Dude! '{name}' was drawn in the sand.`
 * **Division/modulo by zero:** `Mark it zero! Division by zero—you're entering a world of pain.`
-* **Type mismatch:** `Obviously you're not a golfer. {detail}`
+* **Type mismatch:** `Obviously you're not a golfer. {detail}`, with one of these details:
+
+  | Problem | Detail |
+  | --- | --- |
+  | `MINUS`, `TIMES`, `DIVIDED BY`, or `MODULO` without two numbers | `'{operator}' needs two numbers, but got {left} and {right}.` |
+  | `PLUS` with neither two numbers nor a string | `'PLUS' needs two numbers or at least one string, but got {left} and {right}.` |
+  | Comparison of anything but two numbers or two strings | `'{operator}' needs two numbers or two strings, but got {left} and {right}.` |
+  | Unary minus on a non-number | `'MINUS' needs a number, but got {value}.` |
+  | Index that isn't a whole number | `An index must be a whole number, but got {value}.`, with the number itself if it is one (`but got 1.5.`) |
+  | Indexing something else than a list or string | `Only a list or a string can be indexed, but got {value}.` |
+  | Index assignment to something else than a list | `Only a list's elements can be changed, but '{name}' is {value}.` |
+  | `for-each` over something else than a list or string | `Only a list or a string can be looped over, but got {value}.` |
+  | `SLIP` into something else than a list | `Only a list can be appended to, but '{name}' is {value}.` |
+
+  `{left}`, `{right}`, and `{value}` name the type: `a number`, `a string`, `a Boolean`, `NOSSING`, `a list`, `a function`, or `a built-in`. `{operator}` is always the phrase, even if the symbol was typed.
 * **Index out of bounds:** `Over the line, Smokey! Index {index} is out of bounds.`
 * **Wrong argument count:** `What in God's holy name are you blathering about? '{name}' expects {expected} arguments, got {actual}.`
 * **Calling non-function:** `Forget it, Donny. You're out of your element—'{name}' is not callable.`
 * **Failed assert:** `Has the whole world gone crazy? Am I the only one around here who gives a shit about the rules? Assertion failed.`
 * **Stack overflow guard:** `Nothing is fucked?! Maximum recursion depth ({max}) exceeded.`
 * **Nesting-depth guard:** `Nothing is fucked?! Maximum nesting depth ({max}) exceeded.` Raised when displaying or comparing values nested deeper than `MaxValueDepth`, and by the host-stack backstop (see Limits).
+
+**Where runtime errors point:**
+
+| Error | Located at |
+| --- | --- |
+| Wrong operand types, division or modulo by zero, and the nesting-depth guard from `PLUS`, `IS`, or `IS NOT` | The operator |
+| Undefined variable, redeclaration, reassigning a constant, and `SLIP` or index assignment to a variable that doesn't hold a list | The name |
+| Index that isn't a whole number or is out of bounds | The index |
+| Value that can't be indexed, looped over, or (past the nesting limit) printed | That value |
+| Failed assert | The start of the statement |
+
+An index or value that is itself an operation is located at its operator.
 
 All templates live as constants in one class (`Diagnostics/Messages.cs`) so tests and docs can refer to them.
 
