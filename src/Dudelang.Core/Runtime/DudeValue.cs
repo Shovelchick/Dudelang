@@ -19,6 +19,9 @@ public abstract class DudeValue
     /// <summary>Falsy: BUMMER, NOSSING, 0 (and -0), "", NaN and an empty list. Everything else is truthy.</summary>
     public abstract bool IsTruthy();
 
+    /// <summary>What kind of value this is, worded for error messages: <c>a number</c>, <c>NOSSING</c>.</summary>
+    internal abstract string TypeDescription { get; }
+
     /// <summary>
     /// The display string, always culture-independent. Strings print raw at top level and quoted inside lists.
     /// Throws the nesting-depth guard for lists nested deeper than <see cref="DudeLimits.MaxValueDepth"/>.
@@ -231,6 +234,8 @@ public sealed class DudeNumber : DudeValue
 
     public override bool IsTruthy() => Value != 0 && !double.IsNaN(Value);
 
+    internal override string TypeDescription => "a number";
+
     /// <summary>
     /// The language's number display: shortest round-trip digits with <c>.</c> as the decimal separator,
     /// never an exponent (Dudelang has no exponent syntax), whole numbers without a decimal point, and
@@ -310,6 +315,8 @@ public sealed class DudeString : DudeValue
 
     public override bool IsTruthy() => Value.Length > 0;
 
+    internal override string TypeDescription => "a string";
+
     /// <summary>
     /// The text as a string literal, with the same escapes the lexer accepts, so the output reads back.
     /// Both curly double quotes are escaped as well because either one can close a string.
@@ -355,6 +362,8 @@ public sealed class DudeBool : DudeValue
     public static DudeBool From(bool value) => value ? True : False;
 
     public override bool IsTruthy() => Value;
+
+    internal override string TypeDescription => "a Boolean";
 }
 
 /// <summary>NOSSING. Use <see cref="Instance"/>.</summary>
@@ -367,6 +376,8 @@ public sealed class DudeNull : DudeValue
     }
 
     public override bool IsTruthy() => false;
+
+    internal override string TypeDescription => "NOSSING";
 }
 
 /// <summary>
@@ -389,6 +400,8 @@ public sealed class DudeList : DudeValue
     public List<DudeValue> Items { get; }
 
     public override bool IsTruthy() => Items.Count > 0;
+
+    internal override string TypeDescription => "a list";
 }
 
 /// <summary>
@@ -406,6 +419,8 @@ public sealed class DudeFunction : DudeValue
     public string Name { get; }
 
     public override bool IsTruthy() => true;
+
+    internal override string TypeDescription => "a function";
 }
 
 /// <summary>
@@ -423,4 +438,6 @@ public sealed class DudeBuiltIn : DudeValue
     public string Name { get; }
 
     public override bool IsTruthy() => true;
+
+    internal override string TypeDescription => "a built-in";
 }

@@ -39,6 +39,15 @@ public class MessagesTests
         Assert.Equal("Across this line you do not cross, Dude! '{name}' was drawn in the sand.", Messages.ConstantReassignmentTemplate);
         Assert.Equal("Mark it zero! Division by zero\u2014you're entering a world of pain.", Messages.DivisionByZero);
         Assert.Equal("Obviously you're not a golfer. {detail}", Messages.TypeMismatchTemplate);
+        Assert.Equal("'{operator}' needs two numbers, but got {left} and {right}.", Messages.ArithmeticDetailTemplate);
+        Assert.Equal("'PLUS' needs two numbers or at least one string, but got {left} and {right}.", Messages.AddDetailTemplate);
+        Assert.Equal("'{operator}' needs two numbers or two strings, but got {left} and {right}.", Messages.CompareDetailTemplate);
+        Assert.Equal("'MINUS' needs a number, but got {value}.", Messages.NegateDetailTemplate);
+        Assert.Equal("An index must be a whole number, but got {value}.", Messages.IndexNotWholeDetailTemplate);
+        Assert.Equal("Only a list or a string can be indexed, but got {value}.", Messages.NotIndexableDetailTemplate);
+        Assert.Equal("Only a list's elements can be changed, but '{name}' is {value}.", Messages.NotChangeableDetailTemplate);
+        Assert.Equal("Only a list or a string can be looped over, but got {value}.", Messages.NotIterableDetailTemplate);
+        Assert.Equal("Only a list can be appended to, but '{name}' is {value}.", Messages.NotAppendableDetailTemplate);
         Assert.Equal("Over the line, Smokey! Index {index} is out of bounds.", Messages.IndexOutOfBoundsTemplate);
         Assert.Equal("What in God's holy name are you blathering about? '{name}' expects {expected} arguments, got {actual}.", Messages.WrongArgumentCountTemplate);
         Assert.Equal("Forget it, Donny. You're out of your element\u2014'{name}' is not callable.", Messages.NotCallableTemplate);

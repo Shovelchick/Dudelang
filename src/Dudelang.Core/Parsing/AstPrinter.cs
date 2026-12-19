@@ -192,7 +192,7 @@ public sealed class AstPrinter
 
         var open = new Stack<Expr>();
         var current = expression;
-        while (LeftSide(current) is { } left)
+        while (current.LeftSide is { } left)
         {
             _output.Append('(').Append(Head(current)).Append(' ');
             open.Push(current);
@@ -232,15 +232,6 @@ public sealed class AstPrinter
         _output.Append(' ');
         WriteExpression(operand);
     }
-
-    private static Expr? LeftSide(Expr expression) => expression switch
-    {
-        BinaryExpr e => e.Left,
-        LogicalExpr e => e.Left,
-        IndexExpr e => e.Target,
-        CallExpr e => e.Callee,
-        _ => null,
-    };
 
     private static string Head(Expr expression) => expression switch
     {

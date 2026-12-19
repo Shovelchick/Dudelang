@@ -83,6 +83,27 @@ public static class Messages
 
     public const string TypeMismatchTemplate = "Obviously you're not a golfer. {detail}";
 
+    public const string ArithmeticDetailTemplate = "'{operator}' needs two numbers, but got {left} and {right}.";
+
+    public const string AddDetailTemplate =
+        "'PLUS' needs two numbers or at least one string, but got {left} and {right}.";
+
+    public const string CompareDetailTemplate =
+        "'{operator}' needs two numbers or two strings, but got {left} and {right}.";
+
+    public const string NegateDetailTemplate = "'MINUS' needs a number, but got {value}.";
+
+    public const string IndexNotWholeDetailTemplate = "An index must be a whole number, but got {value}.";
+
+    public const string NotIndexableDetailTemplate = "Only a list or a string can be indexed, but got {value}.";
+
+    public const string NotChangeableDetailTemplate =
+        "Only a list's elements can be changed, but '{name}' is {value}.";
+
+    public const string NotIterableDetailTemplate = "Only a list or a string can be looped over, but got {value}.";
+
+    public const string NotAppendableDetailTemplate = "Only a list can be appended to, but '{name}' is {value}.";
+
     public const string IndexOutOfBoundsTemplate = "Over the line, Smokey! Index {index} is out of bounds.";
 
     public const string WrongArgumentCountTemplate =
@@ -192,6 +213,32 @@ public static class Messages
 
     public static string TypeMismatch(string detail) =>
         Fill(TypeMismatchTemplate, ("detail", detail));
+
+    // The operands and values below are type descriptions (DudeValue.TypeDescription), such as "a number".
+
+    public static string ArithmeticDetail(string operatorPhrase, string left, string right) =>
+        Fill(ArithmeticDetailTemplate, ("operator", operatorPhrase), ("left", left), ("right", right));
+
+    public static string AddDetail(string left, string right) =>
+        Fill(AddDetailTemplate, ("left", left), ("right", right));
+
+    public static string CompareDetail(string operatorPhrase, string left, string right) =>
+        Fill(CompareDetailTemplate, ("operator", operatorPhrase), ("left", left), ("right", right));
+
+    public static string NegateDetail(string value) => Fill(NegateDetailTemplate, ("value", value));
+
+    /// <param name="value">A type description, or the number itself when it is one.</param>
+    public static string IndexNotWholeDetail(string value) => Fill(IndexNotWholeDetailTemplate, ("value", value));
+
+    public static string NotIndexableDetail(string value) => Fill(NotIndexableDetailTemplate, ("value", value));
+
+    public static string NotChangeableDetail(string name, string value) =>
+        Fill(NotChangeableDetailTemplate, ("name", name), ("value", value));
+
+    public static string NotIterableDetail(string value) => Fill(NotIterableDetailTemplate, ("value", value));
+
+    public static string NotAppendableDetail(string name, string value) =>
+        Fill(NotAppendableDetailTemplate, ("name", name), ("value", value));
 
     /// <param name="index">The index as the language would display it (see <c>DudeNumber.Format</c>).</param>
     public static string IndexOutOfBounds(string index) =>

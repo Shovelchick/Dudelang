@@ -19,6 +19,12 @@ public abstract record Expr
     }
 
     public SourceSpan Span { get; }
+
+    /// <summary>
+    /// The operand a chain continues into, or null for an expression that can't start with another one. Walk
+    /// this with a loop, not recursion, because nothing limits how far it goes.
+    /// </summary>
+    internal virtual Expr? LeftSide => null;
 }
 
 public sealed record NumberExpr(double Value, SourceSpan Span) : Expr(Span);
@@ -39,14 +45,26 @@ public sealed record ReadLineExpr(SourceSpan Span) : Expr(Span);
 public sealed record UnaryExpr(UnaryOperator Operator, Expr Operand, SourceSpan Span) : Expr(Span);
 
 /// <summary>An operation that always evaluates both sides.</summary>
-public sealed record BinaryExpr(BinaryOperator Operator, Expr Left, Expr Right, SourceSpan Span) : Expr(Span);
+public sealed record BinaryExpr(BinaryOperator Operator, Expr Left, Expr Right, SourceSpan Span) : Expr(Span)
+{
+    internal override Expr? LeftSide => Left;
+}
 
 /// <summary>An operation that evaluates its right side only when that decides the result.</summary>
-public sealed record LogicalExpr(LogicalOperator Operator, Expr Left, Expr Right, SourceSpan Span) : Expr(Span);
+public sealed record LogicalExpr(LogicalOperator Operator, Expr Left, Expr Right, SourceSpan Span) : Expr(Span)
+{
+    internal override Expr? LeftSide => Left;
+}
 
-public sealed record CallExpr(Expr Callee, IReadOnlyList<Expr> Arguments, SourceSpan Span) : Expr(Span);
+public sealed record CallExpr(Expr Callee, IReadOnlyList<Expr> Arguments, SourceSpan Span) : Expr(Span)
+{
+    internal override Expr? LeftSide => Callee;
+}
 
-public sealed record IndexExpr(Expr Target, Expr Index, SourceSpan Span) : Expr(Span);
+public sealed record IndexExpr(Expr Target, Expr Index, SourceSpan Span) : Expr(Span)
+{
+    internal override Expr? LeftSide => Target;
+}
 
 public enum UnaryOperator
 {
