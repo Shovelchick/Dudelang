@@ -2,7 +2,7 @@
 
 <div align="center">
 
-  <img src="../.github/logo/RepositoryTemplate-336x220.png" alt="Dudelang">
+  <img src="../.github/logo/original/DudelangLogo-Minimalist.jpeg" alt="Dudelang logo" width="336">
 
   <h1>Changelog</h1>
 
@@ -40,10 +40,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Lexical rules settled in Step 3: `.5` and `5.` are not numbers, a letter or underscore directly after a number (such as `12abc`) is an error, only spaces and tabs count as horizontal whitespace (a non-breaking space is an unexpected character), and LF, CRLF, and CR all end a line.
 - Parser error wording settled in the Step 4 review: a line that starts with an expression followed by something that cannot continue it (such as `print x`) is reported at its first token.
 - Parser rules settled in Step 4: every bad statement is reported at once, only the innermost of several unclosed blocks is reported (also when the end bookend follows), keywords in errors use their canonical spelling, and a call in parentheses may stand alone as a statement.
+- The Dudelang logo (the minimalist version) replaces the template logo in the README and the documentation pages.
 - Runtime rules settled in Step 5A: a statement that declares or changes a name runs its expressions before it looks the name up, and a `for-each` variable cannot be declared again directly in the loop body.
 
 ### Fixed
 
+- Step 5A review: the plan now says calls and indexing are located at their first token, as the parser already does. The review found no defects in how programs run.
 - Displaying a list with heavily shared sub-lists no longer takes exponential time; display stops after 10,000 elements and ends with `...`.
 - Comparing lists that reach a shared sub-list past the nesting-depth limit now raises the depth guard regardless of which occurrence is reached first.
 - Comparing a cycle through exactly 128 lists now reports equal instead of raising the depth guard.

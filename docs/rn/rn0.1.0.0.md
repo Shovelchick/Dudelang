@@ -2,7 +2,7 @@
 
 <div align="center">
 
-  <img src="../../.github/logo/RepositoryTemplate-336x220.png" alt="Dudelang">
+  <img src="../../.github/logo/original/DudelangLogo-Minimalist.jpeg" alt="Dudelang logo" width="336">
 
   <h1>Version 0.1.0.0 Release notes</h1>
 
