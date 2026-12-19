@@ -46,6 +46,7 @@
 | 31 | Parser details settled during Step 4 (owner decisions, 2026-12-19): the wording and location of every parser error, every bad statement is reported at once, only the innermost of several unclosed blocks is reported, keywords in errors use their canonical spelling, and `(f(1))` may stand alone as a statement. Step 4 also fixed the `AstPrinter` format. | §3 Grammar, §3 Errors, §4 Detail 5 |
 | 32 | Two error details settled in the Step 4 review (owner decisions, 2026-12-19): a block left open before a closing `WELP, THAT ABOUT DOES HER` reports only the missing terminator, and a line that starts with an expression followed by something that can't continue it (`print x`) is reported at its first token. | §3 Errors |
 | 33 | Runtime details settled during Step 5A (owner decisions, 2026-12-19): the wording of every type mismatch, the location of every runtime error, a statement that changes a name runs its expressions before it looks the name up, and a `for-each` variable or function parameter shares the scope of the body, so redeclaring it directly in the body is an error. | §3 Statements, §3 Values, §3 Scoping, §3 Errors |
+| 34 | Function and built-in details settled during Step 5B (owner decisions, 2026-12-19): parameters can be reassigned, the wording for calling a value without a name, argument-count errors show the declared name, the wording of every built-in type error, where call and built-in errors point, and which whitespace `BONES_OR_CLAMS` allows. | §3 Statements, §3 Built-ins, §3 Errors |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -112,7 +113,7 @@
 | `while` loop | `KEEP ROLLING WHILE <cond>` | Repeats the body while `<cond>` is truthy. |
 | `for-each` loop | `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER <ident> IN <expr>` | Iterates over list elements or string characters (UTF-16 code units, see §3 Values). The loop takes a **shallow snapshot** of the list when it starts, so adding, removing, or replacing elements inside the body doesn't affect the iteration. Nested lists in the snapshot are the same references, so changes made *inside* them are visible. Each iteration creates a **fresh mutable binding** for `<ident>` in a new scope, so closures capture that iteration's value. The body runs in that same scope, so declaring `<ident>` again directly in the body is the redeclaration error. |
 | `break` / `continue` | `OVER THE LINE` / `NEXT FRAME` | Valid only inside a loop body, checked at parse time. A function body inside a loop does not count as inside the loop. |
-| Function definition | `THIS IS WHAT HAPPENS WHEN YOU <ident>(p1, p2)` | Declares a lexically scoped closure as a **constant** binding in the current scope (so the redeclaration rule applies). Duplicate parameter names are a syntax error. The body may be empty. A call that reaches the closing `SHUT THE FUCK UP DONNY` without a return gives `NOSSING`. |
+| Function definition | `THIS IS WHAT HAPPENS WHEN YOU <ident>(p1, p2)` | Declares a lexically scoped closure as a **constant** binding in the current scope (so the redeclaration rule applies). Duplicate parameter names are a syntax error. Parameters are mutable variables, new in each call. The body may be empty. A call that reaches the closing `SHUT THE FUCK UP DONNY` without a return gives `NOSSING`. |
 | Function call | `IT'S YOUR ROLL <callee>(a1, a2)` or `<callee>(a1, a2)` | Valid as an expression or a statement. |
 | Expression statement | `<call>` | Only a call (with or without `IT'S YOUR ROLL`) may stand alone as a statement. Any other bare expression is a syntax error. |
 | Return (value) | `THROWING ROCKS TONIGHT <expr>` | Returns a value from the enclosing function. Valid only inside a function body, checked at parse time. |
@@ -291,7 +292,7 @@ Notes: binary operators are left-associative and parsed with loops, not recursio
 | Function | Signature | Behavior |
 | --- | --- | --- |
 | `WHITE_RUSSIAN` | `(value)` | Returns the display string of any value. |
-| `BONES_OR_CLAMS` | `(value)` | Converts a number, numeric string, or bool (`1` / `0`) to a number. A numeric string has the same shape as a number literal with an optional leading `-` or `+`, and surrounding whitespace is allowed. Exponents (`"1e3"`), thousands separators, `"Infinity"`, `"NaN"`, and values too large for a finite `double` are type mismatches. Anything else is a type mismatch too. |
+| `BONES_OR_CLAMS` | `(value)` | Converts a number, numeric string, or bool (`1` / `0`) to a number. A numeric string has the same shape as a number literal with an optional leading `-` or `+`, and spaces, tabs, and line breaks may surround it (no other whitespace, as in source code). Exponents (`"1e3"`), thousands separators, `"Infinity"`, `"NaN"`, and values too large for a finite `double` are type mismatches. Anything else is a type mismatch too. |
 | `STRANDS` | `(value)` | Returns the length of a string or list. Anything else is a type mismatch. |
 | `SOMETIMES_YOU_EAT_THE_BAR` | `(min, max)` | Returns a random integer in `[min, max]`, both ends included. Both must be integral, within ±2^53 (±9007199254740992, the range where every integer is exact in a `double`), and `min <= max`, otherwise type mismatch. Uses the injected `Random` (`NextInt64(min, max + 1)`, which can't overflow in that range). |
 | `SHOMER_SHABBAS` | `(ms)` | Sleeps for `ms` milliseconds through the injected `Sleep` delegate. `ms` must be an integer from `0` to `2147483647` (`int.MaxValue`, about 24.8 days), otherwise type mismatch. Returns `NOSSING`. |
@@ -357,11 +358,17 @@ Every diagnostic has a `SourceSpan` (`Line`, `Column`, `Length`, all 1-based exc
   | Index assignment to something else than a list | `Only a list's elements can be changed, but '{name}' is {value}.` |
   | `for-each` over something else than a list or string | `Only a list or a string can be looped over, but got {value}.` |
   | `SLIP` into something else than a list | `Only a list can be appended to, but '{name}' is {value}.` |
+  | `STRANDS` of something else than a list or string | `'STRANDS' needs a list or a string, but got {value}.` |
+  | `BONES_OR_CLAMS` of something else than a number, string, or Boolean | `'BONES_OR_CLAMS' needs a number, a string, or a Boolean, but got {value}.` |
+  | `BONES_OR_CLAMS` of a string that isn't a number | `'BONES_OR_CLAMS' can't read {text} as a number.`, with the string in quotes as it displays inside a list (`can't read "1e3" as a number.`) |
+  | `SOMETIMES_YOU_EAT_THE_BAR` bound that isn't a whole number within ±2^53 | `'SOMETIMES_YOU_EAT_THE_BAR' needs whole numbers from -9007199254740992 to 9007199254740992, but got {value}.`, with the number itself if it is one |
+  | `SOMETIMES_YOU_EAT_THE_BAR` with `min > max` | `'SOMETIMES_YOU_EAT_THE_BAR' needs the lower number first, but got {min} and {max}.` |
+  | `SHOMER_SHABBAS` time that isn't a whole number in range | `'SHOMER_SHABBAS' needs a whole number from 0 to 2147483647, but got {value}.`, with the number itself if it is one |
 
   `{left}`, `{right}`, and `{value}` name the type: `a number`, `a string`, `a Boolean`, `NOSSING`, `a list`, `a function`, or `a built-in`. `{operator}` is always the phrase, even if the symbol was typed.
 * **Index out of bounds:** `Over the line, Smokey! Index {index} is out of bounds.`
-* **Wrong argument count:** `What in God's holy name are you blathering about? '{name}' expects {expected} arguments, got {actual}.`
-* **Calling non-function:** `Forget it, Donny. You're out of your element—'{name}' is not callable.`
+* **Wrong argument count:** `What in God's holy name are you blathering about? '{name}' expects {expected} arguments, got {actual}.` `{name}` is the name the function was declared with, even when it is called through another variable.
+* **Calling non-function:** `Forget it, Donny. You're out of your element—'{name}' is not callable.` A callee that isn't a plain name, as in `5(1)` or `fns[0](1)`, is named by its type without quotes: `You're out of your element—a number is not callable.`
 * **Failed assert:** `Has the whole world gone crazy? Am I the only one around here who gives a shit about the rules? Assertion failed.`
 * **Stack overflow guard:** `Nothing is fucked?! Maximum recursion depth ({max}) exceeded.`
 * **Nesting-depth guard:** `Nothing is fucked?! Maximum nesting depth ({max}) exceeded.` Raised when displaying or comparing values nested deeper than `MaxValueDepth`, and by the host-stack backstop (see Limits).
@@ -374,6 +381,8 @@ Every diagnostic has a `SourceSpan` (`Line`, `Column`, `Length`, all 1-based exc
 | Undefined variable, redeclaration, reassigning a constant, and `SLIP` or index assignment to a variable that doesn't hold a list | The name |
 | Index that isn't a whole number or is out of bounds | The index |
 | Value that can't be indexed, looped over, or (past the nesting limit) printed | That value |
+| Wrong argument count, calling a non-function, the stack overflow guard, and `SOMETIMES_YOU_EAT_THE_BAR` with `min > max` | The start of the call |
+| Any other bad argument to a built-in, including the nesting-depth guard from `WHITE_RUSSIAN` | That argument |
 | Failed assert | The start of the statement |
 
 An index or value that is itself an operation is located at its operator. Calls and indexing have no operator, so `x[0][1]` is located at its first token, `x`, when `x[0]` can't be indexed.
