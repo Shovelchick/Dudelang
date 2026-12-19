@@ -760,7 +760,7 @@ public class ParserTests
     {
         string Nested(int depth) => Print + Repeat(open, depth) + "x" + Repeat(close, depth);
 
-        Assert.True(Parser.Parse(Nested(256)).Succeeded);
+        Assert.NotEmpty(ExpressionAst(Nested(256)[Print.Length..]));
 
         var error = Assert.Single(Parser.Parse(Nested(257)).Errors);
         Assert.Equal(Theme("Nested deeper than 256 levels"), error.Message);
@@ -771,13 +771,30 @@ public class ParserTests
         Assert.Equal((1, lastUnit + offset), (error.Span?.Line, error.Span?.Column));
     }
 
-    [Fact]
-    public void ParseDepth_Blocks_256PassesAnd257Fails()
+    // The nested block sits in the last body opened, so every kind of body has to count as one level.
+    [Theory]
+    [InlineData(If + "x\n", 15)]
+    [InlineData(If + "x\n" + ElseIf + "y\n", 15)]
+    [InlineData(If + "x\n" + Else + "\n", 15)]
+    [InlineData(While + "x\n", 18)]
+    [InlineData(ForEach + "x IN xs\n", 40)]
+    [InlineData(Function + "f()\n", 29)]
+    [InlineData(Try + "\n" + Catch + "e\n", 22)]
+    public void ParseDepth_Blocks_256PassesAnd257Fails(string opener, int openerLength)
     {
-        static string Nested(int depth) => Repeat(If + "x\n", depth) + Repeat(End + "\n", depth);
+        string Nested(int depth) => Repeat(opener, depth) + Repeat(End + "\n", depth);
 
-        Assert.True(Parser.Parse(Nested(256)).Succeeded);
-        AssertError(Nested(257), "Nested deeper than 256 levels", 257, 1, 15);
+        Assert.NotEmpty(Ast(Nested(256)));
+        AssertError(Nested(257), "Nested deeper than 256 levels", (256 * opener.Count(c => c == '\n')) + 1, 1, openerLength);
+    }
+
+    [Fact]
+    public void ParseDepth_TryBodies_256PassesAnd257Fails()
+    {
+        static string Nested(int depth) => Repeat(Try + "\n", depth) + Repeat(Catch + "e\n" + End + "\n", depth);
+
+        Assert.NotEmpty(Ast(Nested(256)));
+        AssertError(Nested(257), "Nested deeper than 256 levels", 257, 1, 22);
     }
 
     [Fact]
@@ -799,15 +816,26 @@ public class ParserTests
         Assert.Equal([3], Parser.Parse(deep + deep + broken + deep).Errors.Select(error => error.Span?.Line));
     }
 
-    [Fact]
-    public void ParseDepth_IgnoresLongChains()
+    // These trees are far deeper than the limit on their left side, so printing them must not recurse there.
+    [Theory]
+    [InlineData(" PLUS 1", "(+ ", " 1)")]
+    [InlineData(" TIMES 1", "(* ", " 1)")]
+    [InlineData(" AND ALSO DUDE 1", "(&& ", " 1)")]
+    [InlineData(" OR MAYBE 1", "(|| ", " 1)")]
+    [InlineData("()", "(call ", ")")]
+    [InlineData("[0]", "(index ", " 0)")]
+    public void ParseDepth_IgnoresLongChains(string link, string before, string after)
     {
         const int count = 20_000;
 
-        Assert.Equal(
-            Repeat("(+ ", count) + "1" + Repeat(" 1)", count),
-            ExpressionAst("1" + Repeat(" PLUS 1", count)));
-        Assert.Equal(Repeat("(call ", count) + "f" + Repeat(")", count), ExpressionAst("f" + Repeat("()", count)));
+        Assert.Equal(Repeat(before, count) + "x" + Repeat(after, count), ExpressionAst("x" + Repeat(link, count)));
+    }
+
+    [Fact]
+    public void ParseDepth_IgnoresLongElseIfChains()
+    {
+        const int count = 20_000;
+
         Assert.True(Parser.Parse(If + "x\n" + Repeat(ElseIf + "x\n", count) + End).Succeeded);
     }
 

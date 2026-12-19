@@ -65,7 +65,7 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 1 | Solution scaffold and CI | Done |
 | 2 | Diagnostics and runtime value model | Done, reviewed |
 | 3 | Lexer and multi-word phrase table | Done |
-| 4 | AST, printer, and parser | Done |
+| 4 | AST, printer, and parser | Done, reviewed |
 | 5A-5C | Interpreter | Not started |
 | 6 onward | Standard library, CLI, REPL, examples, language reference, hardening | Not started |
 
