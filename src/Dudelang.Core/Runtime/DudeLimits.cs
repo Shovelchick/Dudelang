@@ -1,8 +1,9 @@
 namespace Dudelang.Core.Runtime;
 
 /// <summary>
-/// Default recursion limits (plan §3 Limits). Every recursive part of the implementation has one, so
-/// hostile or accidental input produces a themed error instead of crashing the process.
+/// Default limits (plan §3 Limits). Every recursive part of the implementation has a depth limit, so
+/// hostile or accidental input produces a themed error instead of crashing the process. The display
+/// limit is different: it shortens the text instead of raising an error.
 /// </summary>
 public static class DudeLimits
 {
@@ -14,4 +15,7 @@ public static class DudeLimits
 
     /// <summary>List nesting while displaying or comparing values.</summary>
     public const int MaxValueDepth = 128;
+
+    /// <summary>List elements shown in one display string, counted across all nested lists.</summary>
+    public const int MaxDisplayElements = 10_000;
 }

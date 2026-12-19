@@ -41,6 +41,7 @@
 | 26 | Step 5 is split into 5A, 5B, and 5C, and a hardening step (10A) adds stress, randomized, and cross-platform tests before the final review. | §5, §9 |
 | 27 | Build sessions no longer pick their own reading of the spec when the choice is visible to users. They stop and ask (see §8). | §8, §9 |
 | 28 | The toolchain moves from .NET 10 to **.NET 11** (`net11.0`) and **C# 15**, at the owner's request (2026-12-19). .NET 11 is a released (GA, November 2026) Standard Term Support version, so no preview SDK or preview flags are needed. Replaces the framework part of row 5. | §2 |
+| 29 | Display rules settled during Step 2 (owner decisions, 2026-12-19): numbers never use an exponent, curly double quotes are escaped in strings shown inside lists, and a display string stops after `MaxDisplayElements` list elements and ends with `...`. | §3 Display, §3 Limits |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -269,10 +270,10 @@ Notes: binary operators are left-associative and parsed with loops, not recursio
 * **Indexing:** `list[i]` and `string[i]` need an integral number `i` with `0 <= i < length`. A non-integral index is a type mismatch, and an index outside the range (including a negative one) is out of bounds. String indexing returns a one-code-unit string. Strings are immutable, so index assignment on a string is a type mismatch.
 * **Evaluation order:** Always left to right. Binary operands run left then right (except where short-circuiting skips the right side). In a call, the callee runs first, then the arguments from left to right. In `a[i]`, `a` runs before `i`. In index assignment, the index runs before the new value. In `SLIP <expr> UNDER MY DOOR <ident>`, `<expr>` runs before `<ident>` is looked up.
 * **Display (`ToDisplayString()`), always with `CultureInfo.InvariantCulture`:**
-  * Numbers use the shortest round-trip form, so whole numbers have no decimal point (`1`, `-3`, `3.14`, `0.1`). Special values print as `NaN`, `Infinity`, and `-Infinity`. Negative zero prints as `0` (.NET would print `-0`, so handle it explicitly).
-  * Strings print raw (no quotes) at top level, and quoted with escapes inside lists.
+  * Numbers use the shortest round-trip form, so whole numbers have no decimal point (`1`, `-3`, `3.14`, `0.1`). They are always plain digits, never an exponent (`1000000000000000000000`, not `1E+21`). Special values print as `NaN`, `Infinity`, and `-Infinity`. Negative zero prints as `0` (.NET would print `-0`, so handle it explicitly).
+  * Strings print raw (no quotes) at top level, and quoted with escapes inside lists. Curly double quotes are escaped there too (`\“` and `\”`), because either one can close a string.
   * Bools print as `FAR OUT` / `BUMMER`, and null prints as `NOSSING`.
-  * Lists print as `[1, "two", FAR OUT]`. A list that contains itself prints the inner reference as `[...]`. A list nested deeper than `MaxValueDepth` (see Limits) raises the nesting-depth error instead of printing.
+  * Lists print as `[1, "two", FAR OUT]`. A list that contains itself prints the inner reference as `[...]`. A list nested deeper than `MaxValueDepth` (see Limits) raises the nesting-depth error instead of printing. A list with more than `MaxDisplayElements` elements in total is cut short and ends with `...` (see Limits).
   * Functions print as `<function name>`, and built-ins as `<built-in NAME>`.
 
 ### Scoping
@@ -327,6 +328,9 @@ Every recursive part of the implementation has a limit, so hostile or accidental
 | `MaxCallDepth` | 512 | Active Dudelang function calls (user functions and built-ins). Incremented on entry, decremented on every exit, including exits by exception. | Stack overflow guard (runtime, catchable) |
 | `MaxParseDepth` | 256 | Nesting in source: each `(` group, list literal, argument list, index, prefix operator (`NOT`, `!`, unary minus), and block body adds one level while the parser is inside it. Long binary chains like `1 PLUS 2 PLUS 3 ...` add nothing, because they're parsed with loops. | General syntax error, at the token that goes too deep |
 | `MaxValueDepth` | 128 | List nesting while displaying or comparing values. Cycles are handled separately (`[...]` and "already being compared"). | Nesting-depth guard (runtime, catchable) |
+| `MaxDisplayElements` | 10,000 | List elements written into one display string, counted across all nested lists (a nested list is itself one element of its parent). | None. The text stops there and ends with `...`, with no closing brackets. |
+
+`MaxDisplayElements` exists because a few shared lists can stand for an astronomical number of elements: `x = [x, x]` repeated 100 times would take 2^100 steps to print. Exactly 10,000 elements print in full. It applies wherever a display string is used (printing, `PLUS` with a string, `WHITE_RUSSIAN`, `throw`), it never changes the list itself, and anything after the cut isn't visited, so it can't raise the nesting-depth error.
 
 Exactly 512 active calls is allowed, and the 513th fails. All counters return to their starting value after any error, so a REPL session or a `try`/`catch` can keep going.
 
@@ -437,7 +441,7 @@ src/
 │   │   ├── ParseResult.cs            # Program + errors + IsIncomplete (for the REPL)
 │   │   └── Parser.cs                 # Recursive-descent parser
 │   └── Runtime/
-│       ├── DudeLimits.cs             # MaxCallDepth, MaxParseDepth, MaxValueDepth defaults
+│       ├── DudeLimits.cs             # Default depth and display limits
 │       ├── DudeValue.cs              # Sealed class hierarchy with explicit equality
 │       ├── DudeEnvironment.cs        # Lexical scope chain with mutability tracking
 │       ├── BuiltIns.cs               # Standard library registration
@@ -573,7 +577,7 @@ Each step ends with `dotnet build src/Dudelang.slnx` and `dotnet test src/Dudela
 | REPL (automated) | `ReplTests` | Multi-line buffering, persistence, and quit behavior pass |
 | REPL (manual smoke test) | `dotnet run --project src/Dudelang.Cli`, then type a multi-line `if` block | Prompts `... > ` until `SHUT THE FUCK UP DONNY`, then runs it |
 | Locale safety | `ValueTests` and `LexerTests` under invariant, `de-DE`, `fr-FR`, and `tr-TR` (no `InvariantGlobalization`) | The host formats `3.14` as `3,14` under `de-DE`, yet Dudelang parses and displays `3.14` everywhere, and `is`/`in` still match under `tr-TR` |
-| Limits | Limit tests (Steps 2, 4, 5C) and `StressTests` (Step 10A) | Every limit gives a themed diagnostic at its exact boundary; no input crashes the process |
+| Limits | Limit tests (Steps 2, 4, 5C) and `StressTests` (Step 10A) | Every limit gives a themed diagnostic at its exact boundary (`MaxDisplayElements` shortens the text instead); no input crashes the process |
 | Conformance | `EndToEndExampleTests` | C1–C4 from §3 give their agreed results |
 | CI | `.github/workflows/ci.yml` | Green on Linux, Windows, and macOS for every PR |
 

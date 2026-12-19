@@ -22,6 +22,7 @@ public abstract class DudeValue
     /// <summary>
     /// The display string, always culture-independent. Strings print raw at top level and quoted inside lists.
     /// Throws the nesting-depth guard for lists nested deeper than <see cref="DudeLimits.MaxValueDepth"/>.
+    /// After <see cref="DudeLimits.MaxDisplayElements"/> list elements the text stops and ends with <c>...</c>.
     /// </summary>
     public string ToDisplayString()
     {
@@ -31,9 +32,10 @@ public abstract class DudeValue
         }
 
         var builder = new StringBuilder();
+        var elementsLeft = DudeLimits.MaxDisplayElements;
         try
         {
-            AppendList(builder, list, 1, new HashSet<DudeList>(ReferenceEqualityComparer.Instance));
+            AppendList(builder, list, 1, new HashSet<DudeList>(ReferenceEqualityComparer.Instance), ref elementsLeft);
         }
         catch (InsufficientExecutionStackException)
         {
@@ -63,7 +65,7 @@ public abstract class DudeValue
         try
         {
             // DudeList does not override Equals, so the tuple comparer sees reference identity.
-            return ListEquals(firstList, secondList, 1, []);
+            return ListEquals(firstList, secondList, 1, [], out _);
         }
         catch (InsufficientExecutionStackException)
         {
@@ -84,25 +86,33 @@ public abstract class DudeValue
         _ => false,
     };
 
-    // A pair is added when first reached and never removed. If it was reached before, it is either in
-    // progress (a cycle, so equal by assumption) or already proven equal; a mismatch ends the whole
-    // comparison at once, so a "false" pair is never revisited. This also keeps shared sub-lists linear.
+    // seen maps each pair of lists to its height: how many levels of nesting the comparison went through
+    // below and including it, or 0 while it is still in progress. Meeting a pair in progress is a cycle,
+    // so it is equal by assumption. A finished pair was proven equal (a mismatch ends the whole comparison
+    // at once), so it is not walked again, which keeps shared sub-lists linear. Its height still has to
+    // fit at the new depth; otherwise the depth guard would depend on which occurrence came first.
     private static bool ListEquals(
         DudeList a,
         DudeList b,
         int depth,
-        HashSet<(DudeList, DudeList)> seen)
+        Dictionary<(DudeList, DudeList), int> seen,
+        out int height)
     {
         RuntimeHelpers.EnsureSufficientExecutionStack();
+
+        if (seen.TryGetValue((a, b), out height))
+        {
+            if (depth + height - 1 > DudeLimits.MaxValueDepth)
+            {
+                throw NestingDepthExceeded();
+            }
+
+            return true;
+        }
 
         if (depth > DudeLimits.MaxValueDepth)
         {
             throw NestingDepthExceeded();
-        }
-
-        if (!seen.Add((a, b)))
-        {
-            return true;
         }
 
         if (a.Items.Count != b.Items.Count)
@@ -110,37 +120,52 @@ public abstract class DudeValue
             return false;
         }
 
+        seen.Add((a, b), 0);
+        var tallestChild = 0;
+
         for (var i = 0; i < a.Items.Count; i++)
         {
             var x = a.Items[i];
             var y = b.Items[i];
 
-            var equal = (x, y) switch
+            if (x is DudeList innerA && y is DudeList innerB)
             {
-                (DudeList xl, DudeList yl) => ListEquals(xl, yl, depth + 1, seen),
-                (DudeList, _) or (_, DudeList) => false,
-                _ => ScalarEquals(x, y),
-            };
+                if (!ListEquals(innerA, innerB, depth + 1, seen, out var childHeight))
+                {
+                    return false;
+                }
 
-            if (!equal)
+                tallestChild = Math.Max(tallestChild, childHeight);
+            }
+            else if (x is DudeList || y is DudeList || !ScalarEquals(x, y))
             {
                 return false;
             }
         }
 
+        height = tallestChild + 1;
+        seen[(a, b)] = height;
         return true;
     }
 
     // ancestors holds the lists currently being printed (the path from the root), so a list that
-    // contains itself prints [...] while a list that is merely shared prints in full each time.
-    private static void AppendList(StringBuilder builder, DudeList list, int depth, HashSet<DudeList> ancestors)
+    // contains itself prints [...] while a list that is merely shared prints in full each time. Because
+    // of that, a few shared lists can stand for an astronomical number of elements, so elementsLeft caps
+    // the total across all nesting levels. Returns false once the cap is hit: the text then already ends
+    // with "..." and nothing more may be added, not even closing brackets.
+    private static bool AppendList(
+        StringBuilder builder,
+        DudeList list,
+        int depth,
+        HashSet<DudeList> ancestors,
+        ref int elementsLeft)
     {
         RuntimeHelpers.EnsureSufficientExecutionStack();
 
         if (!ancestors.Add(list))
         {
             builder.Append("[...]");
-            return;
+            return true;
         }
 
         if (depth > DudeLimits.MaxValueDepth)
@@ -156,9 +181,20 @@ public abstract class DudeValue
                 builder.Append(", ");
             }
 
+            if (elementsLeft == 0)
+            {
+                builder.Append("...");
+                return false;
+            }
+
+            elementsLeft--;
+
             if (list.Items[i] is DudeList inner)
             {
-                AppendList(builder, inner, depth + 1, ancestors);
+                if (!AppendList(builder, inner, depth + 1, ancestors, ref elementsLeft))
+                {
+                    return false;
+                }
             }
             else
             {
@@ -168,6 +204,7 @@ public abstract class DudeValue
 
         builder.Append(']');
         ancestors.Remove(list);
+        return true;
     }
 
     private static string DisplayScalar(DudeValue value, bool quoteStrings) => value switch

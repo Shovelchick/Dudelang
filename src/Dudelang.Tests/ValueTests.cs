@@ -314,6 +314,56 @@ public class ValueTests
         Assert.Throws<DudeRuntimeException>(() => DudeValue.ValueEquals(deep, deep));
     }
 
+    [Fact]
+    public void ValueEquals_SharedSublistReachedAgainPastTheLimit_RaisesWhicheverSideComesFirst()
+    {
+        // The same 100-level list sits at level 2 and again at level 41, where it reaches level 140.
+        var shared = Nest(100);
+        var buried = shared;
+        for (var i = 0; i < 39; i++)
+        {
+            buried = List(buried);
+        }
+
+        var shallowFirst = List(shared, buried);
+        var deepFirst = List(buried, shared);
+
+        Assert.Throws<DudeRuntimeException>(() => DudeValue.ValueEquals(deepFirst, deepFirst));
+        Assert.Throws<DudeRuntimeException>(() => DudeValue.ValueEquals(shallowFirst, shallowFirst));
+    }
+
+    [Fact]
+    public void ValueEquals_SharedSublistReachedAgainExactlyAtTheLimit_Works()
+    {
+        var shared = Nest(100);
+        var buried = shared;
+        for (var i = 0; i < 27; i++)
+        {
+            buried = List(buried);
+        }
+
+        var list = List(shared, buried);
+
+        Assert.True(DudeValue.ValueEquals(list, list));
+    }
+
+    [Fact]
+    public void CycleThroughExactly128Lists_ComparesAndDisplays()
+    {
+        // The only thing at level 129 is the way back to the first list, which is a cycle, not nesting.
+        var first = new DudeList();
+        var list = first;
+        for (var i = 1; i < 128; i++)
+        {
+            list = List(list);
+        }
+
+        first.Items.Add(list);
+
+        Assert.True(DudeValue.ValueEquals(list, list));
+        Assert.Equal(new string('[', 128) + "[...]" + new string(']', 128), list.ToDisplayString());
+    }
+
     // ------------------------------------------------------------------- display
 
     public static TheoryData<double, string> NumberDisplayCases => new()
@@ -515,6 +565,71 @@ public class ValueTests
         Assert.Throws<DudeRuntimeException>(() => Nest(129).ToDisplayString());
 
         Assert.Equal("[[]]", Nest(2).ToDisplayString());
+    }
+
+    private static DudeList Zeros(int count) => new(Enumerable.Repeat<DudeValue>(Num(0), count));
+
+    [Fact]
+    public void ToDisplayString_Exactly10000Elements_PrintsInFull()
+    {
+        Assert.Equal("[" + string.Join(", ", Enumerable.Repeat("0", 10_000)) + "]", Zeros(10_000).ToDisplayString());
+    }
+
+    [Fact]
+    public void ToDisplayString_Past10000Elements_StopsAndEndsWithAnEllipsis()
+    {
+        var expected = "[" + string.Join(", ", Enumerable.Repeat("0", 10_000)) + ", ...";
+
+        Assert.Equal(expected, Zeros(10_001).ToDisplayString());
+        Assert.Equal(expected, Zeros(50_000).ToDisplayString());
+    }
+
+    [Fact]
+    public void ToDisplayString_CountsElementsOfEveryNestedList()
+    {
+        // Two inner lists plus their contents: 2 + 4,999 + 4,999 is exactly 10,000.
+        var full = List(Zeros(4_999), Zeros(4_999)).ToDisplayString();
+        var cut = List(Zeros(4_999), Zeros(5_000)).ToDisplayString();
+
+        Assert.EndsWith("0, 0]]", full, StringComparison.Ordinal);
+        Assert.DoesNotContain("...", full, StringComparison.Ordinal);
+        Assert.Equal(full[..^2] + ", ...", cut);
+    }
+
+    [Fact]
+    public void ToDisplayString_WhenTheBudgetEndsRightBeforeANestedList_StillEndsWithAnEllipsis()
+    {
+        // The inner list is element 10,000, so it opens but none of its own elements fit.
+        var list = Zeros(9_999);
+        list.Items.Add(List(Num(1)));
+
+        Assert.EndsWith("0, [...", list.ToDisplayString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ToDisplayString_ManySharedSublists_FinishesQuicklyAndIsCutShort()
+    {
+        // Each level holds the previous one twice: printing it in full would take 2^100 elements.
+        var list = new DudeList();
+        for (var i = 0; i < 100; i++)
+        {
+            list = List(list, list);
+        }
+
+        var text = list.ToDisplayString();
+
+        Assert.StartsWith(new string('[', 101) + "]", text, StringComparison.Ordinal);
+        Assert.EndsWith("...", text, StringComparison.Ordinal);
+        Assert.InRange(text.Length, 10_000, 50_000);
+    }
+
+    [Fact]
+    public void ToDisplayString_EachCallGetsAFreshBudget()
+    {
+        var list = Zeros(10_000);
+
+        Assert.Equal(list.ToDisplayString(), list.ToDisplayString());
+        Assert.EndsWith("]", list.ToDisplayString(), StringComparison.Ordinal);
     }
 
     [Theory]

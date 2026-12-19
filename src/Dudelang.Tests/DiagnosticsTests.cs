@@ -11,6 +11,7 @@ public class DiagnosticsTests
         Assert.Equal(512, DudeLimits.MaxCallDepth);
         Assert.Equal(256, DudeLimits.MaxParseDepth);
         Assert.Equal(128, DudeLimits.MaxValueDepth);
+        Assert.Equal(10_000, DudeLimits.MaxDisplayElements);
     }
 
     [Fact]
