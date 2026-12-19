@@ -43,7 +43,7 @@ The plan is the source of truth. If this guide and the plan ever disagree, the p
 **Model / effort:** none (do this yourself). Optional second opinion: ChatGPT or Gemini.
 
 1. Make sure your local `development` branch is up to date and the working tree is clean.
-2. Run `dotnet --list-sdks` and confirm a .NET 10 SDK (`10.0.x`) is installed. Step 1 pins the newest one.
+2. Run `dotnet --list-sdks` and confirm a .NET 11 SDK (`11.0.x`, released, not a preview) is installed. If only .NET 10 is there, install the latest .NET 11 SDK from Microsoft first. Step 1 pins the newest `11.0.x` and builds with C# 15. If you use an IDE, update it to a version that supports .NET 11.
 3. **Spec pass: done (2026-12-19).** ChatGPT's second opinion (`docs/dev/Implementation-Review.md`) was weighed, and the approved changes are in the plan (§0 rows 17–27): the grammar, limits, conformance samples, and the semantics decisions. You can skip item 4 unless you change §3 again.
 4. *(Optional, for later spec changes)* Get an outside read of the spec. Paste §3 of the plan into ChatGPT or Gemini with this prompt:
 
@@ -83,14 +83,14 @@ under .github/development/.
 
 Create branch step-1-scaffold from development. Then create exactly what §2 and §4 (Project
 Structure) call for, and nothing from later steps:
-- global.json pinning the newest installed 10.0.x SDK (run dotnet --list-sdks), rollForward
-  latestPatch.
-- src/Directory.Build.props with Nullable, ImplicitUsings, TreatWarningsAsErrors, and
-  AnalysisLevel latest-recommended. Do NOT set InvariantGlobalization (§2 explains why).
+- global.json pinning the newest installed 11.0.x SDK (run dotnet --list-sdks), rollForward
+  latestPatch, no allowPrerelease. Stop and tell me if no 11.0.x SDK is installed.
+- src/Directory.Build.props with LangVersion 15, Nullable, ImplicitUsings, TreatWarningsAsErrors,
+  and AnalysisLevel latest-recommended. Do NOT set InvariantGlobalization (§2 explains why).
 - src/Directory.Packages.props with central package management and pinned versions of
   xunit.v3, xunit.runner.visualstudio, and Microsoft.NET.Test.Sdk (latest stable).
 - src/Dudelang.slnx with Dudelang.Core, Dudelang.Cli (references Core), and Dudelang.Tests
-  (references Core and Cli), all targeting net10.0.
+  (references Core and Cli), all targeting net11.0.
 - One smoke test so dotnet test has something to run.
 - .github/workflows/ci.yml as §2 describes: on pull requests and on pushes to development and
   main, restore, build, and test src/Dudelang.slnx on ubuntu-latest, windows-latest, and

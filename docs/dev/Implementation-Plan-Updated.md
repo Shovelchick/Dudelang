@@ -12,7 +12,7 @@
 | 2 | Logical `NOT` / `!` now binds looser than equality and comparison, so `NOT n IS 0` means `NOT (n IS 0)`. Unary minus stays tight. | §3 Precedence |
 | 3 | All number parsing and formatting uses `CultureInfo.InvariantCulture`. Display rules for whole numbers, NaN and Infinity are defined. | §3 Literals, §3 Display |
 | 4 | Curly quotes (`’ ‘ “ ”`) are normalized so macOS smart quotes don't break keywords or strings. | §3 Lexical, §4 Detail 1 |
-| 5 | The SDK is pinned with `global.json`, the target is `net10.0` (LTS), tests use `xunit.v3`, packages are managed centrally, and warnings are errors. | §2 |
+| 5 | The SDK is pinned with `global.json`, the target framework is pinned (now `net11.0`, see row 28), tests use `xunit.v3`, packages are managed centrally, and warnings are errors. | §2 |
 | 6 | New error templates: redeclaration, break/continue outside a loop, return outside a function, unterminated block, and failed assert. | §3 Errors |
 | 7 | `WELP, THAT ABOUT DOES HER` is a pure end bookend. It no longer "stops execution". | §3 Statements |
 | 8 | Lists are shared by reference. String indexing is read-only. Display and equality are safe with cycles. | §3 Values |
@@ -40,6 +40,7 @@
 | 25 | Continuous integration on every PR from Step 1, on Linux, Windows, and macOS. | §2, §5 Step 1, §6 |
 | 26 | Step 5 is split into 5A, 5B, and 5C, and a hardening step (10A) adds stress, randomized, and cross-platform tests before the final review. | §5, §9 |
 | 27 | Build sessions no longer pick their own reading of the spec when the choice is visible to users. They stop and ask (see §8). | §8, §9 |
+| 28 | The toolchain moves from .NET 10 to **.NET 11** (`net11.0`) and **C# 15**, at the owner's request (2026-12-19). .NET 11 is a released (GA, November 2026) Standard Term Support version, so no preview SDK or preview flags are needed. Replaces the framework part of row 5. | §2 |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -58,8 +59,9 @@
 * **Off-limits:** `.github/development/` must never be read, entered, or modified.
 * **Agent instructions:** Before writing code, read `AGENTS.md`, `.github/agents/Dotnet-CSharp-Coding.agent.md`, and `.github/agents/Dotnet-CSharp-TestsAndDebugging.agent.md`.
 * **Toolchain (approved by the repository owner, 2026-12-19):**
-  * `global.json` at the repository root pins the .NET 10 SDK feature band installed on the development machine (`"rollForward": "latestPatch"`). Run `dotnet --list-sdks` and pin the newest installed `10.0.x` SDK.
-  * All projects target `net10.0` (LTS).
+  * `global.json` at the repository root pins the .NET 11 SDK feature band installed on the development machine (`"rollForward": "latestPatch"`, no `allowPrerelease`). Run `dotnet --list-sdks` and pin the newest installed `11.0.x` SDK.
+  * All projects target `net11.0`. .NET 11 is a Standard Term Support release (GA November 2026, supported for two years, until about November 2028). Moving to .NET 12 (the next LTS, expected November 2027) is an owner decision for later.
+  * `src/Directory.Build.props` sets `<LangVersion>15</LangVersion>`. C# 15 is already the default for `net11.0`; setting it explicitly keeps a future SDK from silently changing the language version.
   * `src/Directory.Build.props` sets `<Nullable>enable</Nullable>`, `<ImplicitUsings>enable</ImplicitUsings>`, `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`, and `<AnalysisLevel>latest-recommended</AnalysisLevel>`. It does **not** set `InvariantGlobalization`: the culture tests in §6 need real cultures, and culture safety comes from the code itself (explicit `CultureInfo.InvariantCulture` for numbers, `StringComparison.OrdinalIgnoreCase` for keywords, ordinal comparison for identifiers). If the CLI ever needs invariant mode for distribution, set it in `Dudelang.Cli.csproj` only, never in the test project.
   * `src/Directory.Packages.props` turns on central package management (`ManagePackageVersionsCentrally`) and pins every package version.
   * Tests use **`xunit.v3`** with `xunit.runner.visualstudio` and `Microsoft.NET.Test.Sdk`. Use the latest stable versions at scaffold time and record them in `Directory.Packages.props`.
