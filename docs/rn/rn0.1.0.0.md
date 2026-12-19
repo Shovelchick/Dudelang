@@ -35,6 +35,7 @@ CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 * The lexer in `Dudelang.Core/Lexing`: `Lexer`, `Token`, `TokenType`, `LexResult`, and `PhraseTable`. It matches multi-word phrases longest-first and case-insensitively, accepts optional commas and curly apostrophes, handles both comment styles and strings with mixed straight or curly double quotes, reads numbers and symbols, and tracks open brackets so the REPL can tell when input is incomplete.
 * Themed messages for every lexical error, each reported at an exact location.
 * The parser in `Dudelang.Core/Parsing`: `Parser`, `ParseResult`, the `Expr` and `Stmt` syntax tree, and `AstPrinter`. It follows the grammar in the plan, limits source nesting to 256 levels, and tells the REPL when input is unfinished rather than invalid.
+* `AstPrinter` writes the tree as one S-expression per statement, the format the CLI's `--ast` option will show once the CLI exists.
 * Themed messages for every parser error, each reported at an exact location.
 * Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, and the printer, including randomized tests.
 
@@ -55,12 +56,14 @@ CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
   * When several blocks are left open, only the innermost one is reported, also when `WELP, THAT ABOUT DOES HER` follows.
   * Keywords in error messages use their canonical spelling, however they were typed.
   * A call in parentheses, such as `(f(1))`, may stand alone as a statement.
+  * A line that starts with an expression followed by something that cannot continue it, such as `print x`, is reported at its first token, because the first word is usually the mistake.
 
 ### Fixed
 
 * Displaying lists with heavily shared sub-lists no longer takes exponential time.
 * A shared sub-list reached again past the nesting-depth limit now raises the depth guard whichever occurrence is compared first.
 * A cycle through exactly 128 lists now compares as equal instead of raising the depth guard, matching how it displays.
+* The plan's nesting-limit section is corrected: long operator and call chains add no parse depth, so every walker over the tree must follow them with a loop.
 
 ### Removed
 

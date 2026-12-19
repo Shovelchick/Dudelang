@@ -28,13 +28,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Lexer and phrase-table tests, including a randomized fuzz test.
 - Syntax tree, recursive-descent parser, and `AstPrinter`, covering the full v0.1 grammar. Source with errors never throws; every bad statement is reported with its location, and unfinished input is told apart from invalid input.
 - Themed messages for each parser error (unexpected tokens, chained comparisons, bare expressions, duplicate parameters, misplaced bookends, and stray block keywords).
-- Parser and printer tests, including nesting-limit boundaries and a randomized token test.
+- Parser and printer tests, including the 256-level nesting limit for every kind of block, long operator and call chains, and a randomized token test.
 
 ### Changed
 
 - Toolchain moved to .NET 11 and C# 15, with the SDK pinned in `global.json`.
 
 - Lexical rules settled in Step 3: `.5` and `5.` are not numbers, a letter or underscore directly after a number (such as `12abc`) is an error, only spaces and tabs count as horizontal whitespace (a non-breaking space is an unexpected character), and LF, CRLF, and CR all end a line.
+- Parser error wording settled in the Step 4 review: a line that starts with an expression followed by something that cannot continue it (such as `print x`) is reported at its first token.
 - Parser rules settled in Step 4: every bad statement is reported at once, only the innermost of several unclosed blocks is reported (also when the end bookend follows), keywords in errors use their canonical spelling, and a call in parentheses may stand alone as a statement.
 
 ### Fixed
@@ -42,6 +43,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Displaying a list with heavily shared sub-lists no longer takes exponential time; display stops after 10,000 elements and ends with `...`.
 - Comparing lists that reach a shared sub-list past the nesting-depth limit now raises the depth guard regardless of which occurrence is reached first.
 - Comparing a cycle through exactly 128 lists now reports equal instead of raising the depth guard.
+- The plan no longer claims expressions are bounded by the parse-depth limit: long operator and call chains add no depth, so every walker over the tree must follow them with a loop.
 
 ***
 
