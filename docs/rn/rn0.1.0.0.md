@@ -21,8 +21,9 @@
 Version 0.1.0.0 is the in-development foundation of Dudelang. It is not published,
 and no `.dude` file can be run yet. It covers Step 1 (solution scaffold and
 CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
-(lexer and phrase table), Step 4 (syntax tree, printer, and parser), and Step 5A
-(interpreter for variables, expressions, and statements, with its review) of the
+(lexer and phrase table), Step 4 (syntax tree, printer, and parser), Step 5A
+(interpreter for variables, expressions, and statements, with its review), and
+Step 5B (functions, closures, and built-ins) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
 
 ## Source code
@@ -38,9 +39,12 @@ CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 * The parser in `Dudelang.Core/Parsing`: `Parser`, `ParseResult`, the `Expr` and `Stmt` syntax tree, and `AstPrinter`. It follows the grammar in the plan, limits source nesting to 256 levels, and tells the REPL when input is unfinished rather than invalid.
 * `AstPrinter` writes the tree as one S-expression per statement, the format the CLI's `--ast` option will show once the CLI exists.
 * Themed messages for every parser error, each reported at an exact location.
-* The first part of the interpreter in `Dudelang.Core/Runtime`: `Interpreter` and `InterpreterOptions`. It runs variables, constants, every operator, lists and indexing, print, input, `if`, `while`, `for-each`, `break`/`continue`, asserts, and `SLIP`. Functions, built-ins, `try`/`catch`, and `throw` follow in Steps 5B and 5C.
+* The first part of the interpreter in `Dudelang.Core/Runtime`: `Interpreter` and `InterpreterOptions`. It runs variables, constants, every operator, lists and indexing, print, input, `if`, `while`, `for-each`, `break`/`continue`, asserts, and `SLIP`. `try`/`catch` and `throw` follow in Step 5C.
+* Functions: declarations, calls, return values, recursion, and closures that keep their defining scope. At most 512 calls may be active at once; the host can change this with `InterpreterOptions.MaxCallDepth`.
+* The five built-ins: `WHITE_RUSSIAN` (display string), `BONES_OR_CLAMS` (to a number), `STRANDS` (length), `SOMETIMES_YOU_EAT_THE_BAR` (random whole number), and `SHOMER_SHABBAS` (sleep). They live outside the global scope, so programs can reuse their names. The host can supply the random generator and the sleep through `InterpreterOptions`.
+* Themed messages for every kind of bad argument to a built-in, and for calling a value that has no name.
 * Themed messages for every kind of type mismatch. Every runtime error is reported at an exact location.
-* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests. The Step 5A review added tests for errors on values that are themselves operations or index chains, `Infinity` and `NaN` as an index, the nesting guard from either side of `PLUS` and from `IS NOT`, and the output's own line ending.
+* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests. The Step 5A review added tests for errors on values that are themselves operations or index chains, `Infinity` and `NaN` as an index, the nesting guard from either side of `PLUS` and from `IS NOT`, and the output's own line ending. Step 5B added tests for returns, closures, recursion, call errors, the call limit and its recovery, and each built-in at and past its bounds.
 
 ### Changed
 
@@ -62,8 +66,13 @@ CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
   * A line that starts with an expression followed by something that cannot continue it, such as `print x`, is reported at its first token, because the first word is usually the mistake.
 * Runtime rules decided during Step 5A:
   * A statement that declares or changes a name runs its expressions first, then looks the name up and checks it.
-  * A `for-each` variable shares the scope of the loop body, so declaring it again directly in the body is an error. Function parameters will follow the same rule.
+  * A `for-each` variable shares the scope of the loop body, so declaring it again directly in the body is an error. Function parameters follow the same rule.
   * Type-mismatch messages name operators by their phrase, even when the symbol was typed.
+* Runtime rules decided during Step 5B:
+  * Function parameters can be reassigned.
+  * Argument-count errors show the name a function was declared with, even when it is called through another variable.
+  * Call errors point at the start of the call. A bad argument to a built-in is reported at that argument.
+  * `BONES_OR_CLAMS` ignores only spaces, tabs, and line breaks around a number.
 
 ### Fixed
 

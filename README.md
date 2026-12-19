@@ -4,9 +4,9 @@
 
 > [!WARNING]
 > Dudelang is in early development. The repository currently contains the
-> solution scaffold, diagnostics, runtime value model, lexer, parser, and the
-> first part of the interpreter. There is no command-line runner yet, so `.dude`
-> files cannot be run.
+> solution scaffold, diagnostics, runtime value model, lexer, parser, and most
+> of the interpreter. There is no command-line runner yet, so `.dude` files
+> cannot be run.
 
 ***
 
@@ -68,7 +68,8 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 3 | Lexer and multi-word phrase table | Done |
 | 4 | AST, printer, and parser | Done, reviewed |
 | 5A | Interpreter: variables, expressions, and statements | Done, reviewed |
-| 5B-5C | Interpreter: functions, built-ins, error handling, and limits | Not started |
+| 5B | Interpreter: functions, closures, and built-ins | Done |
+| 5C | Interpreter: error handling, limits, and runner | Not started |
 | 6 onward | CLI, REPL, examples, language reference, hardening | Not started |
 
 What exists today:
@@ -86,8 +87,8 @@ What exists today:
   can tell unfinished input from invalid input. `AstPrinter` writes the tree in
   one canonical text format.
 * An interpreter for variables, constants, expressions, lists, printing, input,
-  conditions, loops, and asserts, with themed runtime errors. Functions,
-  built-ins, and `try`/`catch` do not run yet.
+  conditions, loops, asserts, functions with closures, and the built-ins, with
+  themed runtime errors. `try`/`catch` and `throw` do not run yet.
 * `Dudelang.Cli`: an empty entry point.
 * `Dudelang.Tests`: xUnit v3 tests for the above, including phrase-table self-checks and randomized lexer and parser fuzz tests.
 * CI on Linux, Windows, and macOS for every pull request.
