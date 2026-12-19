@@ -1,0 +1,78 @@
+using Dudelang.Core.Diagnostics;
+
+namespace Dudelang.Tests;
+
+/// <summary>
+/// The expected texts below are typed out from plan §3 (Required Error Message Templates), not read
+/// from <see cref="Messages"/>, so a drift in either place fails a test.
+/// </summary>
+public class MessagesTests
+{
+    [Fact]
+    public void Templates_MatchThePlanWordForWord()
+    {
+        Assert.Equal("Smokey, this is not 'Nam. This is Dudelang. There are rules. ({detail})", Messages.GeneralSyntaxErrorTemplate);
+        Assert.Equal("Missing SHUT THE FUCK UP DONNY for the block opened at line {line}", Messages.UnterminatedBlockDetailTemplate);
+        Assert.Equal("Nested deeper than {max} levels", Messages.ParseDepthDetailTemplate);
+        Assert.Equal("You're not even bowling, Dude. '{keyword}' only works inside a loop.", Messages.BreakContinueOutsideLoopTemplate);
+        Assert.Equal("This is a very complicated case, Maude. '{keyword}' only works inside a function.", Messages.ReturnOutsideFunctionTemplate);
+        Assert.Equal("Were you listening to the Dude's story, Donny? '{name}' has no frame of reference.", Messages.UndefinedVariableTemplate);
+        Assert.Equal("That's just, like, your opinion, man. '{name}' is already declared in this scope.", Messages.RedeclarationTemplate);
+        Assert.Equal("Across this line you do not cross, Dude! '{name}' was drawn in the sand.", Messages.ConstantReassignmentTemplate);
+        Assert.Equal("Mark it zero! Division by zero\u2014you're entering a world of pain.", Messages.DivisionByZero);
+        Assert.Equal("Obviously you're not a golfer. {detail}", Messages.TypeMismatchTemplate);
+        Assert.Equal("Over the line, Smokey! Index {index} is out of bounds.", Messages.IndexOutOfBoundsTemplate);
+        Assert.Equal("What in God's holy name are you blathering about? '{name}' expects {expected} arguments, got {actual}.", Messages.WrongArgumentCountTemplate);
+        Assert.Equal("Forget it, Donny. You're out of your element\u2014'{name}' is not callable.", Messages.NotCallableTemplate);
+        Assert.Equal("Has the whole world gone crazy? Am I the only one around here who gives a shit about the rules? Assertion failed.", Messages.AssertionFailed);
+        Assert.Equal("Nothing is fucked?! Maximum recursion depth ({max}) exceeded.", Messages.StackOverflowGuardTemplate);
+        Assert.Equal("Nothing is fucked?! Maximum nesting depth ({max}) exceeded.", Messages.NestingDepthGuardTemplate);
+    }
+
+    [Fact]
+    public void Formatters_FillEveryPlaceholder()
+    {
+        Assert.Equal("Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected token)", Messages.GeneralSyntaxError("Unexpected token"));
+        Assert.Equal("Smokey, this is not 'Nam. This is Dudelang. There are rules. (Missing SHUT THE FUCK UP DONNY for the block opened at line 12)", Messages.UnterminatedBlock(12));
+        Assert.Equal("Smokey, this is not 'Nam. This is Dudelang. There are rules. (Nested deeper than 256 levels)", Messages.ParseDepthExceeded(256));
+        Assert.Equal("You're not even bowling, Dude. 'OVER THE LINE' only works inside a loop.", Messages.BreakContinueOutsideLoop("OVER THE LINE"));
+        Assert.Equal("This is a very complicated case, Maude. 'THROWING ROCKS TONIGHT' only works inside a function.", Messages.ReturnOutsideFunction("THROWING ROCKS TONIGHT"));
+        Assert.Equal("Were you listening to the Dude's story, Donny? 'x' has no frame of reference.", Messages.UndefinedVariable("x"));
+        Assert.Equal("That's just, like, your opinion, man. 'x' is already declared in this scope.", Messages.Redeclaration("x"));
+        Assert.Equal("Across this line you do not cross, Dude! 'x' was drawn in the sand.", Messages.ConstantReassignment("x"));
+        Assert.Equal("Obviously you're not a golfer. Expected a number.", Messages.TypeMismatch("Expected a number."));
+        Assert.Equal("Over the line, Smokey! Index -1 is out of bounds.", Messages.IndexOutOfBounds("-1"));
+        Assert.Equal("What in God's holy name are you blathering about? 'f' expects 2 arguments, got 3.", Messages.WrongArgumentCount("f", 2, 3));
+        Assert.Equal("Forget it, Donny. You're out of your element\u2014'x' is not callable.", Messages.NotCallable("x"));
+        Assert.Equal("Nothing is fucked?! Maximum recursion depth (512) exceeded.", Messages.StackOverflowGuard(512));
+        Assert.Equal("Nothing is fucked?! Maximum nesting depth (128) exceeded.", Messages.NestingDepthGuard(128));
+    }
+
+    [Fact]
+    public void Formatters_DoNotRescanSubstitutedText()
+    {
+        Assert.Equal(
+            "What in God's holy name are you blathering about? '{expected}' expects 1 arguments, got 2.",
+            Messages.WrongArgumentCount("{expected}", 1, 2));
+        Assert.Equal(
+            "Smokey, this is not 'Nam. This is Dudelang. There are rules. ({detail})",
+            Messages.GeneralSyntaxError("{detail}"));
+    }
+
+    [Fact]
+    public void Formatters_FormatNumbersWithoutCultureSeparators()
+    {
+        var previous = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+
+            Assert.Equal("Nothing is fucked?! Maximum recursion depth (1234567) exceeded.", Messages.StackOverflowGuard(1234567));
+            Assert.Equal("Nothing is fucked?! Maximum recursion depth (-5) exceeded.", Messages.StackOverflowGuard(-5));
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = previous;
+        }
+    }
+}
