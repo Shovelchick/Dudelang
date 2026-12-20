@@ -150,6 +150,48 @@ public sealed partial class LanguageReferenceTests
         Assert.Equal(snippet.Error ?? "", errors.Count == 0 ? "" : string.Join('\n', errors) + "\n");
     }
 
+    // ------------------------------------------------------------ the syntax errors too long to show as snippets
+
+    private const string UnprintableErrorsParagraph = "Three syntax errors have no snippet";
+
+    /// <summary>The source of each syntax error the manual describes in words, the detail it names, and the error.</summary>
+    public static TheoryData<string, string, string> UnprintableSyntaxErrors() => new()
+    {
+        {
+            Print + "2" + new string('0', 308),
+            Messages.NumberTooLargeDetail,
+            "1:41: " + Messages.NumberTooLarge()
+        },
+        {
+            Print + "1\u00A0",
+            "Unexpected character U+00A0",
+            "1:42: " + Messages.UnexpectedCharacter("U+00A0")
+        },
+        {
+            Print + new string('(', 257) + "1" + new string(')', 257),
+            "Nested deeper than 256 levels",
+            "1:297: " + Messages.ParseDepthExceeded(DudeLimits.MaxParseDepth)
+        },
+    };
+
+    [Theory]
+    [MemberData(nameof(UnprintableSyntaxErrors))]
+    public void SyntaxErrorsWithoutASnippet_GiveTheDetailTheManualNames(string source, string detail, string expected)
+    {
+        var manual = ManualText;
+        var start = manual.IndexOf(UnprintableErrorsParagraph, StringComparison.Ordinal);
+        Assert.True(start >= 0, $"The manual has no paragraph starting '{UnprintableErrorsParagraph}'.");
+        var paragraph = manual[start..manual.IndexOf("\n\n", start, StringComparison.Ordinal)];
+        Assert.Contains("`" + detail + "`", paragraph, StringComparison.Ordinal);
+
+        var output = new StringWriter { NewLine = "\n" };
+        var runner = new DudeRunner(new InterpreterOptions { Output = output, Input = TextReader.Null });
+        var parsed = runner.Run(source);
+
+        Assert.Equal([expected], parsed.Errors.Select(Describe));
+        Assert.Equal("", output.ToString());
+    }
+
     [Fact]
     public void Manual_HasASubstantialNumberOfRunnableSnippets()
     {
@@ -391,13 +433,29 @@ public sealed partial class LanguageReferenceTests
     }
 
     [Fact]
-    public void EveryLocalLinkInTheManual_PointsAtAnAnchorThatExists()
+    public void EveryLinkFromTheIndexIntoTheManual_PointsAtAnAnchorThatExists()
     {
-        var manual = ManualText;
-        var anchors = manual.Split('\n')
+        var index = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "docs", "man", "README.md"));
+        var anchors = HeadingAnchors(ManualText);
+
+        var links = ManualLink().Matches(index).Select(match => match.Groups[1].Value).Distinct().ToArray();
+        Assert.NotEmpty(links);
+
+        var broken = links.Where(anchor => !anchors.Contains(anchor)).ToArray();
+        Assert.True(broken.Length == 0, "Broken links: " + string.Join(", ", broken));
+    }
+
+    private static HashSet<string> HeadingAnchors(string manual) =>
+        manual.Split('\n')
             .Where(line => line.StartsWith('#'))
             .Select(line => Slug(line.TrimStart('#').Trim()))
             .ToHashSet(StringComparer.Ordinal);
+
+    [Fact]
+    public void EveryLocalLinkInTheManual_PointsAtAnAnchorThatExists()
+    {
+        var manual = ManualText;
+        var anchors = HeadingAnchors(manual);
 
         var broken = LocalLink().Matches(manual)
             .Select(match => match.Groups[1].Value)
@@ -414,4 +472,7 @@ public sealed partial class LanguageReferenceTests
 
     [GeneratedRegex(@"\]\(#([^)]+)\)")]
     private static partial Regex LocalLink();
+
+    [GeneratedRegex(@"\]\(LANGUAGE-REFERENCE\.md#([^)]+)\)")]
+    private static partial Regex ManualLink();
 }
