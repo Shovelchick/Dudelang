@@ -60,6 +60,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Step 7 review: no defects found in the sample programs or their tests. `bowling_score.dude` now builds its lists of rolls with a recursive function, so one example shows recursion that finishes, and `hello.dude` prints `Bowlers on the lane: 4` instead of the easily misread `Bowlers on lane 4: 4`.
 - Step 6 review: no defects found in how files run or how the REPL sorts its input. The review added tests for the exact error lines from the command line, every syntax error in a file being reported, a missing file with `--tokens` and `--ast`, brackets inside an open block in the REPL, functions kept between entries, and input read by a program in the REPL.
 - Step 5B and 5C reviews: no defects found in how programs run. The reviews added tests for closures made in loops, call limits inside nested expressions, recovery after host exceptions, and errors thrown again where the stack has run out.
 - Step 5A review: the plan now says calls and indexing are located at their first token, as the parser already does. The review found no defects in how programs run.

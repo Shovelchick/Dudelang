@@ -43,7 +43,7 @@ public sealed class EndToEndExampleTests : IDisposable
     public void Hello_PrintsTheGreeting()
     {
         Assert.Equal(
-            "Hello, World!\nThe Dude abides.\nBowlers on lane 4: 4\n",
+            "Hello, World!\nThe Dude abides.\nBowlers on the lane: 4\n",
             RunSource(File.ReadAllText(ExamplePath("hello.dude"))));
     }
 

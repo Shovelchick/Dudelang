@@ -71,7 +71,7 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 5B | Interpreter: functions, closures, and built-ins | Done, reviewed |
 | 5C | Interpreter: error handling, limits, and runner | Done, reviewed |
 | 6 | CLI runner and interactive REPL | Done, reviewed |
-| 7 | Sample programs and end-to-end tests | Done |
+| 7 | Sample programs and end-to-end tests | Done, reviewed |
 | 8 onward | Language reference update, hardening | Not started |
 
 What exists today:
@@ -98,7 +98,7 @@ What exists today:
   variables between entries, waits for the rest of an unfinished block, and
   reports errors without ending the session.
 * `examples/`: four runnable sample programs (`hello.dude`, `fizzbuzz.dude`, `bowling_score.dude`, and `nihilists_try_catch.dude`). Run one with `dotnet run --project src/Dudelang.Cli -- run examples/fizzbuzz.dude`.
-* `Dudelang.Tests`: xUnit v3 tests for the above, including end-to-end tests that run every sample program and the plan's conformance samples and check their exact output, including CLI and REPL tests driven through readers and writers, and including phrase-table self-checks and randomized lexer and parser fuzz tests.
+* `Dudelang.Tests`: xUnit v3 tests for the above, including end-to-end tests that check the exact output of every sample program and the plan's conformance samples, CLI and REPL tests driven through readers and writers, phrase-table self-checks, and randomized lexer and parser fuzz tests.
 * CI on Linux, Windows, and macOS for every pull request.
 
 ## Build from source
