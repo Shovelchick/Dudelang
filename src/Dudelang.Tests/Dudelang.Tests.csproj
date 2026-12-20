@@ -19,6 +19,10 @@
     <Content Include="..\..\examples\**\*.dude" Link="examples\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The language reference's snippets run as tests (LanguageReferenceTests), so the manual travels with the test build. -->
+    <Content Include="..\..\docs\man\*.md" Link="docs\man\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Dudelang.Core\Dudelang.Core.csproj" />
     <ProjectReference Include="..\Dudelang.Cli\Dudelang.Cli.csproj" />
   </ItemGroup>

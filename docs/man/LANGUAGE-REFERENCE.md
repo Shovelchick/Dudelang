@@ -1,11 +1,11 @@
 # Dudelang Language Reference and User Manual
 
 **Language version:** 0.1 (development release 0.1.0.0)  
-**Implementation baseline:** Step 5B, repository commit `2108cf3`, December 19, 2026  
+**Implementation baseline:** Steps 1 to 7 of the [implementation plan](../dev/Implementation-Plan-Updated.md), December 20, 2026  
 **Audience:** First-time programmers, experienced developers, and applications embedding Dudelang
 
 > [!WARNING]
-> Dudelang is pre-release software. Its core interpreter is functional, but the command-line runner, interactive console, and executable error-handling constructs are not yet implemented. This manual describes the inspected implementation, not a finished release.
+> Dudelang is pre-release software. Everything the v0.1 plan promises for the language is implemented, including `try`/`catch`, the command-line runner, and the interactive console. The hardening work in Step 10A is still to come, and one known gap remains: a program that keeps doubling a string ends in a .NET exception that it cannot catch ([section 16](#16-limits-and-responsible-execution)). This manual describes the implementation as it is, not a finished release.
 >
 > Dudelang intentionally uses strong language in its keywords and diagnostic messages.
 
@@ -27,7 +27,7 @@
 - [14. Complete example programs](#14-complete-example-programs)
 - [15. Embedding and debugging Dudelang](#15-embedding-and-debugging-dudelang)
 - [16. Limits and responsible execution](#16-limits-and-responsible-execution)
-- [17. Planned CLI and REPL](#17-planned-cli-and-repl)
+- [17. Command line and REPL](#17-command-line-and-repl)
 - [18. Language quick reference](#18-language-quick-reference)
 - [19. Syntax grammar](#19-syntax-grammar)
 - [20. Troubleshooting and FAQ](#20-troubleshooting-and-faq)
@@ -60,12 +60,13 @@ The language has familiar programming fundamentals: variables, arithmetic, decis
 | Strings, lists, indexing, mutation, input and output | Implemented |
 | Conditions, while loops, for-each, break, continue, assert | Implemented |
 | Functions, recursion, closures, five built-in functions | Implemented |
-| Try/catch, throw | Syntax supported; **execution not implemented** |
-| Standalone `.dude` file execution, CLI flags, REPL | Planned |
+| Try/catch, throw | Implemented |
+| Standalone `.dude` file execution, `--tokens`, `--ast`, and an interactive REPL | Implemented ([section 17](#17-command-line-and-repl)) |
+| Sample programs | Four, in `examples/` ([section 14.6](#146-the-sample-programs)) |
 | Imports, classes, static type checking, concurrency, bytecode VM | Outside the v0.1 scope |
 
 > [!NOTE]
-> Examples marked as Dudelang code are standalone, independently runnable **through the core interpreter** unless noted otherwise. Syntax templates and deliberately invalid examples use plain-text fences. Expected output excludes any host-generated diagnostic prefix.
+> Every example marked as Dudelang code is a complete program, and the test suite runs it (`LanguageReferenceTests`). The block after it shows exactly what it prints; an `input` block shows the lines it reads, and an `error` block shows the diagnostics it ends with, one `line:column: message` per line. Syntax templates use plain-text fences. If this manual and the language ever disagree, the test fails.
 
 ## 2. Getting started
 
@@ -87,11 +88,16 @@ A successful build creates the three projects' outputs under their respective `b
 | Project | Purpose |
 | --- | --- |
 | `src/Dudelang.Core` | Lexer, parser, diagnostics, runtime values, interpreter, built-ins |
-| `src/Dudelang.Cli` | Future command-line interface; currently an empty entry point |
+| `src/Dudelang.Cli` | The command-line runner and the interactive REPL |
 | `src/Dudelang.Tests` | xUnit v3 tests, including lexer, parser, value and interpreter tests |
 
-> [!IMPORTANT]
-> Running the current CLI does not execute a script: its entry point returns zero without processing arguments. Use the minimal C# host in [section 15](#15-embedding-and-debugging-dudelang) to execute the examples now.
+To run a program from the repository root:
+
+```sh
+dotnet run --project src/Dudelang.Cli -- run examples/hello.dude
+```
+
+The rest of this manual writes that command as `dudelang`. [Section 17](#17-command-line-and-repl) lists every command.
 
 ### Your first program
 
@@ -114,7 +120,7 @@ Hello, world!
 5
 ```
 
-The first and last phrases are optional program bookends; the comment is ignored. Each print evaluates its expression and writes one line. The host reads the text file and passes its contents to the parser, which validates the entire program before execution begins.
+The first and last phrases are optional program bookends; the comment is ignored. Each print evaluates its expression and writes one line. The runner reads the text file and passes its contents to the parser, which validates the entire program before execution begins. Run it with `dudelang run hello.dude`.
 
 ### How programs execute
 
@@ -134,13 +140,13 @@ Interpreter: evaluates expressions and executes statements
 Host-provided output, input, random generator and sleep
 ```
 
-If lexing or parsing fails, the interpreter should not be called. If a runtime error occurs, execution stops at that point unless the host handles the exception. Completed side effects remain.
+If lexing or parsing fails, the interpreter is not called. If a runtime error occurs, execution stops at that point unless a `try`/`catch` in the program catches it. Completed side effects remain.
 
 ## 3. Source files and syntax
 
 ### 3.1 Files and statements
 
-The planned file convention is `.dude`, encoded as UTF-8. A leading Unicode byte-order mark is ignored by the lexer. The core receives a .NET string, so decoding files is a responsibility of the host.
+The file extension is `.dude`, encoded as UTF-8. A leading Unicode byte-order mark is ignored by the lexer. The core receives a .NET string; the command-line runner decodes the file, and an embedding host does it for itself.
 
 - A newline normally ends a statement. LF, CRLF, and lone CR are recognized.
 - Blank lines and indentation do not affect meaning.
@@ -158,7 +164,7 @@ Keywords are case-insensitive; identifiers are case-sensitive. An identifier beg
 
 Examples of valid names: `score`, `Score`, `player_2`, `_total`, `true`. The last is a name, not a Boolean literal.
 
-Examples of invalid names: `2player`, `player-score`, `café`, and a reserved single-word keyword such as `PLUS`.
+Examples of invalid names: `2player`, `player-score`, `café`, and a reserved single-word keyword such as `PLUS` ([section 3.5](#35-reserved-words)).
 
 ```dudelang
 this was a valued score it really tied the room together as 10
@@ -174,7 +180,27 @@ Expected output:
 
 Keyword matching uses the longest phrase first, so `IS NOT` is a comparison token rather than an `IS` token followed by `NOT`. Words in a phrase can be separated by runs of spaces or tabs, but not by a newline or comment. Curly apostrophes inside keyword phrases match straight apostrophes. The canonical style used throughout this manual is uppercase phrases with straight punctuation.
 
-Commas shown inside keyword phrases are optional. For instance, `ALL RIGHT, PLAN B`, `ALL RIGHT PLAN B`, and `ALL RIGHT,PLAN B` all match. Two commas at the same position are invalid. Commas separating arguments or list elements are **not** optional.
+Commas shown inside keyword phrases are optional. For instance, `ALL RIGHT, PLAN B`, `ALL RIGHT PLAN B`, `ALL RIGHT , PLAN B` and `ALL RIGHT,PLAN B` all match. At most one comma may appear at that position: `ALL RIGHT,, PLAN B` is a syntax error ([section 13.3](#133-syntax-errors)). Commas separating arguments or list elements are **not** optional.
+
+The same phrase can be written in any letter case, with any run of spaces or tabs between its words, and with straight (`'`) or curly (`’`) apostrophes:
+
+```dudelang
+i’ll tell you what i’m blathering about "curly apostrophes"
+AM I WRONG THAT   BUMMER
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "never"
+ALL RIGHT ,  PLAN B
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "extra spaces and a comma"
+SHUT THE FUCK UP DONNY
+```
+
+Output:
+
+```output
+curly apostrophes
+extra spaces and a comma
+```
+
+The optional comma also covers the other phrases that contain one: `WELP, THAT ABOUT DOES HER`, `FUCK IT, LET'S GO BOWLING`, and `THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES`.
 
 ### 3.3 Comments
 
@@ -222,6 +248,51 @@ Expected output:
 
 Trailing commas are allowed in lists, argument lists, and parameter lists. An expression cannot simply continue onto a new line after an operator outside brackets. Even inside brackets, a multi-word keyword itself must stay on one line.
 
+### 3.5 Reserved words
+
+These single words are keywords in every letter case, so none of them can be a name. Multi-word phrases are recognized as units, and the individual words inside them are **not** reserved: `far`, `out`, and `DUDE` are fine names. `IT'S` cannot be a name either, because of its apostrophe.
+
+| Word | Used for |
+| --- | --- |
+| `AS` | Constant declarations: `DRAWING A LINE IN THE SAND FOR <name> AS <value>` |
+| `BUMMER` | The Boolean false |
+| `IN` | `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER <name> IN <collection>` |
+| `IS` | Equality |
+| `MINUS` | Subtraction and negation |
+| `MODULO` | Remainder |
+| `NOSSING` | Null |
+| `NOT` | Logical NOT |
+| `PLUS` | Addition and concatenation |
+| `SLIP` | Appending to a list |
+| `TIMES` | Multiplication |
+
+```dudelang
+THIS WAS A VALUED far IT REALLY TIED THE ROOM TOGETHER AS 1
+THIS WAS A VALUED DUDE IT REALLY TIED THE ROOM TOGETHER AS 2
+THIS WAS A VALUED out IT REALLY TIED THE ROOM TOGETHER AS 3
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT [far, DUDE, out]
+```
+
+Output:
+
+```output
+[1, 2, 3]
+```
+
+A reserved word is rejected where a name is expected, in any letter case:
+
+```dudelang
+THIS WAS A VALUED plus IT REALLY TIED THE ROOM TOGETHER AS 1
+```
+
+Error:
+
+```error
+1:19: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a name, but found 'PLUS')
+```
+
+Built-in function names such as `STRANDS` are ordinary names, not reserved words ([section 12](#12-built-in-standard-library)).
+
 ## 4. Values and data types
 
 A value has a type at runtime. A variable can be reassigned to a value of another type.
@@ -235,6 +306,24 @@ A value has a type at runtime. A variable can be reassigned to a value of anothe
 | List | `[1, "two", FAR OUT]` | `[1, "two", FAR OUT]` |
 | Function | Name of a declared user function | `<function name>` |
 | Built-in | `STRANDS` | `<built-in STRANDS>` |
+
+Printing a function or a built-in shows its kind and name. A function body may be empty:
+
+```dudelang
+THIS IS WHAT HAPPENS WHEN YOU nothingMuch()
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT nothingMuch
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT nothingMuch()
+```
+
+Output:
+
+```output
+<function nothingMuch>
+<built-in STRANDS>
+NOSSING
+```
 
 ### 4.1 Numbers
 
@@ -265,6 +354,36 @@ Expected output:
 
 > [!CAUTION]
 > Binary floating-point arithmetic may round decimal fractions. Do not rely on exact equality for arbitrary calculated decimals or use Dudelang as an exact financial arithmetic system.
+
+Arithmetic that overflows gives infinity, and infinity minus infinity gives NaN. They display as `Infinity`, `-Infinity`, and `NaN`. Infinity equals itself; NaN never equals anything, not even itself:
+
+```dudelang
+THIS WAS A VALUED big IT REALLY TIED THE ROOM TOGETHER AS 1
+THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 0
+KEEP ROLLING WHILE n DRAWS LESS WATER THAN 400
+    NEW SHIT HAS COME TO LIGHT FOR big IT'S big TIMES 10
+    NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
+SHUT THE FUCK UP DONNY
+THIS WAS A VALUED nan IT REALLY TIED THE ROOM TOGETHER AS big MINUS big
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT big
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT -big
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT nan
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT big IS big
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT nan IS nan
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT [nan] IS [nan]
+```
+
+Output:
+
+```output
+Infinity
+-Infinity
+NaN
+FAR OUT
+BUMMER
+BUMMER
+```
+
 
 ### 4.2 Strings
 
@@ -299,6 +418,22 @@ Second
 C:\Games
 ```
 
+A string may open with any of the three double-quote characters and close with any of them, so mixed pairs work. Escape a quote of any kind to put it inside the string:
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Hello World”
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT “Say \“cheese\””
+```
+
+Output:
+
+```output
+Hello World
+Say “cheese”
+```
+
+A string cannot contain an actual source newline; the missing closing quote is reported ([section 13.3](#133-syntax-errors)).
+
 Single quotes do not delimit strings. The apostrophes found in themed keywords are part of those keywords.
 
 ### 4.3 Booleans, null and truthiness
@@ -330,6 +465,46 @@ BUMMER
 FAR OUT
 FAR OUT
 ```
+
+Every row of the table, checked with a double `NOT` (infinity and NaN come from the previous section):
+
+```dudelang
+THIS WAS A VALUED big IT REALLY TIED THE ROOM TOGETHER AS 1
+THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 0
+KEEP ROLLING WHILE n DRAWS LESS WATER THAN 400
+    NEW SHIT HAS COME TO LIGHT FOR big IT'S big TIMES 10
+    NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
+SHUT THE FUCK UP DONNY
+THIS WAS A VALUED values IT REALLY TIED THE ROOM TOGETHER AS [BUMMER, NOSSING, 0, -0.0, big MINUS big, "", [], FAR OUT, 42, -1, big, -big, "0", " ", "BUMMER", [NOSSING], [0], STRANDS]
+FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER v IN values
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT NOT NOT v
+SHUT THE FUCK UP DONNY
+```
+
+Output:
+
+```output
+BUMMER
+BUMMER
+BUMMER
+BUMMER
+BUMMER
+BUMMER
+BUMMER
+FAR OUT
+FAR OUT
+FAR OUT
+FAR OUT
+FAR OUT
+FAR OUT
+FAR OUT
+FAR OUT
+FAR OUT
+FAR OUT
+FAR OUT
+```
+
+The first eight values (`BUMMER` to `[]`) are falsy, and everything after them is truthy.
 
 ## 5. Variables, constants, and scope
 
@@ -442,6 +617,26 @@ Frames: 10
 List: [1, 2]
 ```
 
+Every operator has a symbol that does the same thing:
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 + 3 * 4
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT (10 - 4) / 4
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 10 % 4
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT -(2 + 1)
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT - 5 MINUS - 5
+```
+
+Output:
+
+```output
+14
+1.5
+2
+-3
+0
+```
+
 Apart from string concatenation with `PLUS`, arithmetic requires numbers; there is no implicit conversion from a Boolean or numeric string. Dividing or taking a remainder by zero, including negative zero, raises a runtime error. List addition is not list concatenation.
 
 ### 6.2 Equality and ordering
@@ -477,6 +672,61 @@ FAR OUT
 FAR OUT
 ```
 
+All four orderings, each as a phrase and as a symbol, and the symbol spellings of equality:
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 DRAWS MORE WATER THAN 1
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 > 1
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 DRAWS LESS WATER THAN 1
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 < 1
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 AT LEAST DRAWS AS MUCH WATER AS 2
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 >= 3
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 AT MOST DRAWS AS MUCH WATER AS 2
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 <= 1
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 == 1
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 != 1
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 IS NOT 2
+```
+
+Output:
+
+```output
+FAR OUT
+FAR OUT
+BUMMER
+BUMMER
+FAR OUT
+BUMMER
+FAR OUT
+BUMMER
+FAR OUT
+BUMMER
+FAR OUT
+```
+
+Functions and built-ins compare by reference, and a function equals only itself:
+
+```dudelang
+THIS IS WHAT HAPPENS WHEN YOU f()
+SHUT THE FUCK UP DONNY
+THIS IS WHAT HAPPENS WHEN YOU g()
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT f IS f
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT [f] IS [f]
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT f IS g
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS IS STRANDS
+```
+
+Output:
+
+```output
+FAR OUT
+FAR OUT
+BUMMER
+FAR OUT
+```
+
+
 ### 6.3 Logic and short-circuiting
 
 | Phrase | Symbol | Behavior |
@@ -502,6 +752,32 @@ FAR OUT
 ```
 
 The deliberately unsafe right operands are never evaluated in these examples.
+
+The symbols `!`, `&&`, and `||` do the same as `NOT`, `AND ALSO DUDE`, and `OR MAYBE`. `NOT` can repeat, and `NOT n IS 0` means `NOT (n IS 0)`:
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT !FAR OUT
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 && 0
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 0 || "yes"
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT NOT NOT 5
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 0 OR MAYBE ""
+THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 3
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT NOT n IS 0
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT (NOT n) IS 0
+```
+
+Output:
+
+```output
+BUMMER
+BUMMER
+FAR OUT
+FAR OUT
+BUMMER
+FAR OUT
+BUMMER
+```
+
 
 ### 6.4 Operator precedence
 
@@ -545,6 +821,23 @@ Player: Maude
 [10, "pins", FAR OUT, NOSSING]
 ```
 
+Numbers display plainly, strings inside lists are quoted and escaped, and curly quotes inside a string are escaped when it is shown in a list:
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1000000 TIMES 1000000
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 0.000001
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT ["a\"b", "tab\there", "back\\slash"]
+```
+
+Output:
+
+```output
+1000000000000
+0.000001
+["a\"b", "tab\there", "back\\slash"]
+```
+
+
 Numbers display independently of locale using plain decimal digits (no exponent), with the shortest round-trip representation expanded as necessary. Special numbers display as `NaN`, `Infinity`, and `-Infinity`. Strings print without quotes when printed directly; in lists, strings are quoted and escaped.
 
 ### 7.2 Read input
@@ -565,6 +858,13 @@ ALL RIGHT, PLAN B
 SHUT THE FUCK UP DONNY
 ```
 
+Input:
+
+```input
+Maude
+7
+```
+
 Expected output:
 
 ```output
@@ -573,8 +873,42 @@ Enter your score:
 Maude: 7
 ```
 
+Without any input, both reads give `NOSSING`:
+
+```dudelang
+THIS WAS A VALUED line IT REALLY TIED THE ROOM TOGETHER AS WHERE'S THE FUCKING MONEY LEBOWSKI
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT line IS NOSSING
+```
+
+Output:
+
+```output
+FAR OUT
+```
+
+A blank input line is an empty string, not `NOSSING`:
+
+```dudelang
+THIS WAS A VALUED line IT REALLY TIED THE ROOM TOGETHER AS WHERE'S THE FUCKING MONEY LEBOWSKI
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(line)
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT WHERE'S THE FUCKING MONEY LEBOWSKI
+```
+
+Input:
+
+```input
+
+```
+
+Output:
+
+```output
+0
+NOSSING
+```
+
 > [!CAUTION]
-> The example checks for end of input but assumes the score is valid numeric text. `BONES_OR_CLAMS` raises an error for malformed input. In this implementation, a host must handle that error; Dudelang's own try/catch is not executable yet.
+> The first example checks for end of input but assumes the score is valid numeric text. `BONES_OR_CLAMS` raises an error for malformed input. Wrap the conversion in a `try`/`catch` to handle that ([section 13.6](#136-try-catch-and-throw)).
 
 ## 8. Lists and strings
 
@@ -855,6 +1189,28 @@ Hello, Maude
 NOSSING
 ```
 
+Both return phrases work from inside nested branches and loops:
+
+```dudelang
+THIS IS WHAT HAPPENS WHEN YOU firstEven(values)
+    FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER v IN values
+        AM I WRONG THAT v MODULO 2 IS 0
+            THROWING ROCKS TONIGHT v
+        SHUT THE FUCK UP DONNY
+    SHUT THE FUCK UP DONNY
+    FUCK IT, LET'S GO BOWLING
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT firstEven([1, 3, 4, 6])
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT firstEven([1, 3])
+```
+
+Output:
+
+```output
+4
+NOSSING
+```
+
 A call used as a standalone statement discards its return value. Parenthesizing an entire call does not change this rule. A bare expression such as `1 PLUS 2` or `f()[0]` is not allowed as a statement.
 
 ### 11.2 Calls in reassignment
@@ -879,7 +1235,25 @@ Expected output:
 20
 ```
 
-Writing the explicit separator followed by the prefixed call (`IT'S IT'S YOUR ROLL timesTen(1)`) also parses, but the merged form is more readable.
+Writing the explicit separator followed by the prefixed call (`IT'S IT'S YOUR ROLL timesTen(1)`) also parses, but the merged form is more readable. It works the same way when the target is a list element:
+
+```dudelang
+THIS IS WHAT HAPPENS WHEN YOU timesTen(n)
+    THROWING ROCKS TONIGHT n TIMES 10
+SHUT THE FUCK UP DONNY
+THIS WAS A VALUED xs IT REALLY TIED THE ROOM TOGETHER AS [0, 0]
+NEW SHIT HAS COME TO LIGHT FOR xs[1] IT'S YOUR ROLL timesTen(1) PLUS 2
+NEW SHIT HAS COME TO LIGHT FOR xs[0] IT'S IT'S YOUR ROLL timesTen(5)
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT xs
+```
+
+Output:
+
+```output
+[50, 12]
+```
+
+
 
 ### 11.3 Recursion
 
@@ -901,7 +1275,37 @@ Expected output:
 120
 ```
 
-This example assumes a nonnegative whole-number input. Recursion must have a base case. The default maximum active call depth is 512, subject to the host's stack capacity.
+This example assumes a nonnegative whole-number input. Recursion must have a base case. The default maximum active call depth is 512; the next call raises a catchable error ([section 16](#16-limits-and-responsible-execution)).
+
+Two functions may call each other, as long as both are declared before the first call runs:
+
+```dudelang
+THIS IS WHAT HAPPENS WHEN YOU isEven(n)
+    AM I WRONG THAT n IS 0
+        THROWING ROCKS TONIGHT FAR OUT
+    SHUT THE FUCK UP DONNY
+    THROWING ROCKS TONIGHT isOdd(n - 1)
+SHUT THE FUCK UP DONNY
+THIS IS WHAT HAPPENS WHEN YOU isOdd(n)
+    AM I WRONG THAT n IS 0
+        THROWING ROCKS TONIGHT BUMMER
+    SHUT THE FUCK UP DONNY
+    THROWING ROCKS TONIGHT isEven(n - 1)
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT isEven(10)
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT isOdd(7)
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT isEven(7)
+```
+
+Output:
+
+```output
+FAR OUT
+FAR OUT
+BUMMER
+```
+
+
 
 ### 11.4 First-class functions and lexical closures
 
@@ -959,9 +1363,56 @@ Normal calls accept any postfix callee, including `makeCounter(0)()` and `functi
 - A function captures variables, not frozen copies of their values. A function created in a for-each iteration captures that iteration's fresh loop binding.
 - There are no default, optional, named, or variadic arguments at this baseline.
 
+A function made inside a loop captures that iteration's own loop variable, and a parameter can be reassigned without touching the caller's variable:
+
+```dudelang
+THIS WAS A VALUED makers IT REALLY TIED THE ROOM TOGETHER AS []
+FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER n IN [1, 2, 3]
+    THIS IS WHAT HAPPENS WHEN YOU show()
+        THROWING ROCKS TONIGHT n TIMES 10
+    SHUT THE FUCK UP DONNY
+    SLIP show UNDER MY DOOR makers
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT [makers[0](), makers[1](), makers[2]()]
+THIS IS WHAT HAPPENS WHEN YOU bump(n, found)
+    NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
+    SLIP n UNDER MY DOOR found
+SHUT THE FUCK UP DONNY
+THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 5
+THIS WAS A VALUED seen IT REALLY TIED THE ROOM TOGETHER AS []
+bump(n, seen)
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT [n, seen]
+```
+
+Output:
+
+```output
+[10, 20, 30]
+[5, [6]]
+```
+
+
+
 ## 12. Built-in standard library
 
-All five built-ins are available from the start of an interpreter session. Their names are case-sensitive identifiers, so uppercase spelling matters. User code may shadow them in a nearer scope, but cannot reassign the original constant binding.
+All five built-ins are available from the start of an interpreter session. Their names are case-sensitive identifiers, so uppercase spelling matters. User code may shadow them in a nearer scope, but cannot reassign the original constant binding:
+
+```dudelang
+THIS WAS A VALUED STRANDS IT REALLY TIED THE ROOM TOGETHER AS "mine now"
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS
+AM I WRONG THAT FAR OUT
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS
+SHUT THE FUCK UP DONNY
+```
+
+Output:
+
+```output
+mine now
+mine now
+```
+
+Each built-in is also a value, so it can be stored, passed, and compared like a function. A built-in's own errors are listed in [section 13.4](#134-runtime-errors).
 
 | Function | Arguments | Returns |
 | --- | --- | --- |
@@ -1078,100 +1529,911 @@ After
 | --- | --- | --- |
 | Lexical error | While reading tokens | Prevents execution |
 | Parser error | While validating syntax | Prevents execution |
-| Runtime error | While executing a valid tree | Stops execution; completed side effects remain |
-| Host exception | Outside or underneath language evaluation | Host must handle appropriately; not a Dudelang language error |
+| Runtime error | While executing a valid tree | Stops execution unless a `try`/`catch` catches it ([section 13.6](#136-try-catch-and-throw)); completed side effects remain |
+| Host exception | Outside or underneath language evaluation | Not a Dudelang error: a `try`/`catch` cannot catch it, and it reaches the host unchanged |
 
 The lexer and parser collect diagnostics rather than throwing for ordinary invalid source. The parser returns no program when there are syntax errors. It normally recovers at the next statement line and reports errors in source order; hard lexical errors take precedence over parser diagnostics. Nesting limits can stop parsing early.
 
-An incomplete block, bracket, or block comment is distinguished from invalid input using `IsIncomplete` when no independent error exists. A missing closing quote is a syntax error, not a request for a multiline string.
+An incomplete block, bracket, or block comment is distinguished from invalid input using `IsIncomplete` when no independent error exists. The REPL uses this to wait for more lines ([section 17](#17-command-line-and-repl)). A missing closing quote is a syntax error, not a request for a multiline string.
 
 ### 13.2 Understanding locations
 
-Dudelang diagnostics contain a message and, when available, a source span: line and column are one-based, length is a character count (UTF-16 units) that may be zero at end of input. The span tells you what to inspect even when it is not the precise source of the underlying logical mistake.
+Dudelang diagnostics contain a message and, when available, a source span: line and column are one-based, length is a character count (UTF-16 units) that may be zero at end of input. The command-line runner prints each one as `file:line:column: message` on standard error. The snippets in this manual show the same thing without the file name: an `error` block lists one `line:column: message` per diagnostic.
 
-For example, this **invalid** program is intentionally provided for diagnosis:
+This **invalid** program prints nothing, because parsing fails before anything runs. The second `IS` is the reported token:
 
-```text
+```dudelang
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT "This will not print"
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 IS 1 IS 1
 ```
 
-Diagnostic message:
+Error:
 
-```text
-Smokey, this is not 'Nam. This is Dudelang. There are rules. (Comparisons can't be chained)
+```error
+2:48: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Comparisons can't be chained)
 ```
 
-The second `IS` is the reported token. Neither statement executes because parsing fails. In contrast, the next **runtime-error example** prints `First` before failing:
+In contrast, this program fails while running, so it prints `First` before the error. Completed side effects stay:
 
-```text
+```dudelang
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT "First"
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT 10 / 0
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Never reached"
 ```
 
-Runtime message:
+Output:
 
-```text
-Mark it zero! Division by zero—you're entering a world of pain.
+```output
+First
 ```
 
-### 13.3 Syntax diagnostic reference
+Error:
 
-Most syntax errors use the general message `Smokey, this is not 'Nam. This is Dudelang. There are rules. ({detail})`.
-
-| Detail or problem | Location | Correction |
-| --- | --- | --- |
-| Unexpected character | Character | Remove unsupported punctuation or whitespace |
-| Missing closing quote for this string | Opening quote | Close with an unescaped double quote on same line |
-| Unknown escape | Backslash | Use one of the supported escapes |
-| Missing V.I. LENIN | Comment opener | Close block comment |
-| Missing closing bracket | Opening bracket | Supply matching bracket |
-| Mismatched or unopened bracket | Closing bracket | Match bracket type and nesting |
-| Number is too large | Literal | Use a finite representable number |
-| Unexpected word right after a number | Word | Separate operands and phrases correctly |
-| Expected value/name/statement/end of line | Found token | Check grammar and spelling |
-| Comparisons can't be chained | Second same-level comparison | Combine separate comparisons with logical AND |
-| Only a call can stand alone as a statement | First token | Print, assign, or otherwise consume an expression |
-| Duplicate parameter | Repeated name | Give each parameter a unique name |
-| Misplaced program bookend | Bookend | Move to first/last statement |
-| Missing SHUT THE FUCK UP DONNY | Block opener | Close the block |
-| Unexpected branch or closing phrase | Stray phrase | Supply a matching block opener |
-| Nested deeper than 256 levels | Excessive nesting token | Break the expression or block into smaller parts |
-
-Break/continue outside loops use the message beginning `You're not even bowling, Dude.`; a return outside a function begins `This is a very complicated case, Maude.`
-
-Where multiple blocks remain open, the parser reports the innermost missing terminator at that point. Repair that block and parse again. Keyword phrases in diagnostics use their canonical spellings, regardless of capitalization or symbols actually written.
-
-### 13.4 Runtime diagnostic reference
-
-| Failure | Message opening | Location / suggested fix |
-| --- | --- | --- |
-| Undefined name | Were you listening to the Dude's story, Donny? | Name; declare it and match case |
-| Duplicate declaration | That's just, like, your opinion, man. | Name; reassign existing variable or choose another name |
-| Reassignment of constant | Across this line you do not cross, Dude! | Name; declare a mutable variable if replacement is needed |
-| Division or modulo by zero | Mark it zero! | Operator; ensure nonzero divisor |
-| Wrong operand or argument type | Obviously you're not a golfer. | Operator, argument, target or index; use correct types |
-| Out-of-bounds index | Over the line, Smokey! | Index; use whole number between zero and length minus one |
-| Wrong argument count | What in God's holy name are you blathering about? | Start of call; match function signature |
-| Non-callable value | Forget it, Donny. You're out of your element | Start of call; check that value is a function or built-in |
-| Failed assertion | Has the whole world gone crazy? | Statement start; repair condition or underlying data |
-| Call depth guard | Nothing is fucked?! Maximum recursion depth | Start of call; add base case or reduce recursion |
-| Value nesting guard | Nothing is fucked?! Maximum nesting depth | Operation or value; flatten nested lists |
-
-A type mismatch provides a specific detail, for example:
-
-```text
-Obviously you're not a golfer. 'TIMES' needs two numbers, but got a string and a number.
-Obviously you're not a golfer. An index must be a whole number, but got 1.5.
-Obviously you're not a golfer. 'BONES_OR_CLAMS' can't read "1e3" as a number.
+```error
+2:44: Mark it zero! Division by zero—you're entering a world of pain.
 ```
 
-Type names in these diagnostics are `a number`, `a string`, `a Boolean`, `NOSSING`, `a list`, `a function`, or `a built-in`. Arithmetic and comparison errors name the themed operator even if a symbol was used. Calls and index expressions are located at their first token; a nested binary expression is typically located at its operator. Argument-count errors identify the function's declared name, even when called through an alias.
+The span tells you what to inspect even when it is not the precise source of the underlying logical mistake.
+
+### 13.3 Syntax errors
+
+Every syntax error uses one general message with a detail in the parentheses:
+
+```text
+Smokey, this is not 'Nam. This is Dudelang. There are rules. ({detail})
+```
+
+The details are listed below. Keyword phrases in a detail always use their canonical spelling, however they were typed; symbols, names, and literals appear as written.
+
+**Lexical errors**
+
+| Problem | Detail | Located at |
+| --- | --- | --- |
+| Unexpected character | `Unexpected character {character}` | The character |
+| Unterminated string | `Missing closing quote for this string` | The opening quote |
+| Unknown escape | `Unknown escape '\{character}'` | The backslash |
+| Unterminated block comment | `Missing V.I. LENIN for the comment opened at line {line}` | `I AM THE WALRUS` |
+| Bracket never closed | `Missing '{closer}' for the '{opener}' opened at line {line}` | The opening bracket |
+| Mismatched closing bracket | `Expected '{closer}' to close the '{opener}' opened at line {line}, but found '{found}'` | The closing bracket |
+| Closing bracket with nothing open | `Found '{closer}' with no '{opener}' to close` | The closing bracket |
+| Number literal too large | `Number is too large` | The number |
+| Word touching a number | `Unexpected '{word}' right after a number` | The word |
+
+`{character}` is the character in single quotes (`'@'`), or its code point when it is invisible (`U+00A0`, a non-breaking space). `{character}` in the escape detail is whatever followed the backslash.
+
+**Parser errors**
+
+| Problem | Detail | Located at |
+| --- | --- | --- |
+| Wrong or missing token | `Expected {expected}, but found {found}` | The token found |
+| Chained equality or comparison | `Comparisons can't be chained` | The second operator |
+| Bare expression that is not a call | `Only a call can stand alone as a statement` | The start of the statement |
+| Duplicate parameter | `Duplicate parameter '{name}'` | The repeated name |
+| Misplaced start bookend | `'THIS STORY I'M ABOUT TO UNFOLD' must be the first statement` | The bookend |
+| Misplaced end bookend | `'WELP, THAT ABOUT DOES HER' must be the last statement` | The bookend |
+| Terminator with nothing open | `Found 'SHUT THE FUCK UP DONNY' with no block to close` | The terminator |
+| Stray `ALL RIGHT, PLAN B`, `HAS IT EVER OCCURRED TO YOU MAN THAT`, or catch phrase | `Found '{keyword}' with no '{opener}' waiting for it` | The stray phrase |
+| Block never closed | `Missing SHUT THE FUCK UP DONNY for the block opened at line {line}` | The block's opening phrase |
+| Source nested too deeply | `Nested deeper than {max} levels` | The token that goes too deep |
+| The host stack runs low while parsing | `Nested too deeply` | Where parsing stopped |
+
+In `Expected {expected}, but found {found}`, `{expected}` is `a value`, `a name`, `a statement`, `the end of the line`, or a phrase or symbol in quotes. `{found}` is the token in quotes, `the end of the line`, or `the end of the input`. A line that starts with an expression followed by something that cannot continue it (such as `print x`) is reported at its first token as `Expected a statement, but found ...`, because the first word is usually the mistake.
+
+Two more syntax errors do not use the general message:
+
+| Problem | Message | Located at |
+| --- | --- | --- |
+| Break or continue outside a loop | `You're not even bowling, Dude. '{keyword}' only works inside a loop.` | The phrase |
+| Return outside a function | `This is a very complicated case, Maude. '{keyword}' only works inside a function.` | The phrase |
+
+`{keyword}` is the phrase in its canonical spelling. A function body inside a loop does not count as inside the loop.
+
+**How syntax errors are reported**
+
+- Every bad statement is reported, in source order. After an error the rest of that line is skipped, and the body of a block with a bad first line still belongs to that block.
+- If the lexer found errors, only those are reported, except that an unclosed bracket or block comment is reported together with any parser errors before the end of the input.
+- When several blocks are open at the end of the input, only the innermost is reported. A branch or catch that belongs to a block further out also ends the blocks inside it, which are then unterminated. A `WELP, THAT ABOUT DOES HER` on the last line is in its place, so only the missing terminator is reported.
+- Nesting past 256 levels stops parsing.
+
+**Examples**
+
+Each example below is a complete program. None of them runs, because every one is rejected before execution begins.
+
+**An unexpected character**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 5 @ 3
+```
+
+Error:
+
+```error
+1:43: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected character '@')
+```
+
+**A string that never closes (a string cannot span lines, so a second error follows when the next quote opens a new string)**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT "line one
+line two"
+```
+
+Error:
+
+```error
+1:41: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Missing closing quote for this string)
+2:9: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Missing closing quote for this string)
+```
+
+**An unknown escape**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT "a\qb"
+```
+
+Error:
+
+```error
+1:43: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unknown escape '\q')
+```
+
+**A block comment that never closes**
+
+```dudelang
+I AM THE WALRUS
+This comment never ends.
+```
+
+Error:
+
+```error
+1:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Missing V.I. LENIN for the comment opened at line 1)
+```
+
+**A bracket that never closes**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT [1, 2
+```
+
+Error:
+
+```error
+1:41: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Missing ']' for the '[' opened at line 1)
+```
+
+**A closing bracket of the wrong kind**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT [1, 2)
+```
+
+Error:
+
+```error
+1:46: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected ']' to close the '[' opened at line 1, but found ')')
+```
+
+**A closing bracket with nothing to close**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1)
+```
+
+Error:
+
+```error
+1:42: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Found ')' with no '(' to close)
+```
+
+**A word touching a number**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2PLUS 3
+```
+
+Error:
+
+```error
+1:42: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected 'PLUS' right after a number)
+```
+
+**A value is missing**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT PLUS 3
+```
+
+Error:
+
+```error
+1:41: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a value, but found 'PLUS')
+```
+
+**A line that does not start with a statement**
+
+```dudelang
+print x
+```
+
+Error:
+
+```error
+1:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a statement, but found 'print')
+```
+
+**Two commas where a phrase allows one**
+
+```dudelang
+AM I WRONG THAT FAR OUT
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1
+ALL RIGHT,, PLAN B
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2
+SHUT THE FUCK UP DONNY
+```
+
+Error:
+
+```error
+3:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a statement, but found 'ALL')
+```
+
+**A reserved word used as a name**
+
+```dudelang
+THIS WAS A VALUED IS IT REALLY TIED THE ROOM TOGETHER AS 1
+```
+
+Error:
+
+```error
+1:19: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a name, but found 'IS')
+```
+
+**A chained comparison**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 IS 1 IS 1
+```
+
+Error:
+
+```error
+1:48: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Comparisons can't be chained)
+```
+
+**A bare expression**
+
+```dudelang
+1 PLUS 2
+```
+
+Error:
+
+```error
+1:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Only a call can stand alone as a statement)
+```
+
+**A duplicate parameter**
+
+```dudelang
+THIS IS WHAT HAPPENS WHEN YOU f(a, a)
+SHUT THE FUCK UP DONNY
+```
+
+Error:
+
+```error
+1:36: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Duplicate parameter 'a')
+```
+
+**A start bookend that is not first**
+
+```dudelang
+THIS STORY I'M ABOUT TO UNFOLD
+THIS STORY I'M ABOUT TO UNFOLD
+```
+
+Error:
+
+```error
+2:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. ('THIS STORY I'M ABOUT TO UNFOLD' must be the first statement)
+```
+
+**An end bookend that is not last**
+
+```dudelang
+WELP, THAT ABOUT DOES HER
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1
+```
+
+Error:
+
+```error
+1:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. ('WELP, THAT ABOUT DOES HER' must be the last statement)
+```
+
+**A terminator with nothing to close**
+
+```dudelang
+SHUT THE FUCK UP DONNY
+```
+
+Error:
+
+```error
+1:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Found 'SHUT THE FUCK UP DONNY' with no block to close)
+```
+
+**An else with no if**
+
+```dudelang
+ALL RIGHT, PLAN B
+```
+
+Error:
+
+```error
+1:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Found 'ALL RIGHT, PLAN B' with no 'AM I WRONG THAT' waiting for it)
+```
+
+**A catch with no try**
+
+```dudelang
+THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
+```
+
+Error:
+
+```error
+1:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Found 'THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS' with no 'NOTHING IS FUCKED HERE' waiting for it)
+```
+
+**A try with no catch**
+
+```dudelang
+NOTHING IS FUCKED HERE
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1
+SHUT THE FUCK UP DONNY
+```
+
+Error:
+
+```error
+3:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected 'THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS', but found 'SHUT THE FUCK UP DONNY')
+```
+
+**A block that never closes**
+
+```dudelang
+KEEP ROLLING WHILE FAR OUT
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1
+```
+
+Error:
+
+```error
+1:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Missing SHUT THE FUCK UP DONNY for the block opened at line 1)
+```
+
+**Break outside a loop**
+
+```dudelang
+OVER THE LINE
+```
+
+Error:
+
+```error
+1:1: You're not even bowling, Dude. 'OVER THE LINE' only works inside a loop.
+```
+
+**Continue outside a loop**
+
+```dudelang
+NEXT FRAME
+```
+
+Error:
+
+```error
+1:1: You're not even bowling, Dude. 'NEXT FRAME' only works inside a loop.
+```
+
+**Return outside a function**
+
+```dudelang
+THROWING ROCKS TONIGHT 1
+```
+
+Error:
+
+```error
+1:1: This is a very complicated case, Maude. 'THROWING ROCKS TONIGHT' only works inside a function.
+```
+
+**Void return outside a function**
+
+```dudelang
+FUCK IT, LET'S GO BOWLING
+```
+
+Error:
+
+```error
+1:1: This is a very complicated case, Maude. 'FUCK IT, LET'S GO BOWLING' only works inside a function.
+```
+
+Three syntax errors have no snippet because their source is impractical to print here: a number literal with more than 308 digits (`Number is too large`), a non-breaking space in the source (`Unexpected character U+00A0`), and nesting past 256 levels, such as 257 opening parentheses in a row (`Nested deeper than 256 levels`). The test suite covers each of them.
+
+### 13.4 Runtime errors
+
+Runtime errors are `DudeRuntimeException` in C# and are catchable by a Dudelang `try`/`catch`.
+
+| Problem | Message |
+| --- | --- |
+| Undefined name | `Were you listening to the Dude's story, Donny? '{name}' has no frame of reference.` |
+| Redeclaration in the same scope | `That's just, like, your opinion, man. '{name}' is already declared in this scope.` |
+| Reassigning a constant | `Across this line you do not cross, Dude! '{name}' was drawn in the sand.` |
+| Division or modulo by zero | `Mark it zero! Division by zero—you're entering a world of pain.` |
+| Wrong type | `Obviously you're not a golfer. {detail}` (see below) |
+| Index out of bounds | `Over the line, Smokey! Index {index} is out of bounds.` |
+| Wrong argument count | `What in God's holy name are you blathering about? '{name}' expects {expected} arguments, got {actual}.` |
+| Calling a variable that is not a function | `Forget it, Donny. You're out of your element—'{name}' is not callable.` |
+| Calling a value that is not a plain name | `Forget it, Donny. You're out of your element—{value} is not callable.` |
+| Failed assertion | `Has the whole world gone crazy? Am I the only one around here who gives a shit about the rules? Assertion failed.` |
+| Too many active calls | `Nothing is fucked?! Maximum recursion depth ({max}) exceeded.` |
+| Value nested too deeply | `Nothing is fucked?! Maximum nesting depth ({max}) exceeded.` |
+
+`{name}` is the name as written, except that an argument-count error shows the name the function was **declared** with, even when it is called through another variable. A callee that is not a plain name, as in `5(1)` or `fns[0](1)`, is named by its type without quotes.
+
+**Type mismatches** start with the general message `Obviously you're not a golfer. {detail}` and one of these details:
+
+| Problem | Detail |
+| --- | --- |
+| `MINUS`, `TIMES`, `DIVIDED BY`, or `MODULO` without two numbers | `'{operator}' needs two numbers, but got {left} and {right}.` |
+| `PLUS` with neither two numbers nor a string | `'PLUS' needs two numbers or at least one string, but got {left} and {right}.` |
+| Comparison of anything but two numbers or two strings | `'{operator}' needs two numbers or two strings, but got {left} and {right}.` |
+| Unary minus on a non-number | `'MINUS' needs a number, but got {value}.` |
+| Index that is not a whole number | `An index must be a whole number, but got {value}.` |
+| Indexing something that is not a list or string | `Only a list or a string can be indexed, but got {value}.` |
+| Index assignment to something that is not a list | `Only a list's elements can be changed, but '{name}' is {value}.` |
+| `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER` over something that is not a list or string | `Only a list or a string can be looped over, but got {value}.` |
+| `SLIP` into something that is not a list | `Only a list can be appended to, but '{name}' is {value}.` |
+| `STRANDS` of the wrong type | `'STRANDS' needs a list or a string, but got {value}.` |
+| `BONES_OR_CLAMS` of the wrong type | `'BONES_OR_CLAMS' needs a number, a string, or a Boolean, but got {value}.` |
+| `BONES_OR_CLAMS` of a string that is not a number | `'BONES_OR_CLAMS' can't read {text} as a number.` |
+| `SOMETIMES_YOU_EAT_THE_BAR` bound that is not a whole number in range | `'SOMETIMES_YOU_EAT_THE_BAR' needs whole numbers from -9007199254740992 to 9007199254740992, but got {value}.` |
+| `SOMETIMES_YOU_EAT_THE_BAR` with the lower bound last | `'SOMETIMES_YOU_EAT_THE_BAR' needs the lower number first, but got {min} and {max}.` |
+| `SHOMER_SHABBAS` time that is not a whole number in range | `'SHOMER_SHABBAS' needs a whole number from 0 to 2147483647, but got {value}.` |
+
+`{left}`, `{right}`, and `{value}` name the type: `a number`, `a string`, `a Boolean`, `NOSSING`, `a list`, `a function`, or `a built-in`. Where the value is a number that is the problem (a fractional index or bound), the number itself is shown (`but got 1.5.`). `{operator}` is always the phrase, even if the symbol was typed. In `{text}` the string is quoted the way it displays inside a list (`"1e3"`).
+
+**Where runtime errors point**
+
+| Error | Located at |
+| --- | --- |
+| Wrong operand types, division or modulo by zero, and the nesting-depth guard from `PLUS`, `IS`, or `IS NOT` | The operator |
+| Undefined name, redeclaration, reassigning a constant, and `SLIP` or index assignment to a variable that does not hold a list | The name |
+| Index that is not a whole number or is out of bounds | The index |
+| Value that cannot be indexed or looped over, and a value too deeply nested to print or throw | That value |
+| Wrong argument count, calling a non-function, the call-depth guard, and `SOMETIMES_YOU_EAT_THE_BAR` with the bounds the wrong way round | The start of the call |
+| Any other bad argument to a built-in, including the nesting-depth guard from `WHITE_RUSSIAN` | That argument |
+| Failed assertion and `throw` | The start of the statement |
+| The nesting-depth guard from the host-stack backstop ([section 16](#16-limits-and-responsible-execution)) | The statement or expression that was about to run |
+
+An index or value that is itself an operation is located at its operator. Calls and indexing have no operator, so `x[0][1]` is located at its first token, `x`, when `x[0]` cannot be indexed.
+
+**Examples**
+
+Each example runs up to the failing line. Anything printed before it stays printed.
+
+**An undefined name**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT missing
+```
+
+Error:
+
+```error
+1:41: Were you listening to the Dude's story, Donny? 'missing' has no frame of reference.
+```
+
+**A name declared twice in one scope**
+
+```dudelang
+THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 1
+THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 2
+```
+
+Error:
+
+```error
+2:19: That's just, like, your opinion, man. 'x' is already declared in this scope.
+```
+
+**A constant that is reassigned**
+
+```dudelang
+DRAWING A LINE IN THE SAND FOR x AS 1
+NEW SHIT HAS COME TO LIGHT FOR x IT'S 2
+```
+
+Error:
+
+```error
+2:32: Across this line you do not cross, Dude! 'x' was drawn in the sand.
+```
+
+**Division by zero**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 10 / 0
+```
+
+Error:
+
+```error
+1:44: Mark it zero! Division by zero—you're entering a world of pain.
+```
+
+**Remainder by zero**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 10 MODULO 0
+```
+
+Error:
+
+```error
+1:44: Mark it zero! Division by zero—you're entering a world of pain.
+```
+
+**Multiplication of the wrong types (the message names the phrase, `TIMES`, though the symbol was typed)**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT "a" * 3
+```
+
+Error:
+
+```error
+1:45: Obviously you're not a golfer. 'TIMES' needs two numbers, but got a string and a number.
+```
+
+**Subtraction of the wrong types**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 MINUS BUMMER
+```
+
+Error:
+
+```error
+1:43: Obviously you're not a golfer. 'MINUS' needs two numbers, but got a number and a Boolean.
+```
+
+**Division of the wrong types**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 DIVIDED BY NOSSING
+```
+
+Error:
+
+```error
+1:43: Obviously you're not a golfer. 'DIVIDED BY' needs two numbers, but got a number and NOSSING.
+```
+
+**Remainder of the wrong types**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT [1] MODULO 2
+```
+
+Error:
+
+```error
+1:45: Obviously you're not a golfer. 'MODULO' needs two numbers, but got a list and a number.
+```
+
+**Addition with neither two numbers nor a string**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT FAR OUT PLUS NOSSING
+```
+
+Error:
+
+```error
+1:49: Obviously you're not a golfer. 'PLUS' needs two numbers or at least one string, but got a Boolean and NOSSING.
+```
+
+**Comparing a number with a string**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 DRAWS LESS WATER THAN "a"
+```
+
+Error:
+
+```error
+1:43: Obviously you're not a golfer. 'DRAWS LESS WATER THAN' needs two numbers or two strings, but got a number and a string.
+```
+
+**Negating a non-number**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT -"a"
+```
+
+Error:
+
+```error
+1:41: Obviously you're not a golfer. 'MINUS' needs a number, but got a string.
+```
+
+**An index that is not a whole number**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT [1, 2][1.5]
+```
+
+Error:
+
+```error
+1:48: Obviously you're not a golfer. An index must be a whole number, but got 1.5.
+```
+
+**Indexing something that is not a list or string**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 5[0]
+```
+
+Error:
+
+```error
+1:41: Obviously you're not a golfer. Only a list or a string can be indexed, but got a number.
+```
+
+**Index assignment to something that is not a list**
+
+```dudelang
+THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 5
+NEW SHIT HAS COME TO LIGHT FOR n[0] IT'S 1
+```
+
+Error:
+
+```error
+2:32: Obviously you're not a golfer. Only a list's elements can be changed, but 'n' is a number.
+```
+
+**Looping over something that is not a list or string**
+
+```dudelang
+FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER x IN 5
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT x
+SHUT THE FUCK UP DONNY
+```
+
+Error:
+
+```error
+1:47: Obviously you're not a golfer. Only a list or a string can be looped over, but got a number.
+```
+
+**Appending to something that is not a list**
+
+```dudelang
+THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 5
+SLIP 1 UNDER MY DOOR n
+```
+
+Error:
+
+```error
+2:22: Obviously you're not a golfer. Only a list can be appended to, but 'n' is a number.
+```
+
+**STRANDS of the wrong type**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(5)
+```
+
+Error:
+
+```error
+1:49: Obviously you're not a golfer. 'STRANDS' needs a list or a string, but got a number.
+```
+
+**BONES_OR_CLAMS of the wrong type**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT BONES_OR_CLAMS([1])
+```
+
+Error:
+
+```error
+1:56: Obviously you're not a golfer. 'BONES_OR_CLAMS' needs a number, a string, or a Boolean, but got a list.
+```
+
+**BONES_OR_CLAMS of a string that is not a number**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT BONES_OR_CLAMS("1e3")
+```
+
+Error:
+
+```error
+1:56: Obviously you're not a golfer. 'BONES_OR_CLAMS' can't read "1e3" as a number.
+```
+
+**SOMETIMES_YOU_EAT_THE_BAR with a bound that is not a whole number**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT SOMETIMES_YOU_EAT_THE_BAR(1.5, 6)
+```
+
+Error:
+
+```error
+1:67: Obviously you're not a golfer. 'SOMETIMES_YOU_EAT_THE_BAR' needs whole numbers from -9007199254740992 to 9007199254740992, but got 1.5.
+```
+
+**SOMETIMES_YOU_EAT_THE_BAR with the bounds the wrong way round**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT SOMETIMES_YOU_EAT_THE_BAR(6, 1)
+```
+
+Error:
+
+```error
+1:41: Obviously you're not a golfer. 'SOMETIMES_YOU_EAT_THE_BAR' needs the lower number first, but got 6 and 1.
+```
+
+**SHOMER_SHABBAS with a time out of range**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT SHOMER_SHABBAS(-1)
+```
+
+Error:
+
+```error
+1:56: Obviously you're not a golfer. 'SHOMER_SHABBAS' needs a whole number from 0 to 2147483647, but got -1.
+```
+
+**An index past the end**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT [1, 2][2]
+```
+
+Error:
+
+```error
+1:48: Over the line, Smokey! Index 2 is out of bounds.
+```
+
+**A negative index**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT [1, 2][-1]
+```
+
+Error:
+
+```error
+1:48: Over the line, Smokey! Index -1 is out of bounds.
+```
+
+**The wrong number of arguments**
+
+```dudelang
+THIS IS WHAT HAPPENS WHEN YOU add(a, b)
+    THROWING ROCKS TONIGHT a PLUS b
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT add(1)
+```
+
+Error:
+
+```error
+4:41: What in God's holy name are you blathering about? 'add' expects 2 arguments, got 1.
+```
+
+**Calling a variable that holds a non-function**
+
+```dudelang
+THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 5
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT n(1)
+```
+
+Error:
+
+```error
+2:41: Forget it, Donny. You're out of your element—'n' is not callable.
+```
+
+**Calling a value that has no name**
+
+```dudelang
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 5(1)
+```
+
+Error:
+
+```error
+1:41: Forget it, Donny. You're out of your element—a number is not callable.
+```
+
+**A failed assert**
+
+```dudelang
+THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES BUMMER
+```
+
+Error:
+
+```error
+1:1: Has the whole world gone crazy? Am I the only one around here who gives a shit about the rules? Assertion failed.
+```
+
+**A throw that nothing catches (the message is the thrown value's display string)**
+
+```dudelang
+YOU'RE ENTERING A WORLD OF PAIN "Boom"
+```
+
+Error:
+
+```error
+1:1: Boom
+```
+
+**Recursion that never ends**
+
+```dudelang
+THIS IS WHAT HAPPENS WHEN YOU forever(n)
+    THROWING ROCKS TONIGHT forever(n PLUS 1)
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT forever(0)
+```
+
+Error:
+
+```error
+2:28: Nothing is fucked?! Maximum recursion depth (512) exceeded.
+```
+
+**A list nested too deeply to display**
+
+```dudelang
+THIS WAS A VALUED deep IT REALLY TIED THE ROOM TOGETHER AS []
+THIS WAS A VALUED i IT REALLY TIED THE ROOM TOGETHER AS 0
+KEEP ROLLING WHILE i < 130
+    NEW SHIT HAS COME TO LIGHT FOR deep IT'S [deep]
+    NEW SHIT HAS COME TO LIGHT FOR i IT'S i PLUS 1
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT deep
+```
+
+Error:
+
+```error
+7:41: Nothing is fucked?! Maximum nesting depth (128) exceeded.
+```
 
 ### 13.5 Assertions
 
-Assertions are implemented and validate an expected condition at runtime. A truthy condition does nothing; a falsy one raises `DudeRuntimeException` with the assertion-failed message.
+An assertion checks an expected condition at runtime. A truthy condition does nothing; a falsy one raises the assertion-failed runtime error, located at the start of the statement.
 
 ```dudelang
 THIS WAS A VALUED roll IT REALLY TIED THE ROOM TOGETHER AS 7
@@ -1179,42 +2441,202 @@ THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES roll >= 0 AND ALSO DUDE roll <
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Valid roll"
 ```
 
-Expected output:
+Output:
 
 ```output
 Valid roll
 ```
 
-To test failure, try the following deliberately failing statement:
+A failing assertion stops the program (or is caught by a `try`/`catch`):
 
-```text
-THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES BUMMER
+```dudelang
+THIS WAS A VALUED roll IT REALLY TIED THE ROOM TOGETHER AS 11
+THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES roll >= 0 AND ALSO DUDE roll <= 10
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Valid roll"
 ```
 
-Message:
+Error:
 
-```text
-Has the whole world gone crazy? Am I the only one around here who gives a shit about the rules? Assertion failed.
+```error
+2:1: Has the whole world gone crazy? Am I the only one around here who gives a shit about the rules? Assertion failed.
 ```
 
-### 13.6 Try/catch and throw — planned runtime behavior
-
-> [!WARNING]
-> The following syntax parses, but executing a try or throw node at the documented baseline throws a .NET `NotSupportedException`. Do not wrap working code in a try block expecting it to execute. Step 5C is intended to implement these constructs.
-
-Planned syntax (not runnable today):
+### 13.6 Try, catch, and throw
 
 ```text
 NOTHING IS FUCKED HERE
-    YOU'RE ENTERING A WORLD OF PAIN "Invalid score"
+    <statements that might fail>
+THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS <name>
+    <statements that handle the failure>
+SHUT THE FUCK UP DONNY
+
+YOU'RE ENTERING A WORLD OF PAIN <value>
+```
+
+A `try` has exactly one catch clause, and one `SHUT THE FUCK UP DONNY` closes the whole thing. There is no `finally`.
+
+- The try body runs until a runtime error is raised. The rest of the body is skipped, and completed side effects stay.
+- The catch body then runs with `<name>` bound to a **string**: the themed message **without** its location for a runtime error, or the display string of the value for a `throw`. `<name>` is a fresh, mutable variable in the catch body's scope.
+- If nothing fails, the catch body does not run.
+- The try body and the catch body each have their own scope. A name declared in the try body is gone afterwards.
+- `YOU'RE ENTERING A WORLD OF PAIN <value>` raises a runtime error whose message is the display string of `<value>` (strings have no quotes, other values display as `print` would). It travels up through function calls until a catch takes it. With no catch, the program ends with that message, located at the start of the `throw` statement.
+- Only Dudelang's own runtime errors can be caught. Syntax errors stop a program before it starts, and an exception from the host (a failing output stream, say) is never caught by the program.
+- `OVER THE LINE`, `NEXT FRAME`, and `THROWING ROCKS TONIGHT` may be used inside a try or catch body and work as they would outside it.
+
+```dudelang
+NOTHING IS FUCKED HERE
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "start"
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 / 0
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "never"
 THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
     I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
 SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT "after"
 ```
 
-The approved plan specifies one required catch clause. The catch variable will be a string containing the error message without location, or the display string of an explicitly thrown value. A new scope will be created for each body. Only Dudelang runtime errors are intended to be catchable; syntax errors prevent execution altogether and unexpected .NET exceptions are not intended to be caught by the language. There is no planned `finally` clause in v0.1.
+Output:
 
-Until Step 5C, the C# embedding host can catch `DudeRuntimeException` itself.
+```output
+start
+Mark it zero! Division by zero—you're entering a world of pain.
+after
+```
+
+A thrown value reaches the catch as its display string, whatever it was:
+
+```dudelang
+NOTHING IS FUCKED HERE
+    YOU'RE ENTERING A WORLD OF PAIN [1, "two"]
+THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(err)
+SHUT THE FUCK UP DONNY
+NOTHING IS FUCKED HERE
+    YOU'RE ENTERING A WORLD OF PAIN 42
+THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT err PLUS 1
+SHUT THE FUCK UP DONNY
+```
+
+Output:
+
+```output
+[1, "two"]
+10
+421
+```
+
+An error thrown deep inside a function reaches the nearest catch around the call:
+
+```dudelang
+THIS IS WHAT HAPPENS WHEN YOU risky(n)
+    AM I WRONG THAT n < 0
+        YOU'RE ENTERING A WORLD OF PAIN "negative: " PLUS n
+    SHUT THE FUCK UP DONNY
+    THROWING ROCKS TONIGHT n
+SHUT THE FUCK UP DONNY
+NOTHING IS FUCKED HERE
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT risky(1)
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT risky(-5)
+THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS problem
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Caught: " PLUS problem
+SHUT THE FUCK UP DONNY
+```
+
+Output:
+
+```output
+1
+Caught: negative: -5
+```
+
+Try blocks nest. An error raised inside a catch body goes to the next catch out:
+
+```dudelang
+NOTHING IS FUCKED HERE
+    NOTHING IS FUCKED HERE
+        I'LL TELL YOU WHAT I'M BLATHERING ABOUT missing
+    THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS inner
+        YOU'RE ENTERING A WORLD OF PAIN "again"
+    SHUT THE FUCK UP DONNY
+THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS outer
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT outer
+SHUT THE FUCK UP DONNY
+```
+
+Output:
+
+```output
+again
+```
+
+The catch variable and anything declared in the try body are local to their bodies:
+
+```dudelang
+NOTHING IS FUCKED HERE
+    THIS WAS A VALUED inside IT REALLY TIED THE ROOM TOGETHER AS 1
+THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT inside
+```
+
+Error:
+
+```error
+6:41: Were you listening to the Dude's story, Donny? 'inside' has no frame of reference.
+```
+
+Errors from the call-depth guard can be caught, and the program keeps running afterwards, with every call available again:
+
+```dudelang
+THIS IS WHAT HAPPENS WHEN YOU forever(n)
+    THROWING ROCKS TONIGHT forever(n PLUS 1)
+SHUT THE FUCK UP DONNY
+NOTHING IS FUCKED HERE
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT forever(0)
+THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Still running"
+```
+
+Output:
+
+```output
+Nothing is fucked?! Maximum recursion depth (512) exceeded.
+Still running
+```
+
+Loop control and returns pass straight through a try block:
+
+```dudelang
+THIS IS WHAT HAPPENS WHEN YOU first(values)
+    FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER v IN values
+        NOTHING IS FUCKED HERE
+            THROWING ROCKS TONIGHT v
+        THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
+            I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
+        SHUT THE FUCK UP DONNY
+    SHUT THE FUCK UP DONNY
+SHUT THE FUCK UP DONNY
+KEEP ROLLING WHILE FAR OUT
+    NOTHING IS FUCKED HERE
+        OVER THE LINE
+    THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
+        I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
+    SHUT THE FUCK UP DONNY
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT first([10, 20])
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Out of the loop"
+```
+
+Output:
+
+```output
+10
+Out of the loop
+```
 
 ## 14. Complete example programs
 
@@ -1377,111 +2799,84 @@ NOSSING
 
 Test one change at a time and compare actual output with your expected result.
 
-## 15. Embedding and debugging Dudelang
+### 14.6 The sample programs
 
-This section is for developers familiar with C# who want to execute Dudelang before the CLI is available.
+The `examples/` folder holds four larger programs. The test suite runs each one and checks its exact output.
 
-### 15.1 Create a minimal temporary host
+| Program | What it shows |
+| --- | --- |
+| `examples/hello.dude` | Constants, variables, concatenation, and the program bookends |
+| `examples/fizzbuzz.dude` | Loops, remainders, and an if-chain |
+| `examples/bowling_score.dude` | Functions, recursion, lists, `SLIP`, and asserts: scores ten-pin games with strikes and spares |
+| `examples/nihilists_try_catch.dude` | `try`/`catch`, `throw`, and every kind of runtime error, including runaway recursion |
 
-The following is an illustrative host using public APIs from the current repository, not an official Dudelang CLI. From a terminal at the repository root (macOS/Linux shell), the commands create a temporary project outside the repository. Replace the working directory with your checkout before running them.
+Run one with:
 
 ```sh
-REPO="$(pwd)"
-HOST="$(mktemp -d)"
-dotnet new console --framework net11.0 --output "$HOST"
-dotnet add "$HOST" reference "$REPO/src/Dudelang.Core/Dudelang.Core.csproj"
+dotnet run --project src/Dudelang.Cli -- run examples/fizzbuzz.dude
 ```
 
-Replace the generated temporary `Program.cs` with:
+## 15. Embedding and debugging Dudelang
+
+This section is for developers who run Dudelang from C#. The command line ([section 17](#17-command-line-and-repl)) is itself a host built from these parts.
+
+### 15.1 Run source from C#
+
+`DudeRunner` is the way to run source. It parses the text and, if there are no syntax errors, runs it, on a thread with a 64 MB stack so that the call limit holds whatever thread the caller is on. Sources run by the same runner share one global scope, like the lines of a REPL session. Reference `src/Dudelang.Core/Dudelang.Core.csproj` from your project.
 
 ```csharp
 using Dudelang.Core.Diagnostics;
-using Dudelang.Core.Parsing;
 using Dudelang.Core.Runtime;
 
-if (args.Length != 1)
+var runner = new DudeRunner(new InterpreterOptions
 {
-    Console.Error.WriteLine("Usage: host <file.dude>");
-    return 2;
-}
-
-var file = args[0];
-if (!File.Exists(file))
-{
-    Console.Error.WriteLine($"File not found: {file}");
-    return 2;
-}
-
-var parsed = Parser.Parse(File.ReadAllText(file));
-if (!parsed.Succeeded)
-{
-    foreach (var error in parsed.Errors)
-        Report(error);
-
-    return 1;
-}
-
-var interpreter = new Interpreter(new InterpreterOptions
-{
-    Input = Console.In,
     Output = Console.Out,
+    Input = Console.In,
 });
 
 try
 {
-    interpreter.Run(parsed.Program);
-    return 0;
+    var parsed = runner.Run("I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 PLUS 3");
+    if (!parsed.Succeeded)
+    {
+        // Nothing ran. Every syntax error is in parsed.Errors.
+        foreach (var error in parsed.Errors)
+        {
+            Console.Error.WriteLine($"{error.Span?.Line}:{error.Span?.Column}: {error.Message}");
+        }
+    }
 }
-catch (DudeRuntimeException error)
+catch (DudeRuntimeException e)
 {
-    Report(error.Error);
-    return 1;
-}
-catch (NotSupportedException error)
-{
-    Console.Error.WriteLine($"Feature not implemented: {error.Message}");
-    return 1;
-}
-
-void Report(DudeError error)
-{
-    var prefix = error.Span is { } span
-        ? $"{file}:{span.Line}:{span.Column}"
-        : file;
-    Console.Error.WriteLine($"{prefix}: {error.Message}");
+    // The program failed while running. e.Error has the message and, usually, a location.
+    Console.Error.WriteLine(e.Error.Message);
 }
 ```
 
-Save the first example from section 2 to `hello.dude` in your temporary host directory. From the same shell, run:
-
-```sh
-dotnet run --project "$HOST" -- "$HOST/hello.dude"
-```
-
-You should see `Hello, world!` and `5` on separate lines. This host uses its own exit codes and diagnostic formatting. It deliberately does not implement a REPL, package scripts, sandbox, advanced stack management, or all planned CLI options. Unexpected I/O and host exceptions are not handled by this minimal example.
-
-On Windows, create a temporary console project targeting `net11.0`, reference the same Core project using its absolute path, and run `dotnet run --project <host-directory> -- <file.dude>` using your shell's path syntax.
+Running this prints `5`. A syntax error is never thrown: it comes back in `ParseResult.Errors`, and nothing runs. A runtime error that the program does not catch is thrown as `DudeRuntimeException`. Any other exception, such as a failing output stream, reaches the caller unchanged.
 
 ### 15.2 Public API overview
 
 | API | Purpose |
 | --- | --- |
+| `new DudeRunner(InterpreterOptions)` | Creates a session that parses and runs source on a large-stack thread |
+| `DudeRunner.Run(string)` | Parses and runs source; returns the `ParseResult` |
+| `DudeRunner.OnLargeStack<T>(Func<T>)` | Runs other work, such as dumping tokens, on the same kind of thread |
 | `Lexer.Tokenize(string)` | Tokens, lexical diagnostics, incomplete-input signal |
 | `Parser.Parse(string)` or `Parser.Parse(LexResult)` | Produces a validated program or diagnostics |
 | `ParseResult.Succeeded` | True when `Program` is available |
 | `ParseResult.Errors`, `IsIncomplete` | Diagnostic collection and unfinished-input classification |
 | `AstPrinter.Print(DudeProgram)` | Canonical syntax-tree representation |
-| `new Interpreter(InterpreterOptions)` | Creates an execution session |
-| `Interpreter.Run(DudeProgram)` | Runs a parsed program in the session |
+| `new Interpreter(InterpreterOptions)` and `Interpreter.Run(DudeProgram)` | Runs an already parsed program, on the caller's own thread |
 | `DudeRuntimeException.Error` | Runtime message and optional source location |
 
-`InterpreterOptions` requires `Output` (a `TextWriter`) and `Input` (a `TextReader`); optional properties are `Random` (default `Random.Shared`), `Sleep` (default `Thread.Sleep`) and `MaxCallDepth` (default 512). A reused interpreter preserves its global scope and completed side effects across calls. Create a new interpreter for independent programs.
+`InterpreterOptions` requires `Output` (a `TextWriter`) and `Input` (a `TextReader`). Optional properties are `Random` (default `Random.Shared`), `Sleep` (default `Thread.Sleep`), `MaxCallDepth` (default 512), and `MaxParseDepth` (default 256). A reused runner or interpreter preserves its global scope and completed side effects across calls. Create a new one for independent programs.
 
-For deterministic and nonblocking tests, supply a seeded random generator and a no-op or recording sleep callback. A `StringReader` provides test input and a `StringWriter` captures output.
+For deterministic and nonblocking tests, supply a seeded random generator and a no-op or recording sleep callback. A `StringReader` provides test input and a `StringWriter` captures output. Set the writer's `NewLine` to `"\n"` for the same output on every platform.
 
 ### 15.3 Inspect tokens and syntax trees
 
-A token contains its `Type`, original `Text`, `Span`, and an optional number or string value for literals. The token list always ends with an end-of-input token. Use lexing to inspect phrase recognition and parsing to inspect how expressions group.
+A token contains its `Type`, original `Text`, `Span`, and an optional number or string value for literals. The token list always ends with an end-of-input token. Use lexing to inspect phrase recognition and parsing to inspect how expressions group. (The command line does both for you: `--tokens` and `--ast`, [section 17.4](#174-tokens-and-syntax-trees).)
 
 ```csharp
 using Dudelang.Core.Lexing;
@@ -1509,10 +2904,10 @@ The canonical AST uses symbols for operators, `#true`, `#false`, and `#null` for
 
 ### 15.4 Troubleshooting execution through a host
 
-1. Inspect `ParseResult.Errors` before calling the interpreter.
+1. Inspect `ParseResult.Errors` before assuming the program ran.
 2. If syntax succeeded but output is missing, examine whether a condition skipped the statement or a function was declared but never called.
 3. Catch `DudeRuntimeException` and display its error span; do not hide unexpected .NET failures.
-4. Test with a fresh interpreter to exclude stale state.
+4. Test with a fresh runner to exclude stale state.
 5. Reduce the source to the smallest failing statement or function.
 6. Inspect the AST to check precedence, function call syntax, and indexes.
 7. Add reproducible regression tests in the repository if appropriate.
@@ -1521,8 +2916,8 @@ The canonical AST uses symbols for operators, `#true`, `#false`, and `#null` for
 
 | Limit | Default | Scope and effect |
 | --- | ---: | --- |
-| `MaxCallDepth` | 512 | Active user-function and built-in calls; the next call fails |
-| `MaxParseDepth` | 256 | Nested groups, lists, arguments, indexes, prefix operators, and block bodies; excessive depth is a syntax error |
+| `MaxCallDepth` | 512 | Active user-function and built-in calls; the next call fails (the host can change it with `InterpreterOptions.MaxCallDepth`) |
+| `MaxParseDepth` | 256 | Nested groups, lists, arguments, indexes, prefix operators, and block bodies; excessive depth is a syntax error (the host can change it with `InterpreterOptions.MaxParseDepth`) |
 | `MaxValueDepth` | 128 | List nesting when comparing or displaying; excessive depth raises runtime error |
 | `MaxDisplayElements` | 10,000 | Total list elements emitted across nested lists in one display; excess is truncated with `...` |
 
@@ -1530,36 +2925,157 @@ The display limit does not alter stored lists. At exactly the limit a complete d
 
 Left-associated chains of operators, calls, and indexes do not add parse nesting simply by their length. The parser, evaluator, and tree printer use iterative traversal for such chains.
 
+Exactly 10,000 elements print in full. One more, and the text stops at 10,000 with `...`, though the list itself is untouched:
+
+```dudelang
+THIS WAS A VALUED big IT REALLY TIED THE ROOM TOGETHER AS []
+THIS WAS A VALUED i IT REALLY TIED THE ROOM TOGETHER AS 0
+KEEP ROLLING WHILE i DRAWS LESS WATER THAN 10000
+    SLIP 0 UNDER MY DOOR big
+    NEW SHIT HAS COME TO LIGHT FOR i IT'S i PLUS 1
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(WHITE_RUSSIAN(big))
+SLIP 0 UNDER MY DOOR big
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(WHITE_RUSSIAN(big))
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(big)
+```
+
+Output:
+
+```output
+30000
+30004
+10001
+```
+
+Every other limit raises a themed error at its exact boundary, and the error can be caught. Exactly 512 active calls are allowed; the 513th fails. All counters return to their starting values after any error, so a `try`/`catch` or a REPL session can carry on.
+
 > [!WARNING]
-> Dudelang is not a security sandbox. There is no instruction count limit, execution timeout, maximum list size, or cancellation API in the current interpreter. Stack availability may trigger host-stack checks before the nominal limits; Step 5C's dedicated runner and runtime stack normalization are not yet present. Do not treat the numeric limits as a guarantee of resource isolation.
+> Dudelang is not a security sandbox. There is no instruction count limit, execution timeout, maximum list size, or cancellation API in the current interpreter. `DudeRunner` and the command line run programs on a thread with a 64 MB stack, so the 512-call limit holds whatever thread the host is on. If the stack still runs low first, the program gets the nesting-depth error, which it can catch, instead of crashing the process. Do not treat the numeric limits as a guarantee of resource isolation.
+>
+> **Known gap:** there is no maximum string length yet. A program that keeps doubling a string (`s PLUS s` in a loop) ends in a .NET `OverflowException` that the program cannot catch. A limit with a catchable themed error is planned for Step 10A.
 
 When executing untrusted code, use an externally constrained process with appropriate memory, CPU, time and output limits. Restrict the host input and sleep behavior. A fresh interpreter is useful for independent sessions but is not a substitute for isolation.
 
-## 17. Planned CLI and REPL
+## 17. Command line and REPL
 
-> [!NOTE]
-> This section is a preview of the approved design, not instructions for the current CLI. Commands, options, prompts and exit codes are subject to implementation and verification in later steps.
+The command line is the project `src/Dudelang.Cli`. There is no packaged executable yet, so from the repository root run it with `dotnet run --project src/Dudelang.Cli -- <arguments>`. This manual writes `dudelang` for that.
 
-| Planned invocation | Purpose |
+### 17.1 Commands
+
+| Command | What it does |
 | --- | --- |
-| `dudelang run example.dude` | Execute a file |
-| `dudelang example.dude` | Shorthand for file execution |
-| `--tokens` | Dump lexer tokens |
-| `--ast` | Dump syntax tree |
-| `dudelang` (no arguments) | Start interactive REPL |
+| `dudelang run <file.dude>` | Run a program |
+| `dudelang <file.dude>` | The same, without `run` |
+| `dudelang --tokens <file.dude>` | Print the tokens of a file |
+| `dudelang --ast <file.dude>` | Print the syntax tree of a file |
+| `dudelang` | Start the interactive REPL |
 
-The planned CLI will print diagnostics to stderr in `file:line:column: message` format and use exit codes 0 (success), 1 (Dudelang error), and 2 (usage or missing-file error).
+A program's output goes to standard output and its input is read from standard input. Exactly one file must follow a command, and a file name may not start with `-`. Anything else prints the usage line to standard error:
 
-The REPL (read-evaluate-print loop) will maintain one interpreter environment across submissions, use the parser's incomplete-input result to collect multiline blocks, and report invalid input without losing previously declared global names. Planned session commands include:
+```text
+Usage: dudelang [run] <file.dude> | dudelang --tokens <file.dude> | dudelang --ast <file.dude> | dudelang
+```
 
-| Input | Planned behavior |
+### 17.2 Exit codes
+
+| Code | Meaning |
 | --- | --- |
-| `.exit` | Exit session |
-| `WELP, THAT ABOUT DOES HER` | Exit session when entered as a whole command line |
-| `.cancel` | Discard pending submission without clearing existing state |
-| EOF (Ctrl+D / Ctrl+Z as appropriate) | Report incomplete pending source, then exit |
+| `0` | The program ran, the dump succeeded, or the REPL session ended |
+| `1` | A syntax error, or a runtime error that nothing caught (also `--tokens` on a file with lexical errors) |
+| `2` | Wrong arguments, or a file that is missing or cannot be read |
 
-A leading continuation prompt `... > ` is planned for unfinished input. The current API already supports persistent interpreters and incomplete parsing, but the interactive UI does not exist yet.
+### 17.3 Error output
+
+Every diagnostic is written to standard error as `file:line:column: message`, or `file: message` when it has no location. A file with syntax errors reports all of them and runs nothing. A file that ends inside an unfinished block or comment is an error too. A runtime error ends the program, and whatever it printed before stays printed.
+
+Given `bad.dude`:
+
+```text
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT "This will not print"
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 IS 1 IS 1
+```
+
+`dudelang run bad.dude` prints nothing on standard output, writes this to standard error, and exits with 1:
+
+```text
+bad.dude:2:48: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Comparisons can't be chained)
+```
+
+A missing file prints `dudelang: can't find file 'nope.dude'` and exits with 2.
+
+### 17.4 Tokens and syntax trees
+
+`--tokens` prints one line per token: line, column, token type, and the text as written (with line breaks, carriage returns, and tabs shown as `\n`, `\r`, and `\t`). The last token is always `EndOfInput`. If the lexer found errors they follow on standard error. `--ast` prints the tree in the canonical form of [section 15.3](#153-inspect-tokens-and-syntax-trees), or the syntax errors.
+
+For a file `small.dude` holding
+
+```text
+THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 2 PLUS 3
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT x
+```
+
+`dudelang --tokens small.dude` prints
+
+```text
+1:1  DeclareVariable  THIS WAS A VALUED
+1:19  Identifier  x
+1:21  VariableValue  IT REALLY TIED THE ROOM TOGETHER AS
+1:57  NumberLiteral  2
+1:59  Plus  PLUS
+1:64  NumberLiteral  3
+1:65  Newline  \n
+2:1  Print  I'LL TELL YOU WHAT I'M BLATHERING ABOUT
+2:41  Identifier  x
+2:42  Newline  \n
+3:1  EndOfInput  
+```
+
+and `dudelang --ast small.dude` prints
+
+```text
+(program
+  (var x (+ 2 3))
+  (print x))
+```
+
+### 17.5 The REPL
+
+Running `dudelang` with no arguments starts a read-evaluate-print loop. It prompts with `> `, reads a line, and runs it as soon as it forms a complete program.
+
+- **State persists.** Every entry shares one global scope and one input stream, so variables, constants, and functions carry over. Declaring a name from an earlier entry again is the usual redeclaration error.
+- **Unfinished input waits.** An open block, bracket, or block comment is not an error yet: the prompt becomes `... > ` until the entry is complete. Keywords inside strings and comments do not count.
+- **Errors do not end the session.** A syntax or runtime error is written to standard error as `<repl>:line:column: message`, the entry is dropped, and the prompt returns. Side effects that finished before a runtime error stay.
+- **A program that reads input reads the next line you type.**
+- **Blank lines** between entries are ignored.
+
+| Input | Behavior |
+| --- | --- |
+| `.exit` | Ends the session |
+| `WELP, THAT ABOUT DOES HER` | Ends the session, in any spelling the language accepts for the phrase (any case, with or without the comma, any spaces or tabs, a trailing comment), when nothing else is on the line. It also ends the session in the middle of an unfinished entry |
+| `.cancel` | Discards an unfinished entry; existing state stays |
+| End of input (Ctrl+D, or Ctrl+Z on Windows) | Ends the session. An entry still unfinished is reported as an error, as at the end of a file |
+
+The session always exits with 0. A short session, as it appears in a terminal (each line after a prompt is what was typed):
+
+```text
+> THIS WAS A VALUED score IT REALLY TIED THE ROOM TOGETHER AS 7
+> AM I WRONG THAT score IS 7
+... >     I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Strike!"
+... > SHUT THE FUCK UP DONNY
+Strike!
+> I'LL TELL YOU WHAT I'M BLATHERING ABOUT score TIMES 2
+14
+> I'LL TELL YOU WHAT I'M BLATHERING ABOUT missing
+<repl>:1:41: Were you listening to the Dude's story, Donny? 'missing' has no frame of reference.
+> AM I WRONG THAT FAR OUT
+... > .cancel
+> I'LL TELL YOU WHAT I'M BLATHERING ABOUT score
+7
+> .exit
+```
+
+Here the `AM I WRONG THAT FAR OUT` entry is thrown away by `.cancel`, so it never runs, and `score` is still 7 afterwards.
 
 ## 18. Language quick reference
 
@@ -1593,15 +3109,15 @@ Syntax templates use angle brackets for placeholders, which you must replace (do
 | End block | `SHUT THE FUCK UP DONNY` |
 | True, false, null | `FAR OUT`, `BUMMER`, `NOSSING` |
 | List | `[<values>]` or `OUR MOST MODESTLY PRICED RECEPTACLE [<values>]` |
-| Try (parser only) | `NOTHING IS FUCKED HERE` |
-| Catch (parser only) | `THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS <name>` |
-| Throw (parser only) | `YOU'RE ENTERING A WORLD OF PAIN <value>` |
+| Try | `NOTHING IS FUCKED HERE` |
+| Catch | `THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS <name>` |
+| Throw | `YOU'RE ENTERING A WORLD OF PAIN <value>` |
 
-The complete operator aliases and their precedence are in [section 6](#6-expressions-and-operators). Reserved single-word keywords include `AS`, `IT'S`, `IN`, `SLIP`, `BUMMER`, `NOSSING`, `NOT`, `IS`, `PLUS`, `MINUS`, `TIMES`, and `MODULO`. Multi-word phrases are recognized as units; individual component words are not automatically reserved. Avoid naming variables with single-word keywords in any case.
+The complete operator aliases and their precedence are in [section 6](#6-expressions-and-operators). The reserved single words are `AS`, `BUMMER`, `IN`, `IS`, `MINUS`, `MODULO`, `NOSSING`, `NOT`, `PLUS`, `SLIP`, and `TIMES` ([section 3.5](#35-reserved-words)). Multi-word phrases are recognized as units; individual component words are not reserved.
 
 ## 19. Syntax grammar
 
-The following EBNF summarizes the implemented parser's accepted syntax, including the parse-only exception constructs. Quoted keyword phrases represent single tokens; their case, spaces, apostrophes and optional internal commas follow section 3. Braces in EBNF mean repetition, square brackets mean optionality, and terminals in quotes are literal characters or phrases. `NL` represents a statement-ending newline and `EOF` is the end of input. Blank lines/comments are processed by the lexer. An end-of-input may terminate the final statement without a newline.
+The following EBNF summarizes the implemented parser's accepted syntax. Quoted keyword phrases represent single tokens; their case, spaces, apostrophes and optional internal commas follow section 3. Braces in EBNF mean repetition, square brackets mean optionality, and terminals in quotes are literal characters or phrases. `NL` represents a statement-ending newline and `EOF` is the end of input. Blank lines/comments are processed by the lexer. An end-of-input may terminate the final statement without a newline.
 
 ```ebnf
 program        = [ start, NL ], { statement, NL },
@@ -1676,7 +3192,7 @@ Additional grammar constraints:
 - Function parameters must have unique names.
 - Only an identifier with at most one index may be assigned to; reads may have chained indexes.
 - An equality or ordering level permits at most one comparison.
-- Try requires exactly one catch clause and has no executable semantics at this baseline.
+- Try requires exactly one catch clause.
 - `IDENT`, `NUMBER`, and `STRING` are the lexical forms in sections 3 and 4.
 
 For precise parser behavior and tests, consult `src/Dudelang.Core/Parsing/Parser.cs` and `src/Dudelang.Tests/ParserTests.cs`.
@@ -1685,7 +3201,7 @@ For precise parser behavior and tests, consult `src/Dudelang.Core/Parsing/Parser
 
 | Symptom | Likely cause and remedy |
 | --- | --- |
-| Running the current CLI exits with no output | It is a placeholder; use a core host instead |
+| `dudelang` with no arguments shows `> ` and waits | That is the REPL ([section 17](#17-command-line-and-repl)); type `.exit` to leave |
 | A declaration cannot be parsed | Check the complete phrase and its initializer |
 | A name apparently exists but is undefined | Verify exact capitalization and scope |
 | `true` or `false` is undefined | Use `FAR OUT` or `BUMMER` |
@@ -1699,8 +3215,9 @@ For precise parser behavior and tests, consult `src/Dudelang.Core/Parsing/Parser
 | A block is missing its closing phrase | Close the innermost incomplete block first |
 | A string fails after pasting text | Check for unmatched quotes, unsupported escapes or actual source newlines |
 | Emoji length is greater than expected | Length counts UTF-16 code units, not graphemes |
-| Try/catch produces NotSupportedException | Wait for Step 5C; catch errors in the host today |
-| A repeated program reports redeclaration | Reusing an interpreter preserves globals; use a new session if desired |
+| A `try` block does not catch my error | Only Dudelang's own runtime errors are catchable; syntax errors stop the program before it runs |
+| The program ends with a .NET `OverflowException` | A string was doubled past the .NET limit; there is no string length limit yet ([section 16](#16-limits-and-responsible-execution)) |
+| A repeated program reports redeclaration | Reusing a runner or interpreter preserves globals, as the REPL does; use a new one if desired |
 
 ### Is Dudelang statically typed?
 
@@ -1732,36 +3249,45 @@ No. Statements, input consumption, output, and mutations completed before the er
 
 ## 21. Sources and maintenance
 
-This manual is grounded in the repository at commit `2108cf3` (Step 5B). Paths below are relative to the repository root. Source implementation and tests take precedence when describing current behavior; the approved plan describes future functionality.
+This manual describes the repository after Step 7 of the implementation plan. Paths below are relative to the repository root. Source implementation and tests take precedence when describing current behavior; the approved plan records the decisions behind it.
 
 | Repository source | Coverage |
 | --- | --- |
 | `README.md`, `docs/CHANGELOG.md`, `docs/rn/rn0.1.0.0.md` | Version, build, implementation status, decisions |
-| `docs/dev/Implementation-Plan-Updated.md` | Approved grammar, semantics, intended CLI and REPL |
+| `docs/dev/Implementation-Plan-Updated.md` | Approved grammar, semantics, CLI and REPL design |
 | `docs/dev/Implementation-Steps.md` | Implementation stages and outstanding work |
 | `global.json`, `src/Directory.Build.props`, `.github/workflows/ci.yml` | SDK, compiler settings, CI platform matrix |
 | `src/Dudelang.Core/Lexing/PhraseTable.cs`, `Lexer.cs` | Keywords, aliases, literals, comments and tokenization |
 | `src/Dudelang.Core/Parsing/Parser.cs`, `Stmt.cs`, `Expr.cs`, `AstPrinter.cs` | Syntax, grammar, tree representation |
-| `src/Dudelang.Core/Runtime/Interpreter.cs`, `DudeEnvironment.cs` | Execution, scope, calls, evaluations |
+| `src/Dudelang.Core/Runtime/Interpreter.cs`, `DudeEnvironment.cs`, `DudeRunner.cs` | Execution, scope, calls, evaluations, the large-stack runner |
 | `src/Dudelang.Core/Runtime/DudeValue.cs` | Value types, display, truthiness, equality |
 | `src/Dudelang.Core/Runtime/BuiltIns.cs` | Standard library |
 | `src/Dudelang.Core/Runtime/DudeLimits.cs`, `InterpreterOptions.cs` | Limits and host configuration |
 | `src/Dudelang.Core/Diagnostics/Messages.cs`, `SourceSpan.cs`, `DudeException.cs` | Diagnostics |
-| `src/Dudelang.Cli/Program.cs` | Current placeholder entry point |
-| `src/Dudelang.Tests/LexerTests.cs`, `ParserTests.cs`, `PhraseTableTests.cs`, `ValueTests.cs`, `InterpreterTests*.cs`, `MessagesTests.cs`, `DiagnosticsTests.cs` | Tested behavior and boundary cases |
+| `src/Dudelang.Cli/CliApp.cs`, `Repl.cs`, `Program.cs` | Command line and REPL |
+| `examples/*.dude` | The four sample programs |
+| `src/Dudelang.Tests/` | Tested behavior and boundary cases |
+
+### How this manual is kept honest
+
+`src/Dudelang.Tests/LanguageReferenceTests.cs` reads this file and fails the build when it drifts from the language:
+
+- Every `dudelang` code block runs. It must be followed by up to three blocks, in this order: `input` (the lines the program reads), `output` (what it prints), and `error` (the diagnostics, one `line:column: message` per line). At least one must follow. Anything printed before a runtime error belongs in `output`.
+- Every message template in `Messages.cs` must appear here word for word.
+- Every keyword phrase in the phrase table must appear here in its canonical spelling, and every token kind and every operator, in both its phrase and its symbol spelling, must be used by a runnable snippet.
+- The reserved-words table in [section 3.5](#35-reserved-words) must list exactly the single-word keywords.
+- The limits table, the usage line, the exit-code table, the REPL session, the `--tokens` and `--ast` output, and the AST example must match what the code produces.
+- Every link to a heading in this file must point at a heading that exists.
 
 ### Maintenance checklist
 
-- Update the baseline commit and release version when reviewing a new revision.
-- Revalidate runnable examples and diagnostic messages against actual execution.
-- After Step 5C, verify try/catch, throw, host-stack behavior and the dedicated runner before marking them available.
-- After CLI and REPL implementation, replace the preview with verified commands, options and session behavior.
-- Keep the grammar, keyword/operator tables, examples, and error messages consistent with source and tests.
-- Do not treat a planned feature as implemented until its code and behavior have been verified.
+- When the language changes, change the snippet and its `output` or `error` block in the same commit. Run `dotnet test src/Dudelang.slnx`; the failure message names the line of the block.
+- Keep the grammar, keyword and operator tables, and prose consistent with the source and tests. The tests cover snippets and templates, not the prose around them.
+- Update the baseline at the top when reviewing a new revision.
+- Step 10A adds a maximum string length. When it lands, document the limit and its error in [section 16](#16-limits-and-responsible-execution) and [section 13.4](#134-runtime-errors), and drop the known-gap notes.
+- Do not describe a planned feature as implemented until its code and behavior have been verified.
 
 ### Verification of this edition
 
-All 43 standalone runnable Dudelang examples were parsed and executed using a fresh build of the inspected core library with .NET SDK 11.0.101. Their output matched the documented expected output exactly; the input example used the specified two lines, and the test host injected a seeded random generator and a no-op sleep callback. Planned constructs and intentionally invalid snippets are not presented as passing runnable examples. The full repository test suite was not rerun for this documentation-only task.
-
-**Suggested repository location:** `docs/man/LANGUAGE-REFERENCE.md`.
+Every runnable snippet in this manual was run through `DudeRunner` by `LanguageReferenceTests`, and its output and errors matched the text exactly. The full repository test suite passed with the build reporting no warnings.
 
