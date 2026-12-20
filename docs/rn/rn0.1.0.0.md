@@ -24,7 +24,7 @@ CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 (lexer and phrase table), Step 4 (syntax tree, printer, and parser), Step 5A
 (interpreter for variables, expressions, and statements, with its review), Step
 5B (functions, closures, and built-ins, with its review), and Step 5C (error
-handling, limits, and runner) of the
+handling, limits, and runner, with its review) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
 
 ## Source code
@@ -49,7 +49,7 @@ handling, limits, and runner) of the
 * `InterpreterOptions.MaxParseDepth`, which lets the host change the source nesting limit of 256.
 * Themed messages for every kind of bad argument to a built-in, and for calling a value that has no name.
 * Themed messages for every kind of type mismatch. Every runtime error is reported at an exact location.
-* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests. The Step 5A review added tests for errors on values that are themselves operations or index chains, `Infinity` and `NaN` as an index, the nesting guard from either side of `PLUS` and from `IS NOT`, and the output's own line ending. Step 5B added tests for returns, closures, recursion, call errors, the call limit and its recovery, and each built-in at and past its bounds. The Step 5B review added tests for closures made in a `while` body, an argument that changes the variable being called, where the call limit is reported for a prefixed call, the default random generator and sleep, and more edge cases for built-in arguments. Step 5C added tests for `try`/`catch` and `throw`, the exact message and location of every kind of runtime error, recursion at 500, 512, and 513 calls, recovery after the limit, and host exceptions.
+* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests. The Step 5A review added tests for errors on values that are themselves operations or index chains, `Infinity` and `NaN` as an index, the nesting guard from either side of `PLUS` and from `IS NOT`, and the output's own line ending. Step 5B added tests for returns, closures, recursion, call errors, the call limit and its recovery, and each built-in at and past its bounds. The Step 5B review added tests for closures made in a `while` body, an argument that changes the variable being called, where the call limit is reported for a prefixed call, the default random generator and sleep, and more edge cases for built-in arguments. Step 5C added tests for `try`/`catch` and `throw`, the exact message and location of every kind of runtime error, recursion at 500, 512, and 513 calls, recovery after the limit, and host exceptions. The Step 5C review added tests for 512 calls that each sit inside a deeply nested expression, all calls being available again after a host exception, and errors caught and thrown again where the stack has run out.
 
 ### Changed
 
@@ -84,6 +84,7 @@ handling, limits, and runner) of the
 
 * Step 5A review: the plan now says calls and indexing are located at their first token, as the parser already does. The review found no defects in how programs run.
 * Step 5B review: no defects found in how programs run.
+* Step 5C review: no defects found in how programs run.
 * Displaying lists with heavily shared sub-lists no longer takes exponential time.
 * A shared sub-list reached again past the nesting-depth limit now raises the depth guard whichever occurrence is compared first.
 * A cycle through exactly 128 lists now compares as equal instead of raising the depth guard, matching how it displays.

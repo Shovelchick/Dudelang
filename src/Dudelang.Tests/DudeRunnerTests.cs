@@ -90,6 +90,33 @@ public class DudeRunnerTests
         Assert.Contains(nameof(Interpreter), bug.StackTrace, StringComparison.Ordinal);
     }
 
+    // The depth has to come back after these too, or a REPL would lose calls for the rest of the session.
+    [Fact]
+    public void HostExceptions_InsideCalls_LeaveRoomForEveryCallAgain()
+    {
+        var bug = new InvalidOperationException("host bug");
+        var isBroken = true;
+        var runner = new DudeRunner(new InterpreterOptions
+        {
+            Output = TextWriter.Null,
+            Input = TextReader.Null,
+            Sleep = _ =>
+            {
+                if (isBroken)
+                {
+                    throw bug;
+                }
+            },
+        });
+        runner.Run(Down("SHOMER_SHABBAS(1)"));
+
+        // The built-in is the 512th call.
+        Assert.Same(bug, Assert.Throws<InvalidOperationException>(() => runner.Run("down(511)")));
+
+        isBroken = false;
+        runner.Run("down(511)");
+    }
+
     [Fact]
     public void RuntimeErrors_KeepTheirLocation()
     {
@@ -127,6 +154,18 @@ public class DudeRunnerTests
         Assert.Equal("done\n", output.ToString());
     }
 
+    // Each call sits under 40 prefix operators, which is more stack than an ordinary thread has for 512 calls.
+    [Fact]
+    public void Run_HasRoomFor512CallsInsideNestedExpressions()
+    {
+        var output = Writer();
+        var runner = new DudeRunner(Options(output));
+
+        runner.Run(Down("1", new string('-', 40)) + Print + "down(512)");
+
+        Assert.Equal("1\n", output.ToString());
+    }
+
     [Fact]
     public void MaxParseDepth_ReachesTheParser()
     {
@@ -150,6 +189,20 @@ public class DudeRunnerTests
         Assert.Equal(Nesting + "\nfine\n", output.ToString());
     }
 
+    // Throwing and catching need stack as well, and here both start where the stack has just run out.
+    [Fact]
+    public void WithoutACallLimit_EveryActiveCallCanCatchAndThrowAgain()
+    {
+        var output = Writer();
+        var runner = new DudeRunner(new InterpreterOptions { Output = output, Input = TextReader.Null, MaxCallDepth = int.MaxValue });
+
+        runner.Run(
+            "THIS IS WHAT HAPPENS WHEN YOU f()\n" + Try + "f()" + Catch + "YOU'RE ENTERING A WORLD OF PAIN e" + End + End
+                + Try + "f()" + Catch + Print + "e" + End + Print + "\"fine\"");
+
+        Assert.Equal(Nesting + "\nfine\n", output.ToString());
+    }
+
     [Fact]
     public void WithoutAParseLimit_TheStackCheckGivesASyntaxError()
     {
@@ -162,6 +215,14 @@ public class DudeRunnerTests
     }
 
     // ------------------------------------------------------------ helpers
+
+    /// <summary>
+    /// Declares <c>down(n)</c>, which calls itself until <c>n</c> is 1 and then gives <paramref name="last"/>.
+    /// <paramref name="prefix"/> goes in front of every call it makes.
+    /// </summary>
+    private static string Down(string last, string prefix = "") =>
+        "THIS IS WHAT HAPPENS WHEN YOU down(n)\nAM I WRONG THAT n IS 1\nTHROWING ROCKS TONIGHT " + last + End
+            + "THROWING ROCKS TONIGHT " + prefix + "down(n MINUS 1)" + End;
 
     private sealed class BrokenWriter(Exception bug) : StringWriter
     {

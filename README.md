@@ -69,7 +69,7 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 4 | AST, printer, and parser | Done, reviewed |
 | 5A | Interpreter: variables, expressions, and statements | Done, reviewed |
 | 5B | Interpreter: functions, closures, and built-ins | Done, reviewed |
-| 5C | Interpreter: error handling, limits, and runner | Done |
+| 5C | Interpreter: error handling, limits, and runner | Done, reviewed |
 | 6 onward | CLI, REPL, examples, language reference, hardening | Not started |
 
 What exists today:
