@@ -175,6 +175,26 @@ public partial class InterpreterTests
             ],
             "[1, 20, 3]");
 
+    // A while body gets a new scope each time around too.
+    [Fact]
+    public void Closures_KeepTheWhileBodyVariablesOfTheirOwnIteration() =>
+        AssertPrints(
+            [
+                Var("fns", "[]"),
+                Var("i", "0"),
+                While + "i < 3",
+                Var("x", "i"),
+                Function + "next()",
+                Set("x", "x PLUS 10"),
+                Return + "x",
+                End,
+                Slip("next", "fns"),
+                Set("i", "i PLUS 1"),
+                End,
+                Print + "[fns[0](), fns[0](), fns[1](), fns[2]()]",
+            ],
+            "[10, 20, 11, 12]");
+
     [Fact]
     public void MutualRecursion_Works() =>
         AssertPrints(
@@ -233,6 +253,25 @@ public partial class InterpreterTests
         Assert.Equal("abc\n", session.Output);
     }
 
+    // The callee's value is settled first, so an argument that changes the variable comes too late.
+    [Fact]
+    public void Arguments_CannotChangeWhichFunctionIsCalled() =>
+        AssertPrints(
+            [
+                Function + "old(x)",
+                Return + "\"old\"",
+                End,
+                Function + "new(x)",
+                Return + "\"new\"",
+                End,
+                Var("f", "old"),
+                Function + "change()",
+                Set("f", "new"),
+                End,
+                Print + "[f(change()), f(1)]",
+            ],
+            "[\"old\", \"new\"]");
+
     [Fact]
     public void Arguments_RunBeforeTheCalleeIsChecked()
     {
@@ -289,6 +328,15 @@ public partial class InterpreterTests
     }
 
     [Fact]
+    public void CallDepth_FailsAtTheStartOfAPrefixedCall()
+    {
+        var error = new Session(maxCallDepth: 1).Fails(Function + "f()", "  " + Roll + "f()", End, "f()");
+
+        Assert.Equal(TooDeep(1), error.Message);
+        Assert.Equal((2, 3), (error.Span!.Value.Line, error.Span.Value.Column));
+    }
+
+    [Fact]
     public void CallDepth_RecoversAfterAnyErrorInsideAFunction()
     {
         var session = new Session(maxCallDepth: 2);
@@ -317,8 +365,14 @@ public partial class InterpreterTests
     }
 
     [Fact]
-    public void CallDepth_DefaultsTo512() =>
-        Assert.Equal(512, new InterpreterOptions { Output = TextWriter.Null, Input = TextReader.Null }.MaxCallDepth);
+    public void Options_DefaultTo512Calls_SharedRandom_AndARealSleep()
+    {
+        var options = new InterpreterOptions { Output = TextWriter.Null, Input = TextReader.Null };
+
+        Assert.Equal(512, options.MaxCallDepth);
+        Assert.Same(Random.Shared, options.Random);
+        Assert.Equal(Thread.Sleep, options.Sleep);
+    }
 
     // Each call returns the function itself, so the chain nests to the left like the operator chains above.
     [Fact]

@@ -68,7 +68,7 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 3 | Lexer and multi-word phrase table | Done |
 | 4 | AST, printer, and parser | Done, reviewed |
 | 5A | Interpreter: variables, expressions, and statements | Done, reviewed |
-| 5B | Interpreter: functions, closures, and built-ins | Done |
+| 5B | Interpreter: functions, closures, and built-ins | Done, reviewed |
 | 5C | Interpreter: error handling, limits, and runner | Not started |
 | 6 onward | CLI, REPL, examples, language reference, hardening | Not started |
 

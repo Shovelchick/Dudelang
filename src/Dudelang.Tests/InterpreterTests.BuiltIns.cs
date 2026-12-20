@@ -91,6 +91,7 @@ public partial class InterpreterTests
     [InlineData("\"+2.5\"", "2.5")]
     [InlineData("\"-0\"", "0")]
     [InlineData("\" \\t\\r\\n 5 \\n\"", "5")]
+    [InlineData("\"5\\r\\n\\r\\t\"", "5")]
     public void BonesOrClams_MakesANumber(string value, string expected) =>
         AssertValue($"[BONES_OR_CLAMS({value})]", $"[{expected}]");
 
@@ -111,7 +112,9 @@ public partial class InterpreterTests
     [InlineData("Infinity")]
     [InlineData("NaN")]
     [InlineData("\u00A05")]
+    [InlineData("5\u00A0")]
     [InlineData("\u0665")]
+    [InlineData("1.\u0665")]
     [InlineData("FAR OUT")]
     public void BonesOrClams_RejectsOtherStrings(string text) =>
         AssertExpressionFails($"BONES_OR_CLAMS(\"{text}\")", NotAGolfer($"'BONES_OR_CLAMS' can't read \"{text}\" as a number."), 16);
@@ -214,6 +217,7 @@ public partial class InterpreterTests
     [InlineData("1, 2.5", "2.5", 4)]
     [InlineData("\"1\", 2", "a string", 1)]
     [InlineData("1, NOSSING", "NOSSING", 4)]
+    [InlineData("BUMMER, 1.5", "a Boolean", 1)]
     [InlineData("-9007199254740994, 0", "-9007199254740994", 1)]
     [InlineData("0, 9007199254740994", "9007199254740994", 4)]
     [InlineData("nan, 1", "NaN", 1)]

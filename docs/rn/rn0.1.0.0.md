@@ -23,7 +23,7 @@ and no `.dude` file can be run yet. It covers Step 1 (solution scaffold and
 CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 (lexer and phrase table), Step 4 (syntax tree, printer, and parser), Step 5A
 (interpreter for variables, expressions, and statements, with its review), and
-Step 5B (functions, closures, and built-ins) of the
+Step 5B (functions, closures, and built-ins, with its review) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
 
 ## Source code
@@ -44,7 +44,7 @@ Step 5B (functions, closures, and built-ins) of the
 * The five built-ins: `WHITE_RUSSIAN` (display string), `BONES_OR_CLAMS` (to a number), `STRANDS` (length), `SOMETIMES_YOU_EAT_THE_BAR` (random whole number), and `SHOMER_SHABBAS` (sleep). They live outside the global scope, so programs can reuse their names. The host can supply the random generator and the sleep through `InterpreterOptions`.
 * Themed messages for every kind of bad argument to a built-in, and for calling a value that has no name.
 * Themed messages for every kind of type mismatch. Every runtime error is reported at an exact location.
-* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests. The Step 5A review added tests for errors on values that are themselves operations or index chains, `Infinity` and `NaN` as an index, the nesting guard from either side of `PLUS` and from `IS NOT`, and the output's own line ending. Step 5B added tests for returns, closures, recursion, call errors, the call limit and its recovery, and each built-in at and past its bounds.
+* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests. The Step 5A review added tests for errors on values that are themselves operations or index chains, `Infinity` and `NaN` as an index, the nesting guard from either side of `PLUS` and from `IS NOT`, and the output's own line ending. Step 5B added tests for returns, closures, recursion, call errors, the call limit and its recovery, and each built-in at and past its bounds. The Step 5B review added tests for closures made in a `while` body, an argument that changes the variable being called, where the call limit is reported for a prefixed call, the default random generator and sleep, and more edge cases for built-in arguments.
 
 ### Changed
 
@@ -77,6 +77,7 @@ Step 5B (functions, closures, and built-ins) of the
 ### Fixed
 
 * Step 5A review: the plan now says calls and indexing are located at their first token, as the parser already does. The review found no defects in how programs run.
+* Step 5B review: no defects found in how programs run.
 * Displaying lists with heavily shared sub-lists no longer takes exponential time.
 * A shared sub-list reached again past the nesting-depth limit now raises the depth guard whichever occurrence is compared first.
 * A cycle through exactly 128 lists now compares as equal instead of raising the depth guard, matching how it displays.
