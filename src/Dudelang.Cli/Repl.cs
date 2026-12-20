@@ -1,0 +1,127 @@
+using Dudelang.Core.Diagnostics;
+using Dudelang.Core.Runtime;
+
+namespace Dudelang.Cli;
+
+/// <summary>
+/// The interactive session (plan §4 Detail 6). After each line the whole pending buffer goes to
+/// <see cref="DudeRunner"/>: valid input runs, input that only needs more lines waits, and anything else is
+/// reported and dropped. One runner serves the whole session, so names and side effects carry over.
+/// </summary>
+public sealed class Repl
+{
+    internal const string FileName = "<repl>";
+    internal const string Prompt = "> ";
+    internal const string ContinuationPrompt = "... > ";
+    internal const string ExitCommand = ".exit";
+    internal const string CancelCommand = ".cancel";
+    internal const string QuitPhrase = "WELP, THAT ABOUT DOES HER";
+
+    private readonly TextReader _stdin;
+    private readonly TextWriter _stdout;
+    private readonly TextWriter _stderr;
+
+    public Repl(TextReader stdin, TextWriter stdout, TextWriter stderr)
+    {
+        ArgumentNullException.ThrowIfNull(stdin);
+        ArgumentNullException.ThrowIfNull(stdout);
+        ArgumentNullException.ThrowIfNull(stderr);
+
+        _stdin = stdin;
+        _stdout = stdout;
+        _stderr = stderr;
+    }
+
+    /// <summary>Reads lines until a quit command or the end of input. Always returns 0.</summary>
+    public int Run()
+    {
+        var runner = new DudeRunner(new InterpreterOptions { Output = _stdout, Input = _stdin });
+        var pending = new System.Text.StringBuilder();
+
+        while (true)
+        {
+            _stdout.Write(pending.Length == 0 ? Prompt : ContinuationPrompt);
+            _stdout.Flush();
+
+            var line = _stdin.ReadLine();
+            if (line is null)
+            {
+                _stdout.WriteLine();
+                if (pending.Length > 0)
+                {
+                    ReportEndOfInput(runner, pending.ToString());
+                }
+
+                return CliApp.Success;
+            }
+
+            var command = line.Trim();
+            if (command == ExitCommand || string.Equals(command, QuitPhrase, StringComparison.OrdinalIgnoreCase))
+            {
+                return CliApp.Success;
+            }
+
+            if (command == CancelCommand)
+            {
+                pending.Clear();
+                continue;
+            }
+
+            if (pending.Length == 0 && command.Length == 0)
+            {
+                continue;
+            }
+
+            pending.Append(line).Append('\n');
+            if (!Submit(runner, pending.ToString()))
+            {
+                continue;
+            }
+
+            pending.Clear();
+        }
+    }
+
+    // True when the buffer is finished with, whether it ran or was rejected; false when it needs more lines.
+    private bool Submit(DudeRunner runner, string source)
+    {
+        try
+        {
+            var parsed = runner.Run(source);
+            if (parsed.Succeeded)
+            {
+                return true;
+            }
+
+            if (parsed.IsIncomplete)
+            {
+                return false;
+            }
+
+            CliApp.ReportAll(FileName, parsed.Errors, _stderr);
+        }
+        catch (DudeRuntimeException e)
+        {
+            _stderr.WriteLine(CliApp.Format(FileName, e.Error));
+        }
+
+        return true;
+    }
+
+    // The input ended while a submission was open, so it is an error as at the end of a file.
+    private void ReportEndOfInput(DudeRunner runner, string source)
+    {
+        try
+        {
+            var parsed = runner.Run(source);
+            if (!parsed.Succeeded)
+            {
+                CliApp.ReportAll(FileName, parsed.Errors, _stderr);
+            }
+        }
+        catch (DudeRuntimeException e)
+        {
+            _stderr.WriteLine(CliApp.Format(FileName, e.Error));
+        }
+    }
+}

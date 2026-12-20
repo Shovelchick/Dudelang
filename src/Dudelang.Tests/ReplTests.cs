@@ -1,0 +1,263 @@
+using Dudelang.Cli;
+
+namespace Dudelang.Tests;
+
+/// <summary>The REPL driven through readers and writers (plan §4 Detail 6).</summary>
+public class ReplTests
+{
+    private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
+    private const string If = "AM I WRONG THAT ";
+    private const string End = "SHUT THE FUCK UP DONNY";
+    private const string Quit = "WELP, THAT ABOUT DOES HER";
+    private const string P = "> ";
+    private const string C = "... > ";
+
+    private static string Var(string name, string value) => $"THIS WAS A VALUED {name} IT REALLY TIED THE ROOM TOGETHER AS {value}";
+
+    private static (int Code, string Out, string Err) Session(params string[] lines)
+    {
+        var stdout = new StringWriter { NewLine = "\n" };
+        var stderr = new StringWriter { NewLine = "\n" };
+        var input = new StringReader(string.Concat(lines.Select(l => l + "\n")));
+        var code = new Repl(input, stdout, stderr).Run();
+        return (code, stdout.ToString(), stderr.ToString());
+    }
+
+    // ------------------------------------------------------------ complete, incomplete, invalid
+
+    [Fact]
+    public void SingleLine_RunsAtOnce()
+    {
+        var (code, output, error) = Session(Print + "1 PLUS 1", ".exit");
+
+        Assert.Equal(0, code);
+        Assert.Equal($"{P}2\n{P}", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void MultiLineBlock_PromptsForMore_ThenRuns()
+    {
+        var (_, output, error) = Session(If + "1 IS 1", Print + "\"yes\"", End, ".exit");
+
+        Assert.Equal($"{P}{C}{C}yes\n{P}", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void NestedBlocks_WaitForEveryEnd()
+    {
+        var (_, output, _) = Session(If + "1 IS 1", If + "2 IS 2", Print + "\"deep\"", End, End, ".exit");
+
+        Assert.Equal($"{P}{C}{C}{C}{C}deep\n{P}", output);
+    }
+
+    [Fact]
+    public void BlankLines_AtThePrompt_AreIgnored()
+    {
+        var (_, output, error) = Session("", "   ", ".exit");
+
+        Assert.Equal($"{P}{P}{P}", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void KeywordsInsideAString_AreNotBlockOpeners()
+    {
+        var (_, output, _) = Session(Print + "\"" + If + "\"", ".exit");
+
+        Assert.Equal($"{P}{If}\n{P}", output);
+    }
+
+    [Fact]
+    public void KeywordsInsideALineComment_AreNotBlockOpeners()
+    {
+        var (_, output, error) = Session("DONNY: " + If + "1 IS 1", Print + "1", ".exit");
+
+        Assert.Equal($"{P}{P}1\n{P}", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void BlockComment_AcrossLines_KeepsAsking()
+    {
+        var (_, output, error) = Session("I AM THE WALRUS " + If, "still a comment", "V.I. LENIN " + Print + "7", ".exit");
+
+        Assert.Equal($"{P}{C}{C}7\n{P}", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void OpenBracket_KeepsAsking()
+    {
+        var (_, output, _) = Session(Print + "[1, 2,", "3]", ".exit");
+
+        Assert.Equal($"{P}{C}[1, 2, 3]\n{P}", output);
+    }
+
+    [Fact]
+    public void IfWithNoCondition_IsInvalid_NotIncomplete()
+    {
+        var (_, output, error) = Session(If.TrimEnd(), ".exit");
+
+        Assert.Equal($"{P}{P}", output);
+        Assert.StartsWith("<repl>:1:", error);
+    }
+
+    [Fact]
+    public void MismatchedBrackets_AreInvalid()
+    {
+        var (_, output, error) = Session(Print + "[1, 2)", ".exit");
+
+        Assert.Equal($"{P}{P}", output);
+        Assert.StartsWith("<repl>:1:", error);
+    }
+
+    [Fact]
+    public void InvalidInput_IsDropped_AndTheSessionContinues()
+    {
+        var (_, output, error) = Session(Print + "[1, 2)", Print + "5", ".exit");
+
+        Assert.Equal($"{P}{P}5\n{P}", output);
+        Assert.Single(error.TrimEnd('\n').Split('\n'));
+    }
+
+    // ------------------------------------------------------------ session state
+
+    [Fact]
+    public void Names_PersistAcrossSubmissions()
+    {
+        var (_, output, error) = Session(Var("x", "41"), Print + "x PLUS 1", ".exit");
+
+        Assert.Equal($"{P}{P}42\n{P}", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void Redeclaring_ANameFromAnEarlierSubmission_IsARuntimeError()
+    {
+        var (_, output, error) = Session(Var("x", "1"), Var("x", "2"), Print + "x", ".exit");
+
+        Assert.Equal($"{P}{P}{P}1\n{P}", output);
+        Assert.StartsWith("<repl>:1:", error);
+    }
+
+    [Fact]
+    public void RuntimeError_PrintsAndTheSessionContinues()
+    {
+        var (_, output, error) = Session(Print + "missing", Print + "3", ".exit");
+
+        Assert.Equal($"{P}{P}3\n{P}", output);
+        Assert.StartsWith($"<repl>:1:{Print.Length + 1}: ", error);
+    }
+
+    [Fact]
+    public void SideEffects_BeforeAnError_Stay()
+    {
+        var (_, output, error) = Session(
+            Var("x", "1"),
+            If + "1 IS 1",
+            "NEW SHIT HAS COME TO LIGHT FOR x IT'S 2",
+            Print + "\"seen\"",
+            Print + "missing",
+            End,
+            Print + "x",
+            ".exit");
+
+        // The fourth line fails, but the assignment and the print before it already happened.
+        Assert.Equal($"{P}{P}{C}{C}{C}{C}seen\n{P}2\n{P}", output);
+        Assert.StartsWith("<repl>:4:", error);
+    }
+
+    [Fact]
+    public void ErrorInsideAnOpenBlock_LeavesNoPendingBuffer()
+    {
+        var (_, output, error) = Session(If + "1 IS 1", Print + "missing", End, Print + "9", ".exit");
+
+        Assert.Equal($"{P}{C}{C}{P}9\n{P}", output);
+        Assert.StartsWith("<repl>:2:", error);
+    }
+
+    // ------------------------------------------------------------ commands
+
+    [Fact]
+    public void Cancel_DiscardsThePendingSubmission_KeepingTheSession()
+    {
+        var (_, output, error) = Session(Var("x", "5"), If + "1 IS 1", ".cancel", Print + "x", ".exit");
+
+        Assert.Equal($"{P}{P}{C}{P}5\n{P}", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void Cancel_WithNothingPending_Does_Nothing()
+    {
+        var (_, output, _) = Session(".cancel", ".exit");
+
+        Assert.Equal($"{P}{P}", output);
+    }
+
+    [Theory]
+    [InlineData(".exit")]
+    [InlineData(Quit)]
+    public void QuitCommand_EndsTheSession(string command)
+    {
+        var (code, output, _) = Session(command, Print + "1");
+
+        Assert.Equal(0, code);
+        Assert.Equal(P, output);
+    }
+
+    [Theory]
+    [InlineData(".exit")]
+    [InlineData(Quit)]
+    public void QuitCommand_EndsTheSession_EvenMidSubmission(string command)
+    {
+        var (code, output, error) = Session(If + "1 IS 1", command, Print + "1");
+
+        Assert.Equal(0, code);
+        Assert.Equal($"{P}{C}", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void Commands_AreOnlyWholeLines()
+    {
+        var (_, output, error) = Session(Print + "\".exit\"", ".exit now", ".exit");
+
+        Assert.Equal($"{P}.exit\n{P}{P}", output);
+        Assert.StartsWith("<repl>:1:", error);
+    }
+
+    // ------------------------------------------------------------ end of input
+
+    [Fact]
+    public void EndOfInput_AtThePrompt_ExitsQuietly()
+    {
+        var (code, output, error) = Session();
+
+        Assert.Equal(0, code);
+        Assert.Equal($"{P}\n", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void EndOfInput_WithAPendingBlock_IsReportedLikeTheEndOfAFile()
+    {
+        var (code, output, error) = Session(If + "1 IS 1", Print + "1");
+
+        Assert.Equal(0, code);
+        Assert.Equal($"{P}{C}{C}\n", output);
+        Assert.StartsWith("<repl>:1:1: ", error);
+        Assert.Contains("Missing SHUT THE FUCK UP DONNY for the block opened at line 1", error);
+    }
+
+    [Fact]
+    public void EndOfInput_InsideABlockComment_IsReported()
+    {
+        var (code, _, error) = Session("I AM THE WALRUS never closed");
+
+        Assert.Equal(0, code);
+        Assert.Contains("Missing V.I. LENIN for the comment opened at line 1", error);
+    }
+}

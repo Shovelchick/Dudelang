@@ -2,5 +2,5 @@ namespace Dudelang.Cli;
 
 internal static class Program
 {
-    private static int Main() => 0;
+    private static int Main(string[] args) => CliApp.Run(args, Console.In, Console.Out, Console.Error);
 }

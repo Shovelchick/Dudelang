@@ -44,8 +44,14 @@ public sealed class DudeRunner
         });
     }
 
-    private static T OnLargeStack<T>(Func<T> action)
+    /// <summary>
+    /// Runs <paramref name="action"/> on a thread with the same large stack, for work that only reads source,
+    /// such as dumping tokens or the AST. Exceptions reach the caller unchanged.
+    /// </summary>
+    public static T OnLargeStack<T>(Func<T> action)
     {
+        ArgumentNullException.ThrowIfNull(action);
+
         T? result = default;
         ExceptionDispatchInfo? failure = null;
 
