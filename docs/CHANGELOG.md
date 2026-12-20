@@ -33,6 +33,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `try`/`catch` and `throw`. A catch gets the error's message without its location, or the thrown value as text. Only Dudelang's own runtime errors can be caught.
 - `DudeRunner`, which parses and runs source on a thread with a 64 MB stack, so programs can use all 512 active calls whatever thread the host is on. If the stack still runs low, the program gets the nesting-depth error, which it can catch, instead of crashing the process.
 - `InterpreterOptions.MaxParseDepth`, which lets the host change how deeply source may nest.
+- Command-line runner, `dudelang`: run a `.dude` file (with or without `run`), `--tokens` and `--ast` to dump the tokens or syntax tree, and exit codes for success (0), Dudelang errors (1), and bad arguments or unreadable files (2). Errors are written to standard error as `file:line:column: message`.
+- Interactive REPL, started by running `dudelang` with no arguments: variables persist between entries, an unfinished block shows the `... > ` prompt, errors don't end the session, `.cancel` discards an unfinished entry, and `.exit` ends the session.
+- CLI and REPL tests that drive both through readers and writers.
 - Themed messages for each kind of bad argument to a built-in, and for calling a value that has no name.
 - Themed messages for each kind of type mismatch, and a location for every runtime error.
 - Parser and printer tests, including the 256-level nesting limit for every kind of block, long operator and call chains, and a randomized token test.
@@ -49,10 +52,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Dudelang logo (the minimalist version) replaces the template logo in the README and the documentation pages.
 - Runtime rules settled in Step 5A: a statement that declares or changes a name runs its expressions before it looks the name up, and a `for-each` variable cannot be declared again directly in the loop body.
 - Runtime rules settled in Step 5B: function parameters can be reassigned but not declared again directly in the body, argument-count errors show the name a function was declared with, and `BONES_OR_CLAMS` ignores only spaces, tabs, and line breaks around a number.
+- The language reference manual `docs/man/LANGUAGE-REFERENCE.md` was added. It predates Steps 5C and 6 and will be updated later.
 - Runtime rule settled in Step 5C: a `throw` that nothing catches is reported at the start of the statement.
 
 ### Fixed
 
+- Step 5B and 5C reviews: no defects found in how programs run. The reviews added tests for closures made in loops, call limits inside nested expressions, recovery after host exceptions, and errors thrown again where the stack has run out.
 - Step 5A review: the plan now says calls and indexing are located at their first token, as the parser already does. The review found no defects in how programs run.
 - Displaying a list with heavily shared sub-lists no longer takes exponential time; display stops after 10,000 elements and ends with `...`.
 - Comparing lists that reach a shared sub-list past the nesting-depth limit now raises the depth guard regardless of which occurrence is reached first.

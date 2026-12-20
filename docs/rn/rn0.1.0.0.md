@@ -19,12 +19,13 @@
 ## About this release
 
 Version 0.1.0.0 is the in-development foundation of Dudelang. It is not published,
-and there is no command-line runner for `.dude` files yet. It covers Step 1 (solution scaffold and
+and it has no sample programs yet. It covers Step 1 (solution scaffold and
 CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 (lexer and phrase table), Step 4 (syntax tree, printer, and parser), Step 5A
 (interpreter for variables, expressions, and statements, with its review), Step
 5B (functions, closures, and built-ins, with its review), and Step 5C (error
-handling, limits, and runner, with its review) of the
+handling, limits, and runner, with its review), and Step 6 (command-line
+runner and REPL) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
 
 ## Source code
@@ -37,8 +38,9 @@ handling, limits, and runner, with its review) of the
 * The `DudeValue` hierarchy (numbers, strings, Booleans, lists) with display, truthiness, and cycle-safe, depth-limited `ValueEquals`.
 * The lexer in `Dudelang.Core/Lexing`: `Lexer`, `Token`, `TokenType`, `LexResult`, and `PhraseTable`. It matches multi-word phrases longest-first and case-insensitively, accepts optional commas and curly apostrophes, handles both comment styles and strings with mixed straight or curly double quotes, reads numbers and symbols, and tracks open brackets so the REPL can tell when input is incomplete.
 * Themed messages for every lexical error, each reported at an exact location.
+* The command-line runner in `Dudelang.Cli` (`CliApp`, `Program`, and `Repl`): run a file, `--tokens`, `--ast`, and an interactive REPL with persistent variables, `... > ` continuation lines, `.cancel`, and `.exit`. Errors are written as `file:line:column: message` on standard error. CLI and REPL tests drive both through readers and writers.
 * The parser in `Dudelang.Core/Parsing`: `Parser`, `ParseResult`, the `Expr` and `Stmt` syntax tree, and `AstPrinter`. It follows the grammar in the plan, limits source nesting to 256 levels, and tells the REPL when input is unfinished rather than invalid.
-* `AstPrinter` writes the tree as one S-expression per statement, the format the CLI's `--ast` option will show once the CLI exists.
+* `AstPrinter` writes the tree as one S-expression per statement, the format the CLI's `--ast` option shows.
 * Themed messages for every parser error, each reported at an exact location.
 * The first part of the interpreter in `Dudelang.Core/Runtime`: `Interpreter` and `InterpreterOptions`. It runs variables, constants, every operator, lists and indexing, print, input, `if`, `while`, `for-each`, `break`/`continue`, asserts, and `SLIP`.
 * Functions: declarations, calls, return values, recursion, and closures that keep their defining scope. At most 512 calls may be active at once; the host can change this with `InterpreterOptions.MaxCallDepth`.
@@ -78,6 +80,7 @@ handling, limits, and runner, with its review) of the
   * Argument-count errors show the name a function was declared with, even when it is called through another variable.
   * Call errors point at the start of the call. A bad argument to a built-in is reported at that argument.
   * `BONES_OR_CLAMS` ignores only spaces, tabs, and line breaks around a number.
+* Step 6 adds no new language rules. Exit codes are 0 (success), 1 (syntax error or uncaught runtime error), and 2 (bad arguments or an unreadable file).
 * Runtime rule decided during Step 5C: a `throw` that nothing catches is reported at the start of the statement.
 
 ### Fixed
@@ -96,13 +99,15 @@ None.
 
 ## Known issues
 
-None recorded. The CLI and the REPL are not built yet.
+* A program that keeps doubling a string ends in a .NET exception that the program cannot catch. A maximum string length with a catchable themed error is planned for the hardening step.
+* The language reference in `docs/man/` was written before Steps 5C and 6 and still describes `try`/`catch`, `throw`, the runner, and the REPL as unavailable.
 
 ## Repository
 
 * Added the approved implementation plan and step-by-step guide in `docs/dev/`, plus a second-opinion review.
 * Added CI (`.github/workflows/ci.yml`) that restores, builds, and tests on Linux, Windows, and macOS for every pull request and for pushes to `development` and `main`.
 * Replaced the README template with the Dudelang README.
+* Added the language reference manual, `docs/man/LANGUAGE-REFERENCE.md`.
 * Replaced the template logo with the Dudelang logo (minimalist version) in the README and every page under `docs/`.
 
 ## Miscellaneous

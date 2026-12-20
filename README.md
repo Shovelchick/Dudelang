@@ -4,9 +4,9 @@
 
 > [!WARNING]
 > Dudelang is in early development. The repository currently contains the
-> solution scaffold, diagnostics, runtime value model, lexer, parser, and
-> interpreter. There is no command-line runner yet, so `.dude` files cannot be
-> run from the command line.
+> solution scaffold, diagnostics, runtime value model, lexer, parser,
+> interpreter, and a command-line runner with an interactive REPL. There are no
+> sample programs yet, and the standard library is limited to the five built-ins.
 
 ***
 
@@ -70,7 +70,8 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 5A | Interpreter: variables, expressions, and statements | Done, reviewed |
 | 5B | Interpreter: functions, closures, and built-ins | Done, reviewed |
 | 5C | Interpreter: error handling, limits, and runner | Done, reviewed |
-| 6 onward | CLI, REPL, examples, language reference, hardening | Not started |
+| 6 | CLI runner and interactive REPL | Done |
+| 7 onward | Examples, language reference update, hardening | Not started |
 
 What exists today:
 
@@ -91,8 +92,11 @@ What exists today:
   `try`/`catch` and `throw`, with themed runtime errors.
 * `DudeRunner`, which parses and runs source on a thread with a 64 MB stack, so
   deep recursion ends in a themed error instead of crashing the process.
-* `Dudelang.Cli`: an empty entry point.
-* `Dudelang.Tests`: xUnit v3 tests for the above, including phrase-table self-checks and randomized lexer and parser fuzz tests.
+* `Dudelang.Cli`: the `dudelang` command. It runs a `.dude` file, dumps its
+  tokens (`--tokens`) or syntax tree (`--ast`), or starts a REPL that keeps its
+  variables between entries, waits for the rest of an unfinished block, and
+  reports errors without ending the session.
+* `Dudelang.Tests`: xUnit v3 tests for the above, including CLI and REPL tests driven through readers and writers, and including phrase-table self-checks and randomized lexer and parser fuzz tests.
 * CI on Linux, Windows, and macOS for every pull request.
 
 ## Build from source
@@ -116,9 +120,25 @@ dotnet build src/Dudelang.slnx
 dotnet test src/Dudelang.slnx
 ```
 
+## Usage
+
+Run a program, dump its tokens or syntax tree, or start the REPL:
+
+```sh
+dotnet run --project src/Dudelang.Cli -- run program.dude
+dotnet run --project src/Dudelang.Cli -- --tokens program.dude
+dotnet run --project src/Dudelang.Cli -- --ast program.dude
+dotnet run --project src/Dudelang.Cli
+```
+
+Errors are written to standard error as `file:line:column: message`. The exit
+code is 0 on success, 1 for a syntax error or an uncaught runtime error, and 2
+for bad arguments or an unreadable file. In the REPL, `.cancel` discards an
+unfinished entry and `.exit` ends the session.
+
 ## Documentation
 
-* [Language reference](docs/man/LANGUAGE-REFERENCE.md): a user manual for writing Dudelang programs. It was written before Step 5C, so it still says `try`/`catch` and `throw` do not run.
+* [Language reference](docs/man/LANGUAGE-REFERENCE.md): a user manual for writing Dudelang programs. It was written before Steps 5C and 6, so parts of it still say that `try`/`catch`, `throw`, the command-line runner, and the REPL are not available. It will be brought up to date in a later step.
 * [Implementation plan](docs/dev/Implementation-Plan-Updated.md): the language specification and architecture for v0.1.
 * [Implementation steps](docs/dev/Implementation-Steps.md): the staged build and review workflow.
 * [Changelog](docs/CHANGELOG.md) and [release notes](docs/rn/rn0.1.0.0.md).
