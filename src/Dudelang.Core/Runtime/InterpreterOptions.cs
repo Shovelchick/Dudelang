@@ -17,4 +17,10 @@ public sealed class InterpreterOptions
 
     /// <summary>How many function calls may be active at once (plan §3 Limits).</summary>
     public int MaxCallDepth { get; init; } = DudeLimits.MaxCallDepth;
+
+    /// <summary>
+    /// How deeply source may nest (plan §3 Limits). <see cref="DudeRunner"/> passes it to the parser; the
+    /// interpreter itself never sees source.
+    /// </summary>
+    public int MaxParseDepth { get; init; } = DudeLimits.MaxParseDepth;
 }

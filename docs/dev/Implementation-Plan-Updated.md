@@ -47,6 +47,7 @@
 | 32 | Two error details settled in the Step 4 review (owner decisions, 2026-12-19): a block left open before a closing `WELP, THAT ABOUT DOES HER` reports only the missing terminator, and a line that starts with an expression followed by something that can't continue it (`print x`) is reported at its first token. | §3 Errors |
 | 33 | Runtime details settled during Step 5A (owner decisions, 2026-12-19): the wording of every type mismatch, the location of every runtime error, a statement that changes a name runs its expressions before it looks the name up, and a `for-each` variable or function parameter shares the scope of the body, so redeclaring it directly in the body is an error. | §3 Statements, §3 Values, §3 Scoping, §3 Errors |
 | 34 | Function and built-in details settled during Step 5B (owner decisions, 2026-12-19): parameters can be reassigned, the wording for calling a value without a name, argument-count errors show the declared name, the wording of every built-in type error, where call and built-in errors point, and which whitespace `BONES_OR_CLAMS` allows. | §3 Statements, §3 Built-ins, §3 Errors |
+| 35 | A `throw` that nothing catches is located at the start of the statement, like a failed assert (owner decision during Step 5C, 2026-12-19). | §3 Errors |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -380,10 +381,11 @@ Every diagnostic has a `SourceSpan` (`Line`, `Column`, `Length`, all 1-based exc
 | Wrong operand types, division or modulo by zero, and the nesting-depth guard from `PLUS`, `IS`, or `IS NOT` | The operator |
 | Undefined variable, redeclaration, reassigning a constant, and `SLIP` or index assignment to a variable that doesn't hold a list | The name |
 | Index that isn't a whole number or is out of bounds | The index |
-| Value that can't be indexed, looped over, or (past the nesting limit) printed | That value |
+| Value that can't be indexed, looped over, or (past the nesting limit) printed or thrown | That value |
 | Wrong argument count, calling a non-function, the stack overflow guard, and `SOMETIMES_YOU_EAT_THE_BAR` with `min > max` | The start of the call |
 | Any other bad argument to a built-in, including the nesting-depth guard from `WHITE_RUSSIAN` | That argument |
-| Failed assert | The start of the statement |
+| Failed assert and `throw` | The start of the statement |
+| The nesting-depth guard from the host-stack backstop (see Limits) | The statement or expression that was about to run |
 
 An index or value that is itself an operation is located at its operator. Calls and indexing have no operator, so `x[0][1]` is located at its first token, `x`, when `x[0]` can't be indexed.
 

@@ -18,6 +18,8 @@ public sealed class Parser
     // is not another error.
     private readonly bool _endIsReported;
 
+    private readonly int _maxDepth;
+
     private readonly List<DudeError> _errors = [];
 
     // The blocks still waiting for their terminator, innermost last.
@@ -35,17 +37,23 @@ public sealed class Parser
     // Where a missing terminator was last reported, so that several open blocks give one error.
     private int _unterminatedAt = -1;
 
-    private Parser(LexResult lexed)
+    private Parser(LexResult lexed, int maxDepth)
     {
         _tokens = lexed.Tokens;
         _endIsReported = lexed.IsIncomplete;
+        _maxDepth = maxDepth;
     }
 
     private Token Current => _tokens[_position];
 
-    public static ParseResult Parse(string source) => Parse(Lexer.Tokenize(source));
+    /// <param name="source">The whole program.</param>
+    /// <param name="maxDepth">How deeply the source may nest (plan §3 Limits).</param>
+    public static ParseResult Parse(string source, int maxDepth = DudeLimits.MaxParseDepth) =>
+        Parse(Lexer.Tokenize(source), maxDepth);
 
-    public static ParseResult Parse(LexResult lexed)
+    /// <param name="lexed">The tokens of the whole program.</param>
+    /// <param name="maxDepth">How deeply the source may nest (plan §3 Limits).</param>
+    public static ParseResult Parse(LexResult lexed, int maxDepth = DudeLimits.MaxParseDepth)
     {
         ArgumentNullException.ThrowIfNull(lexed);
 
@@ -53,7 +61,7 @@ public sealed class Parser
         // that merely stops early is different: an error before that point means more input can't help.
         return lexed.Errors.Count > 0 && !lexed.IsIncomplete
             ? new ParseResult(null, lexed.Errors, isIncomplete: false)
-            : new Parser(lexed).Run(lexed);
+            : new Parser(lexed, maxDepth).Run(lexed);
     }
 
     private ParseResult Run(LexResult lexed)
@@ -778,11 +786,11 @@ public sealed class Parser
     {
         RuntimeHelpers.EnsureSufficientExecutionStack();
 
-        if (_depth == DudeLimits.MaxParseDepth)
+        if (_depth >= _maxDepth)
         {
             // Everything past this point would be nested too deeply as well, so parsing stops here.
             _isTooDeep = true;
-            throw Error(Messages.ParseDepthExceeded(DudeLimits.MaxParseDepth), token);
+            throw Error(Messages.ParseDepthExceeded(_maxDepth), token);
         }
 
         _depth++;

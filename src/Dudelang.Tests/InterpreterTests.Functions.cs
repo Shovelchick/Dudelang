@@ -312,19 +312,32 @@ public partial class InterpreterTests
     private static readonly string[] Down =
         [Function + "down(n)", If + "n DRAWS MORE WATER THAN 1", "down(n MINUS 1)", End, End];
 
-    // The boundary at the real limit needs the big stack of Step 5C, so these use a small one.
     [Fact]
-    public void CallDepth_AllowsExactlyTheLimit_AndRecovers()
+    public void CallDepth_AllowsExactly512_AndRecovers()
+    {
+        var session = new Session();
+        session.Run(Down);
+
+        session.Run("down(500)");
+        session.Run("down(512)");
+        for (var i = 0; i < 3; i++)
+        {
+            var error = session.Fails("down(513)");
+            Assert.Equal(TooDeep(512), error.Message);
+            Assert.Equal((3, 1), (error.Span!.Value.Line, error.Span.Value.Column));
+
+            session.Run("down(512)");
+        }
+    }
+
+    [Fact]
+    public void CallDepth_CanBeChangedByTheHost()
     {
         var session = new Session(maxCallDepth: 5);
         session.Run(Down);
 
         session.Run("down(5)");
-        var error = session.Fails("down(6)");
-        Assert.Equal(TooDeep(5), error.Message);
-        Assert.Equal((3, 1), (error.Span!.Value.Line, error.Span.Value.Column));
-
-        session.Run("down(5)");
+        Assert.Equal(TooDeep(5), session.Fails("down(6)").Message);
     }
 
     [Fact]
@@ -365,11 +378,12 @@ public partial class InterpreterTests
     }
 
     [Fact]
-    public void Options_DefaultTo512Calls_SharedRandom_AndARealSleep()
+    public void Options_DefaultToThePlansLimits_SharedRandom_AndARealSleep()
     {
         var options = new InterpreterOptions { Output = TextWriter.Null, Input = TextReader.Null };
 
         Assert.Equal(512, options.MaxCallDepth);
+        Assert.Equal(256, options.MaxParseDepth);
         Assert.Same(Random.Shared, options.Random);
         Assert.Equal(Thread.Sleep, options.Sleep);
     }

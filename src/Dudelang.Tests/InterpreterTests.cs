@@ -8,7 +8,7 @@ namespace Dudelang.Tests;
 
 /// <summary>
 /// Programs run from source and are judged by what they print. Expected output and messages are typed out
-/// from plan §3, not read from <see cref="Messages"/>. Functions and built-ins have their own files.
+/// from plan §3, not read from <see cref="Messages"/>. Functions, built-ins and error handling have their own files.
 /// </summary>
 public partial class InterpreterTests
 {
@@ -51,15 +51,15 @@ public partial class InterpreterTests
 
     private static string OutOfBounds(string index) => $"Over the line, Smokey! Index {index} is out of bounds.";
 
-    /// <summary>One interpreter with captured output, so a test can run several programs in a row.</summary>
+    /// <summary>One runner with captured output, so a test can run several programs in a row.</summary>
     private sealed class Session
     {
         private readonly StringBuilder _output = new();
-        private readonly Interpreter _interpreter;
+        private readonly DudeRunner _runner;
 
         public Session(string input = "", int maxCallDepth = DudeLimits.MaxCallDepth)
         {
-            _interpreter = new Interpreter(new InterpreterOptions
+            _runner = new DudeRunner(new InterpreterOptions
             {
                 Output = new StringWriter(_output) { NewLine = "\n" },
                 Input = new StringReader(input),
@@ -74,12 +74,7 @@ public partial class InterpreterTests
         /// <summary>Every sleep the program asked for, in milliseconds. Nothing really waits.</summary>
         public List<int> Slept { get; } = [];
 
-        public void Run(params string[] lines)
-        {
-            var parsed = Parser.Parse(Lines(lines));
-            Assert.Empty(parsed.Errors);
-            _interpreter.Run(parsed.Program!);
-        }
+        public void Run(params string[] lines) => Assert.Empty(_runner.Run(Lines(lines)).Errors);
 
         public DudeRuntimeException Fails(params string[] lines) => Assert.Throws<DudeRuntimeException>(() => Run(lines));
     }
@@ -749,15 +744,17 @@ public partial class InterpreterTests
         AssertPrints([Repeat(If + "FAR OUT\n", 256) + Print + "1" + Repeat("\n" + End, 256)], "1");
     }
 
-    // Step 5C turns this into the nesting-depth error.
     [Fact]
-    public void WhenTheHostStackRunsLow_StopsBeforeAStackOverflow()
+    public void WhenTheHostStackRunsLow_FailsWithTheNestingError()
     {
-        var program = Parser.Parse(Print + "1").Program!;
+        var program = Parser.Parse("\n  " + Print + "1").Program!;
         var interpreter = new Interpreter(new InterpreterOptions { Output = TextWriter.Null, Input = TextReader.Null });
 
-        SmallStack.RunWithAlmostNoneLeft(
-            () => Assert.Throws<InsufficientExecutionStackException>(() => interpreter.Run(program)));
+        var error = SmallStack.RunWithAlmostNoneLeft(
+            () => Assert.Throws<DudeRuntimeException>(() => interpreter.Run(program)));
+
+        Assert.Equal(Nesting, error.Message);
+        Assert.Equal((2, 3), (error.Span!.Value.Line, error.Span.Value.Column));
     }
 
     [Fact]

@@ -10,7 +10,8 @@ namespace Dudelang.Core.Runtime;
 /// programs run one after another see each other's names, and whatever finished before an error stays.
 /// </summary>
 /// <remarks>
-/// Not built yet: try/catch and throw (Step 5C). They throw <see cref="NotSupportedException"/>.
+/// Deep recursion needs more stack than most threads have, so use <see cref="DudeRunner"/> to run programs.
+/// On a smaller stack they still can't crash the process, but they may fail before the call limit.
 /// </remarks>
 public sealed class Interpreter
 {
@@ -61,7 +62,7 @@ public sealed class Interpreter
 
     private ExecResult Execute(Stmt statement, DudeEnvironment scope)
     {
-        RuntimeHelpers.EnsureSufficientExecutionStack();
+        EnsureStack(statement.Span);
 
         switch (statement)
         {
@@ -105,8 +106,10 @@ public sealed class Interpreter
             case CallStmt s:
                 Evaluate(s.Call, scope);
                 return ExecResult.Normal;
-            case TryStmt or ThrowStmt:
-                throw NotBuiltYet(statement);
+            case TryStmt s:
+                return ExecuteTry(s, scope);
+            case ThrowStmt s:
+                throw new DudeRuntimeException(Display(Evaluate(s.Value, scope), s.Value.Span), s.Span);
             default:
                 throw new InvalidOperationException($"Unhandled statement type {statement.GetType().Name}.");
         }
@@ -197,6 +200,26 @@ public sealed class Interpreter
         return ExecResult.Normal;
     }
 
+    // Catches only Dudelang's own errors. Anything else is a host bug and goes straight through.
+    private ExecResult ExecuteTry(TryStmt statement, DudeEnvironment scope)
+    {
+        string message;
+        try
+        {
+            return ExecuteBlock(statement.Body, scope);
+        }
+        catch (DudeRuntimeException e)
+        {
+            message = e.Message;
+        }
+
+        // Outside the C# catch block, so the stack the failed body used is free again.
+        // The variable shares the body's scope, like a for-each variable.
+        var handler = new DudeEnvironment(scope);
+        handler.Declare(statement.ErrorName.Name, new DudeString(message), isConstant: false, statement.ErrorName.Span);
+        return ExecuteAll(statement.CatchBody, handler);
+    }
+
     /// <summary>
     /// Consumes a break or continue from a loop body. True when the loop is over, and
     /// <paramref name="result"/> is then what the loop itself reports.
@@ -221,7 +244,7 @@ public sealed class Interpreter
     // loop: go down to the first operand, then apply each operation from the inside out.
     private DudeValue Evaluate(Expr expression, DudeEnvironment scope)
     {
-        RuntimeHelpers.EnsureSufficientExecutionStack();
+        EnsureStack(expression.Span);
 
         if (expression.LeftSide is null)
         {
@@ -456,8 +479,15 @@ public sealed class Interpreter
     internal static DudeRuntimeException TypeMismatch(string detail, SourceSpan span) =>
         new(Messages.TypeMismatch(detail), span);
 
-    private static NotSupportedException NotBuiltYet(object node) =>
-        new($"{node.GetType().Name} can't run yet (Step 5C).");
+    // The host backstop (plan §3 Limits): if the real stack runs low before any limit is reached, the program
+    // gets an error it can catch instead of a stack overflow, which would end the process.
+    private static void EnsureStack(SourceSpan span)
+    {
+        if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
+        {
+            throw new DudeRuntimeException(Messages.NestingDepthGuard(DudeLimits.MaxValueDepth), span);
+        }
+    }
 
     // The tree doesn't record whether the phrase or the symbol was typed, so errors always use the phrase.
     private static string Spelling(BinaryOperator op) => PhraseTable.SpellingOf(op switch
