@@ -1,0 +1,59 @@
+THIS STORY I'M ABOUT TO UNFOLD
+
+DONNY: Scores a ten-pin bowling game from the list of pins knocked down by each roll.
+DONNY: A strike (10 on the first roll of a frame) counts the next two rolls as a bonus,
+DONNY: a spare counts the next roll, and the tenth frame simply uses the extra rolls.
+THIS IS WHAT HAPPENS WHEN YOU score(rolls)
+    THIS WAS A VALUED total IT REALLY TIED THE ROOM TOGETHER AS 0
+    THIS WAS A VALUED at IT REALLY TIED THE ROOM TOGETHER AS 0
+    THIS WAS A VALUED frame IT REALLY TIED THE ROOM TOGETHER AS 1
+
+    KEEP ROLLING WHILE frame AT MOST DRAWS AS MUCH WATER AS 10
+        AM I WRONG THAT rolls[at] IS 10
+            NEW SHIT HAS COME TO LIGHT FOR total IT'S total PLUS 10 PLUS rolls[at PLUS 1] PLUS rolls[at PLUS 2]
+            NEW SHIT HAS COME TO LIGHT FOR at IT'S at PLUS 1
+        HAS IT EVER OCCURRED TO YOU MAN THAT (rolls[at] PLUS rolls[at PLUS 1]) IS 10
+            NEW SHIT HAS COME TO LIGHT FOR total IT'S total PLUS 10 PLUS rolls[at PLUS 2]
+            NEW SHIT HAS COME TO LIGHT FOR at IT'S at PLUS 2
+        ALL RIGHT, PLAN B
+            NEW SHIT HAS COME TO LIGHT FOR total IT'S total PLUS rolls[at] PLUS rolls[at PLUS 1]
+            NEW SHIT HAS COME TO LIGHT FOR at IT'S at PLUS 2
+        SHUT THE FUCK UP DONNY
+        NEW SHIT HAS COME TO LIGHT FOR frame IT'S frame PLUS 1
+    SHUT THE FUCK UP DONNY
+
+    THROWING ROCKS TONIGHT total
+SHUT THE FUCK UP DONNY
+
+DONNY: A list of n identical rolls, built with SLIP.
+THIS IS WHAT HAPPENS WHEN YOU repeat(pins, n)
+    THIS WAS A VALUED rolls IT REALLY TIED THE ROOM TOGETHER AS []
+    KEEP ROLLING WHILE STRANDS(rolls) DRAWS LESS WATER THAN n
+        SLIP pins UNDER MY DOOR rolls
+    SHUT THE FUCK UP DONNY
+    THROWING ROCKS TONIGHT rolls
+SHUT THE FUCK UP DONNY
+
+DRAWING A LINE IN THE SAND FOR names AS [
+    "Gutter balls",
+    "Spares all the way",
+    "The Dude's league night",
+    "Perfect game",
+]
+DRAWING A LINE IN THE SAND FOR games AS [
+    repeat(0, 20),
+    repeat(5, 21),
+    [10, 7, 3, 9, 0, 10, 0, 8, 8, 2, 0, 6, 10, 10, 10, 8, 1],
+    repeat(10, 12),
+]
+DRAWING A LINE IN THE SAND FOR expected AS [0, 150, 167, 300]
+
+THIS WAS A VALUED game IT REALLY TIED THE ROOM TOGETHER AS 0
+FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER name IN names
+    THIS WAS A VALUED result IT REALLY TIED THE ROOM TOGETHER AS IT'S YOUR ROLL score(games[game])
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT name PLUS ": " PLUS result
+    THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES result IS expected[game]
+    NEW SHIT HAS COME TO LIGHT FOR game IT'S game PLUS 1
+SHUT THE FUCK UP DONNY
+
+WELP, THAT ABOUT DOES HER

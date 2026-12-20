@@ -18,14 +18,15 @@
 
 ## About this release
 
-Version 0.1.0.0 is the in-development foundation of Dudelang. It is not published,
-and it has no sample programs yet. It covers Step 1 (solution scaffold and
+Version 0.1.0.0 is the in-development foundation of Dudelang. It is not published.
+It covers Step 1 (solution scaffold and
 CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 (lexer and phrase table), Step 4 (syntax tree, printer, and parser), Step 5A
 (interpreter for variables, expressions, and statements, with its review), Step
 5B (functions, closures, and built-ins, with its review), Step 5C (error
 handling, limits, and runner, with its review), and Step 6 (command-line
-runner and REPL, with its review) of the
+runner and REPL, with its review), and Step 7 (sample programs and
+end-to-end tests) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
 
 ## Source code
@@ -51,6 +52,8 @@ runner and REPL, with its review) of the
 * `InterpreterOptions.MaxParseDepth`, which lets the host change the source nesting limit of 256.
 * Themed messages for every kind of bad argument to a built-in, and for calling a value that has no name.
 * Themed messages for every kind of type mismatch. Every runtime error is reported at an exact location.
+* Four sample programs in `examples/`: `hello.dude`, `fizzbuzz.dude`, `bowling_score.dude`, and `nihilists_try_catch.dude`. Between them they use functions, recursion, loops, lists, `SLIP`, the built-ins, `try`/`catch`/`throw`, and asserts.
+* `EndToEndExampleTests`, which run every sample program through `DudeRunner` and through the command line and check the exact output, plus the plan's four conformance samples (C1 to C4) with their agreed results. The sample programs are copied next to the test build so the tests find them.
 * Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests. The Step 5A review added tests for errors on values that are themselves operations or index chains, `Infinity` and `NaN` as an index, the nesting guard from either side of `PLUS` and from `IS NOT`, and the output's own line ending. Step 5B added tests for returns, closures, recursion, call errors, the call limit and its recovery, and each built-in at and past its bounds. The Step 5B review added tests for closures made in a `while` body, an argument that changes the variable being called, where the call limit is reported for a prefixed call, the default random generator and sleep, and more edge cases for built-in arguments. Step 5C added tests for `try`/`catch` and `throw`, the exact message and location of every kind of runtime error, recursion at 500, 512, and 513 calls, recovery after the limit, and host exceptions. The Step 5C review added tests for 512 calls that each sit inside a deeply nested expression, all calls being available again after a host exception, and errors caught and thrown again where the stack has run out. The Step 6 review added tests for the exact text of runtime and syntax errors on the command line, every syntax error in a file being reported, a missing file with `--tokens` and `--ast`, mismatched and open brackets inside an open block in the REPL, functions kept between entries, and a program reading the next line of a REPL session.
 
 ### Changed
@@ -80,7 +83,7 @@ runner and REPL, with its review) of the
   * Argument-count errors show the name a function was declared with, even when it is called through another variable.
   * Call errors point at the start of the call. A bad argument to a built-in is reported at that argument.
   * `BONES_OR_CLAMS` ignores only spaces, tabs, and line breaks around a number.
-* Step 6 adds no new language rules. Exit codes are 0 (success), 1 (syntax error or uncaught runtime error), and 2 (bad arguments or an unreadable file).
+* Steps 6 and 7 add no new language rules. Exit codes are 0 (success), 1 (syntax error or uncaught runtime error), and 2 (bad arguments or an unreadable file).
 * Runtime rule decided during Step 5C: a `throw` that nothing catches is reported at the start of the statement.
 * REPL rule decided during the Step 6 review: `WELP, THAT ABOUT DOES HER` ends the session in any spelling the language accepts for it (any case, with or without the comma, extra spaces, or a comment on the line), but not with anything else on the line.
 

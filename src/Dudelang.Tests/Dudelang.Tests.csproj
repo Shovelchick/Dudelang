@@ -15,6 +15,10 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The sample programs run as end-to-end tests (EndToEndExampleTests), so they travel with the test build. -->
+    <Content Include="..\..\examples\**\*.dude" Link="examples\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Dudelang.Core\Dudelang.Core.csproj" />
     <ProjectReference Include="..\Dudelang.Cli\Dudelang.Cli.csproj" />
   </ItemGroup>

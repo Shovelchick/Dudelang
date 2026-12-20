@@ -38,6 +38,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - CLI and REPL tests that drive both through readers and writers.
 - Themed messages for each kind of bad argument to a built-in, and for calling a value that has no name.
 - Themed messages for each kind of type mismatch, and a location for every runtime error.
+- Sample programs in `examples/`: `hello.dude`, `fizzbuzz.dude`, `bowling_score.dude` (scores ten-pin games with functions, loops, lists, `SLIP`, and asserts), and `nihilists_try_catch.dude` (catches every kind of runtime error, including runaway recursion).
+- End-to-end tests that run each sample program, through `DudeRunner` and through the command line, and the plan's four conformance samples with their agreed results.
 - Parser and printer tests, including the 256-level nesting limit for every kind of block, long operator and call chains, and a randomized token test.
 - Tests for the exact message, location, and caught text of every kind of runtime error, for recursion to exactly 512 calls and one past it, and for host exceptions passing through unchanged.
 - Interpreter tests, including scoping, evaluation order, closures, the built-ins at and past their bounds, operator, index, and call chains of 20,000 links, and the location of every runtime error.
