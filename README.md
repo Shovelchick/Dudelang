@@ -134,7 +134,7 @@ dotnet run --project src/Dudelang.Cli
 Errors are written to standard error as `file:line:column: message`. The exit
 code is 0 on success, 1 for a syntax error or an uncaught runtime error, and 2
 for bad arguments or an unreadable file. In the REPL, `.cancel` discards an
-unfinished entry and `.exit` ends the session.
+unfinished entry, and `.exit` or `WELP, THAT ABOUT DOES HER` ends the session.
 
 ## Documentation
 

@@ -82,12 +82,14 @@ runner and REPL, with its review) of the
   * `BONES_OR_CLAMS` ignores only spaces, tabs, and line breaks around a number.
 * Step 6 adds no new language rules. Exit codes are 0 (success), 1 (syntax error or uncaught runtime error), and 2 (bad arguments or an unreadable file).
 * Runtime rule decided during Step 5C: a `throw` that nothing catches is reported at the start of the statement.
+* REPL rule decided during the Step 6 review: `WELP, THAT ABOUT DOES HER` ends the session in any spelling the language accepts for it (any case, with or without the comma, extra spaces, or a comment on the line), but not with anything else on the line.
 
 ### Fixed
 
 * Step 5A review: the plan now says calls and indexing are located at their first token, as the parser already does. The review found no defects in how programs run.
 * Step 5B review: no defects found in how programs run.
 * Step 5C review: no defects found in how programs run.
+* Step 6 review: no defects found in how files run or how the REPL sorts its input. Typing the quit phrase without its comma, or with extra spaces, now ends the session instead of being silently ignored.
 * Displaying lists with heavily shared sub-lists no longer takes exponential time.
 * A shared sub-list reached again past the nesting-depth limit now raises the depth guard whichever occurrence is compared first.
 * A cycle through exactly 128 lists now compares as equal instead of raising the depth guard, matching how it displays.

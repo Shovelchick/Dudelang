@@ -277,6 +277,35 @@ public class ReplTests
         Assert.Equal("", error);
     }
 
+    // Any spelling the language accepts for the end bookend quits, as the owner decided in the Step 6 review.
+    [Theory]
+    [InlineData("welp, that about does her")]
+    [InlineData("WELP THAT ABOUT DOES HER")]
+    [InlineData("WELP ,THAT ABOUT DOES HER")]
+    [InlineData("  WELP,   THAT \t ABOUT DOES HER  ")]
+    [InlineData("WELP, THAT ABOUT DOES HER DONNY: see you")]
+    [InlineData("I AM THE WALRUS bye V.I. LENIN WELP, THAT ABOUT DOES HER")]
+    public void QuitPhrase_InAnyAcceptedSpelling_EndsTheSession(string line)
+    {
+        var (code, output, error) = Session(If + "1 IS 1", line, Print + "1");
+
+        Assert.Equal(0, code);
+        Assert.Equal($"{P}{C}", output);
+        Assert.Equal("", error);
+    }
+
+    [Theory]
+    [InlineData("WELP,, THAT ABOUT DOES HER")]
+    [InlineData("WELP, THAT ABOUT DOES HER NOW")]
+    [InlineData(Print + "1 " + Quit)]
+    public void QuitPhrase_WithAnythingElseOnTheLine_IsNotACommand(string line)
+    {
+        var (_, output, error) = Session(line, Print + "2", ".exit");
+
+        Assert.EndsWith($"{P}2\n{P}", output);
+        Assert.StartsWith("<repl>:1:", error);
+    }
+
     [Fact]
     public void Commands_AreOnlyWholeLines()
     {

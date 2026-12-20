@@ -1,4 +1,5 @@
 using Dudelang.Core.Diagnostics;
+using Dudelang.Core.Lexing;
 using Dudelang.Core.Runtime;
 
 namespace Dudelang.Cli;
@@ -15,7 +16,6 @@ public sealed class Repl
     internal const string ContinuationPrompt = "... > ";
     internal const string ExitCommand = ".exit";
     internal const string CancelCommand = ".cancel";
-    internal const string QuitPhrase = "WELP, THAT ABOUT DOES HER";
 
     private readonly TextReader _stdin;
     private readonly TextWriter _stdout;
@@ -56,7 +56,7 @@ public sealed class Repl
             }
 
             var command = line.Trim();
-            if (command == ExitCommand || string.Equals(command, QuitPhrase, StringComparison.OrdinalIgnoreCase))
+            if (command == ExitCommand || IsQuitPhrase(line))
             {
                 return CliApp.Success;
             }
@@ -80,6 +80,17 @@ public sealed class Repl
 
             pending.Clear();
         }
+    }
+
+    // True when the line is only WELP, THAT ABOUT DOES HER, in any spelling the lexer accepts for it
+    // (case, comma, spacing) and with any comments around it.
+    private static bool IsQuitPhrase(string line)
+    {
+        var lexed = Lexer.Tokenize(line);
+        return lexed.Errors.Count == 0
+            && lexed.Tokens.Count > 0
+            && lexed.Tokens[0].Type == TokenType.ProgramEnd
+            && lexed.Tokens.Skip(1).All(token => token.Type is TokenType.Newline or TokenType.EndOfInput);
     }
 
     // True when the buffer is finished with, whether it ran or was rejected; false when it needs more lines.

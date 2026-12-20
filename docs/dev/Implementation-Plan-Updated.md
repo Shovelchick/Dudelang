@@ -49,6 +49,7 @@
 | 34 | Function and built-in details settled during Step 5B (owner decisions, 2026-12-19): parameters can be reassigned, the wording for calling a value without a name, argument-count errors show the declared name, the wording of every built-in type error, where call and built-in errors point, and which whitespace `BONES_OR_CLAMS` allows. | §3 Statements, §3 Built-ins, §3 Errors |
 | 35 | A `throw` that nothing catches is located at the start of the statement, like a failed assert (owner decision during Step 5C, 2026-12-19). | §3 Errors |
 | 36 | Strings get a maximum length, with a themed runtime error that programs can catch. It is built in Step 10A (owner decision after the Step 5C review, 2026-12-19). The maximum, the wording, and the location are still open. | §3 Limits, §5 |
+| 37 | The REPL's `WELP, THAT ABOUT DOES HER` quit command accepts every spelling the lexer accepts for that phrase (any case, the optional comma, any spaces or tabs between words, and comments on the line), but nothing else on the line (owner decision in the Step 6 review, 2026-12-20). | §4 Detail 6 |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -609,7 +610,7 @@ docs/man/
 
      Because it uses the real lexer and parser, keywords inside strings and comments never matter. An unfinished block comment asks for more lines in the REPL but is a syntax error at the end of a file.
    * The REPL keeps one interpreter environment for the whole session. Runtime errors are printed and the session continues. Side effects that finished before an error (assignments, `SLIP`, output) stay; submissions aren't transactional.
-   * Commands, each recognized only as a whole line: `.exit` or `WELP, THAT ABOUT DOES HER` ends the session, even in the middle of a pending submission (which is discarded). `.cancel` discards the pending submission and returns to the normal prompt without touching session state. End of input (Ctrl+D / Ctrl+Z) with a pending submission reports it the way the end of a file would, then ends the session with exit code `0`. Other dot-commands (`.help`, `.vars`, `.reset`) are out of scope for v0.1.
+   * Commands, each recognized only as a whole line: `.exit` or `WELP, THAT ABOUT DOES HER` (in any spelling the lexer accepts for the phrase, with comments allowed on the line) ends the session, even in the middle of a pending submission (which is discarded). `.cancel` discards the pending submission and returns to the normal prompt without touching session state. End of input (Ctrl+D / Ctrl+Z) with a pending submission reports it the way the end of a file would, then ends the session with exit code `0`. Other dot-commands (`.help`, `.vars`, `.reset`) are out of scope for v0.1.
 
 ### Alternatives Considered
 

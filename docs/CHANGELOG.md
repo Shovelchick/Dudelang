@@ -54,6 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Runtime rules settled in Step 5B: function parameters can be reassigned but not declared again directly in the body, argument-count errors show the name a function was declared with, and `BONES_OR_CLAMS` ignores only spaces, tabs, and line breaks around a number.
 - The language reference manual `docs/man/LANGUAGE-REFERENCE.md` was added. It predates Steps 5C and 6 and will be updated later.
 - Runtime rule settled in Step 5C: a `throw` that nothing catches is reported at the start of the statement.
+- REPL rule settled in the Step 6 review: `WELP, THAT ABOUT DOES HER` ends the session in any spelling the language accepts for it (any case, with or without the comma, extra spaces, or a comment on the line). Before, only the exact spelling worked, and other spellings were silently ignored.
 
 ### Fixed
 
