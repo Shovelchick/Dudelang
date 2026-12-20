@@ -643,6 +643,11 @@ Create branch step-10a-hardening from development. Add StressTests:
 - In the REPL, a valid submission after each failure must still work.
 - Probes that could end the process run the real CLI in a child process and assert it exits
   normally with a themed message.
+Add the maximum string length from §3 Limits (owner decision 36). The plan leaves the maximum, the
+message, and the error's location open: ask for those first, with a recommendation for each, and
+record the answers in §3 before writing the code. Test the exact boundary and one past it, through
+PLUS and through the display string of a list of long strings, that a program can catch the
+error, and that doubling a string in a loop ends in it.
 Add deterministic randomized checks with System.Random and a logged seed (put the seed and the
 failing source in the failure message): random keyword casing, curly versus straight
 apostrophes, extra horizontal whitespace, and symbol versus phrase operators must give the same
