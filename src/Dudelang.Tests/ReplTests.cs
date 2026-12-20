@@ -114,6 +114,29 @@ public class ReplTests
     }
 
     [Fact]
+    public void MismatchedBrackets_InsideAnOpenBlock_AreInvalidAtOnce()
+    {
+        // The error is reported on the line that has it, not when the block is closed, and the whole
+        // submission is dropped, so the terminator that follows has nothing to close.
+        var (_, output, error) = Session(If + "1 IS 1", Print + "[1, 2)", End, Print + "5", ".exit");
+
+        Assert.Equal($"{P}{C}{P}{P}5\n{P}", output);
+        Assert.Equal(
+            $"<repl>:2:{Print.Length + 6}: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected ']' to close the '[' opened at line 2, but found ')')\n"
+                + "<repl>:1:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Found 'SHUT THE FUCK UP DONNY' with no block to close)\n",
+            error);
+    }
+
+    [Fact]
+    public void OpenBracket_InsideAnOpenBlock_KeepsAsking()
+    {
+        var (_, output, error) = Session(If + "1 IS 1", Print + "(1 PLUS", "2)", End, ".exit");
+
+        Assert.Equal($"{P}{C}{C}{C}3\n{P}", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
     public void InvalidInput_IsDropped_AndTheSessionContinues()
     {
         var (_, output, error) = Session(Print + "[1, 2)", Print + "5", ".exit");
@@ -134,21 +157,55 @@ public class ReplTests
     }
 
     [Fact]
+    public void Functions_PersistAcrossSubmissions()
+    {
+        var (_, output, error) = Session(
+            Var("base", "10"),
+            "THIS IS WHAT HAPPENS WHEN YOU add(n)",
+            "THROWING ROCKS TONIGHT base PLUS n",
+            End,
+            Print + "add(5)",
+            ".exit");
+
+        Assert.Equal($"{P}{P}{C}{C}{P}15\n{P}", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
     public void Redeclaring_ANameFromAnEarlierSubmission_IsARuntimeError()
     {
         var (_, output, error) = Session(Var("x", "1"), Var("x", "2"), Print + "x", ".exit");
 
         Assert.Equal($"{P}{P}{P}1\n{P}", output);
-        Assert.StartsWith("<repl>:1:", error);
+        Assert.Equal(
+            "<repl>:1:19: That's just, like, your opinion, man. 'x' is already declared in this scope.\n",
+            error);
     }
 
     [Fact]
     public void RuntimeError_PrintsAndTheSessionContinues()
     {
-        var (_, output, error) = Session(Print + "missing", Print + "3", ".exit");
+        var (code, output, error) = Session(Print + "missing", Print + "3", ".exit");
 
+        Assert.Equal(0, code);
         Assert.Equal($"{P}{P}3\n{P}", output);
-        Assert.StartsWith($"<repl>:1:{Print.Length + 1}: ", error);
+        Assert.Equal(
+            $"<repl>:1:{Print.Length + 1}: Were you listening to the Dude's story, Donny? 'missing' has no frame of reference.\n",
+            error);
+    }
+
+    [Fact]
+    public void ReadingInput_TakesTheNextLineOfTheSession()
+    {
+        // The program and the session read the same input, so the line after the read is the value.
+        var (_, output, error) = Session(
+            Var("x", "WHERE'S THE FUCKING MONEY LEBOWSKI"),
+            ".exit is just text here",
+            Print + "x",
+            ".exit");
+
+        Assert.Equal($"{P}{P}.exit is just text here\n{P}", output);
+        Assert.Equal("", error);
     }
 
     [Fact]

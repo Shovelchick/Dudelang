@@ -57,6 +57,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Step 6 review: no defects found in how files run or how the REPL sorts its input. The review added tests for the exact error lines from the command line, every syntax error in a file being reported, a missing file with `--tokens` and `--ast`, brackets inside an open block in the REPL, functions kept between entries, and input read by a program in the REPL.
 - Step 5B and 5C reviews: no defects found in how programs run. The reviews added tests for closures made in loops, call limits inside nested expressions, recovery after host exceptions, and errors thrown again where the stack has run out.
 - Step 5A review: the plan now says calls and indexing are located at their first token, as the parser already does. The review found no defects in how programs run.
 - Displaying a list with heavily shared sub-lists no longer takes exponential time; display stops after 10,000 elements and ends with `...`.

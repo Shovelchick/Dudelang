@@ -85,6 +85,50 @@ public sealed class CliTests : IDisposable
         Assert.Single(error.TrimEnd('\n').Split('\n'));
     }
 
+    // The two checks in the plan's verification matrix (§6), with the exact text from §3.
+    [Fact]
+    public void UndefinedVariable_IsReportedAsFileLineColumnMessage()
+    {
+        var file = Write(Print + "dude");
+
+        var (code, output, error) = Invoke("", file);
+
+        Assert.Equal(1, code);
+        Assert.Equal("", output);
+        Assert.Equal(
+            $"{file}:1:{Print.Length + 1}: Were you listening to the Dude's story, Donny? 'dude' has no frame of reference.\n",
+            error);
+    }
+
+    [Fact]
+    public void DivisionByZero_IsReportedAsFileLineColumnMessage()
+    {
+        var file = Write(Print + "1\n" + Print + "1 DIVIDED BY 0");
+
+        var (code, output, error) = Invoke("", file);
+
+        Assert.Equal(1, code);
+        Assert.Equal("1\n", output);
+        Assert.Equal(
+            $"{file}:2:{Print.Length + 3}: Mark it zero! Division by zero—you're entering a world of pain.\n",
+            error);
+    }
+
+    [Fact]
+    public void SeveralSyntaxErrors_AreAllReported_OnePerLine()
+    {
+        var file = Write("x PLUS 1\n" + Print + "1\nSHUT THE FUCK UP DONNY");
+
+        var (code, output, error) = Invoke("", file);
+
+        Assert.Equal(1, code);
+        Assert.Equal("", output);
+        Assert.Equal(
+            $"{file}:1:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Only a call can stand alone as a statement)\n"
+                + $"{file}:3:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Found 'SHUT THE FUCK UP DONNY' with no block to close)\n",
+            error);
+    }
+
     [Fact]
     public void SyntaxError_ExitsWithOne_AndRunsNothing()
     {
@@ -136,6 +180,21 @@ public sealed class CliTests : IDisposable
         var missing = Path.Combine(_directory, "nope.dude");
 
         var (code, output, error) = Invoke("", missing);
+
+        Assert.Equal(2, code);
+        Assert.Equal("", output);
+        Assert.Equal($"dudelang: can't find file '{missing}'\n", error);
+    }
+
+    [Theory]
+    [InlineData("run")]
+    [InlineData("--tokens")]
+    [InlineData("--ast")]
+    public void MissingFile_ExitsWithTwo_ForEveryCommand(string command)
+    {
+        var missing = Path.Combine(_directory, "nope.dude");
+
+        var (code, output, error) = Invoke("", command, missing);
 
         Assert.Equal(2, code);
         Assert.Equal("", output);

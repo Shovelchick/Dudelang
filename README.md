@@ -70,7 +70,7 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 5A | Interpreter: variables, expressions, and statements | Done, reviewed |
 | 5B | Interpreter: functions, closures, and built-ins | Done, reviewed |
 | 5C | Interpreter: error handling, limits, and runner | Done, reviewed |
-| 6 | CLI runner and interactive REPL | Done |
+| 6 | CLI runner and interactive REPL | Done, reviewed |
 | 7 onward | Examples, language reference update, hardening | Not started |
 
 What exists today:
