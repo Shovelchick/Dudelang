@@ -19,11 +19,12 @@
 ## About this release
 
 Version 0.1.0.0 is the in-development foundation of Dudelang. It is not published,
-and no `.dude` file can be run yet. It covers Step 1 (solution scaffold and
+and there is no command-line runner for `.dude` files yet. It covers Step 1 (solution scaffold and
 CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 (lexer and phrase table), Step 4 (syntax tree, printer, and parser), Step 5A
-(interpreter for variables, expressions, and statements, with its review), and
-Step 5B (functions, closures, and built-ins, with its review) of the
+(interpreter for variables, expressions, and statements, with its review), Step
+5B (functions, closures, and built-ins, with its review), and Step 5C (error
+handling, limits, and runner) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
 
 ## Source code
@@ -39,12 +40,16 @@ Step 5B (functions, closures, and built-ins, with its review) of the
 * The parser in `Dudelang.Core/Parsing`: `Parser`, `ParseResult`, the `Expr` and `Stmt` syntax tree, and `AstPrinter`. It follows the grammar in the plan, limits source nesting to 256 levels, and tells the REPL when input is unfinished rather than invalid.
 * `AstPrinter` writes the tree as one S-expression per statement, the format the CLI's `--ast` option will show once the CLI exists.
 * Themed messages for every parser error, each reported at an exact location.
-* The first part of the interpreter in `Dudelang.Core/Runtime`: `Interpreter` and `InterpreterOptions`. It runs variables, constants, every operator, lists and indexing, print, input, `if`, `while`, `for-each`, `break`/`continue`, asserts, and `SLIP`. `try`/`catch` and `throw` follow in Step 5C.
+* The first part of the interpreter in `Dudelang.Core/Runtime`: `Interpreter` and `InterpreterOptions`. It runs variables, constants, every operator, lists and indexing, print, input, `if`, `while`, `for-each`, `break`/`continue`, asserts, and `SLIP`.
 * Functions: declarations, calls, return values, recursion, and closures that keep their defining scope. At most 512 calls may be active at once; the host can change this with `InterpreterOptions.MaxCallDepth`.
 * The five built-ins: `WHITE_RUSSIAN` (display string), `BONES_OR_CLAMS` (to a number), `STRANDS` (length), `SOMETIMES_YOU_EAT_THE_BAR` (random whole number), and `SHOMER_SHABBAS` (sleep). They live outside the global scope, so programs can reuse their names. The host can supply the random generator and the sleep through `InterpreterOptions`.
+* `try`/`catch` and `throw`. The catch variable holds the error's message without its location, or the display string of the thrown value. Only Dudelang's own runtime errors can be caught; syntax errors stop a program before it runs, and .NET exceptions from the host pass through.
+* `DudeRunner`, the way to run source from C#. It parses and runs on a thread with a 64 MB stack, returns the `ParseResult` (with every syntax error, if any), and passes exceptions to the caller unchanged. Sources run by the same runner share their global scope.
+* If the host stack runs low before a limit is reached, a program now gets the nesting-depth error, which it can catch. Before, a .NET exception ended the run.
+* `InterpreterOptions.MaxParseDepth`, which lets the host change the source nesting limit of 256.
 * Themed messages for every kind of bad argument to a built-in, and for calling a value that has no name.
 * Themed messages for every kind of type mismatch. Every runtime error is reported at an exact location.
-* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests. The Step 5A review added tests for errors on values that are themselves operations or index chains, `Infinity` and `NaN` as an index, the nesting guard from either side of `PLUS` and from `IS NOT`, and the output's own line ending. Step 5B added tests for returns, closures, recursion, call errors, the call limit and its recovery, and each built-in at and past its bounds. The Step 5B review added tests for closures made in a `while` body, an argument that changes the variable being called, where the call limit is reported for a prefixed call, the default random generator and sleep, and more edge cases for built-in arguments.
+* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests. The Step 5A review added tests for errors on values that are themselves operations or index chains, `Infinity` and `NaN` as an index, the nesting guard from either side of `PLUS` and from `IS NOT`, and the output's own line ending. Step 5B added tests for returns, closures, recursion, call errors, the call limit and its recovery, and each built-in at and past its bounds. The Step 5B review added tests for closures made in a `while` body, an argument that changes the variable being called, where the call limit is reported for a prefixed call, the default random generator and sleep, and more edge cases for built-in arguments. Step 5C added tests for `try`/`catch` and `throw`, the exact message and location of every kind of runtime error, recursion at 500, 512, and 513 calls, recovery after the limit, and host exceptions.
 
 ### Changed
 
@@ -73,6 +78,7 @@ Step 5B (functions, closures, and built-ins, with its review) of the
   * Argument-count errors show the name a function was declared with, even when it is called through another variable.
   * Call errors point at the start of the call. A bad argument to a built-in is reported at that argument.
   * `BONES_OR_CLAMS` ignores only spaces, tabs, and line breaks around a number.
+* Runtime rule decided during Step 5C: a `throw` that nothing catches is reported at the start of the statement.
 
 ### Fixed
 
@@ -89,7 +95,7 @@ None.
 
 ## Known issues
 
-None recorded. The rest of the interpreter, the CLI, and the REPL are not built yet.
+None recorded. The CLI and the REPL are not built yet.
 
 ## Repository
 

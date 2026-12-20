@@ -28,11 +28,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Lexer and phrase-table tests, including a randomized fuzz test.
 - Syntax tree, recursive-descent parser, and `AstPrinter`, covering the full v0.1 grammar. Source with errors never throws; every bad statement is reported with its location, and unfinished input is told apart from invalid input.
 - Themed messages for each parser error (unexpected tokens, chained comparisons, bare expressions, duplicate parameters, misplaced bookends, and stray block keywords).
-- Interpreter, first part: variables, constants, lexical scopes, every operator, lists and indexing, print, input, `if`, `while`, `for-each`, `break`/`continue`, asserts, and `SLIP`. `try`/`catch` and `throw` follow in a later step.
+- Interpreter, first part: variables, constants, lexical scopes, every operator, lists and indexing, print, input, `if`, `while`, `for-each`, `break`/`continue`, asserts, and `SLIP`.
 - Functions with closures and recursion, limited to 512 active calls, and the five built-ins: `WHITE_RUSSIAN`, `BONES_OR_CLAMS`, `STRANDS`, `SOMETIMES_YOU_EAT_THE_BAR`, and `SHOMER_SHABBAS`. Programs can reuse the name of a built-in.
+- `try`/`catch` and `throw`. A catch gets the error's message without its location, or the thrown value as text. Only Dudelang's own runtime errors can be caught.
+- `DudeRunner`, which parses and runs source on a thread with a 64 MB stack, so programs can use all 512 active calls whatever thread the host is on. If the stack still runs low, the program gets the nesting-depth error, which it can catch, instead of crashing the process.
+- `InterpreterOptions.MaxParseDepth`, which lets the host change how deeply source may nest.
 - Themed messages for each kind of bad argument to a built-in, and for calling a value that has no name.
 - Themed messages for each kind of type mismatch, and a location for every runtime error.
 - Parser and printer tests, including the 256-level nesting limit for every kind of block, long operator and call chains, and a randomized token test.
+- Tests for the exact message, location, and caught text of every kind of runtime error, for recursion to exactly 512 calls and one past it, and for host exceptions passing through unchanged.
 - Interpreter tests, including scoping, evaluation order, closures, the built-ins at and past their bounds, operator, index, and call chains of 20,000 links, and the location of every runtime error.
 
 ### Changed
@@ -45,6 +49,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Dudelang logo (the minimalist version) replaces the template logo in the README and the documentation pages.
 - Runtime rules settled in Step 5A: a statement that declares or changes a name runs its expressions before it looks the name up, and a `for-each` variable cannot be declared again directly in the loop body.
 - Runtime rules settled in Step 5B: function parameters can be reassigned but not declared again directly in the body, argument-count errors show the name a function was declared with, and `BONES_OR_CLAMS` ignores only spaces, tabs, and line breaks around a number.
+- Runtime rule settled in Step 5C: a `throw` that nothing catches is reported at the start of the statement.
 
 ### Fixed
 
