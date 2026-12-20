@@ -23,7 +23,7 @@ and it has no sample programs yet. It covers Step 1 (solution scaffold and
 CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 (lexer and phrase table), Step 4 (syntax tree, printer, and parser), Step 5A
 (interpreter for variables, expressions, and statements, with its review), Step
-5B (functions, closures, and built-ins, with its review), and Step 5C (error
+5B (functions, closures, and built-ins, with its review), Step 5C (error
 handling, limits, and runner, with its review), and Step 6 (command-line
 runner and REPL) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
