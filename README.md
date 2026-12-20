@@ -73,7 +73,7 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 5C | Interpreter: error handling, limits, and runner | Done, reviewed |
 | 6 | CLI runner and interactive REPL | Done, reviewed |
 | 7 | Sample programs and end-to-end tests | Done, reviewed |
-| 8 | Language reference, with every example tested | Done |
+| 8 | Language reference, with every example tested | Done, reviewed |
 | 9 onward | XML docs and formatting, hardening, final review, release | Not started |
 
 What exists today:
