@@ -43,6 +43,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Parser and printer tests, including the 256-level nesting limit for every kind of block, long operator and call chains, and a randomized token test.
 - Tests for the exact message, location, and caught text of every kind of runtime error, for recursion to exactly 512 calls and one past it, and for host exceptions passing through unchanged.
 - Interpreter tests, including scoping, evaluation order, closures, the built-ins at and past their bounds, operator, index, and call chains of 20,000 links, and the location of every runtime error.
+- Manual index, `docs/man/README.md`.
+- Language reference examples that cover every construct, operator and its symbol, literal, value rule, built-in, and error message, with an example for each of the reserved words and for break and continue, void returns, index assignment, `AND ALSO DUDE`, `OR MAYBE`, `NOT`, `WHITE_RUSSIAN`, closures, and block comments. Each example is followed by its exact output, input, or error.
+- `LanguageReferenceTests`, which run every example in the language reference and fail when the reference drifts from the language: a message template, keyword, token kind, operator spelling, limit, reserved word, REPL transcript, or `--tokens` and `--ast` output that does not match the code, or a link to a heading that does not exist.
 
 ### Changed
 
@@ -54,7 +57,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Dudelang logo (the minimalist version) replaces the template logo in the README and the documentation pages.
 - Runtime rules settled in Step 5A: a statement that declares or changes a name runs its expressions before it looks the name up, and a `for-each` variable cannot be declared again directly in the loop body.
 - Runtime rules settled in Step 5B: function parameters can be reassigned but not declared again directly in the body, argument-count errors show the name a function was declared with, and `BONES_OR_CLAMS` ignores only spaces, tabs, and line breaks around a number.
-- The language reference manual `docs/man/LANGUAGE-REFERENCE.md` was added. It predates Steps 5C and 6 and will be updated later.
+- The language reference manual `docs/man/LANGUAGE-REFERENCE.md` was added in Step 5B and brought up to date in Step 8. It now describes `try`/`catch` and `throw`, the command line and REPL, `DudeRunner` and embedding, the sample programs, and the known gap in string length.
 - Runtime rule settled in Step 5C: a `throw` that nothing catches is reported at the start of the statement.
 - REPL rule settled in the Step 6 review: `WELP, THAT ABOUT DOES HER` ends the session in any spelling the language accepts for it (any case, with or without the comma, extra spaces, or a comment on the line). Before, only the exact spelling worked, and other spellings were silently ignored.
 

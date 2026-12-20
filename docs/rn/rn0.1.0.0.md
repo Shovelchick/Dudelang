@@ -25,8 +25,8 @@ CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 (interpreter for variables, expressions, and statements, with its review), Step
 5B (functions, closures, and built-ins, with its review), Step 5C (error
 handling, limits, and runner, with its review), Step 6 (command-line
-runner and REPL, with its review), and Step 7 (sample programs and
-end-to-end tests, with its review) of the
+runner and REPL, with its review), Step 7 (sample programs and
+end-to-end tests, with its review), and Step 8 (language reference) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
 
 ## Source code
@@ -54,7 +54,7 @@ end-to-end tests, with its review) of the
 * Themed messages for every kind of type mismatch. Every runtime error is reported at an exact location.
 * Four sample programs in `examples/`: `hello.dude`, `fizzbuzz.dude`, `bowling_score.dude`, and `nihilists_try_catch.dude`. Between them they use functions, recursion, loops, lists, `SLIP`, the built-ins, `try`/`catch`/`throw`, and asserts.
 * `EndToEndExampleTests`, which run every sample program through `DudeRunner` and through the command line and check the exact output, plus the plan's four conformance samples (C1 to C4) with their agreed results. The sample programs are copied next to the test build so the tests find them.
-* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests. The Step 5A review added tests for errors on values that are themselves operations or index chains, `Infinity` and `NaN` as an index, the nesting guard from either side of `PLUS` and from `IS NOT`, and the output's own line ending. Step 5B added tests for returns, closures, recursion, call errors, the call limit and its recovery, and each built-in at and past its bounds. The Step 5B review added tests for closures made in a `while` body, an argument that changes the variable being called, where the call limit is reported for a prefixed call, the default random generator and sleep, and more edge cases for built-in arguments. Step 5C added tests for `try`/`catch` and `throw`, the exact message and location of every kind of runtime error, recursion at 500, 512, and 513 calls, recovery after the limit, and host exceptions. The Step 5C review added tests for 512 calls that each sit inside a deeply nested expression, all calls being available again after a host exception, and errors caught and thrown again where the stack has run out. The Step 6 review added tests for the exact text of runtime and syntax errors on the command line, every syntax error in a file being reported, a missing file with `--tokens` and `--ast`, mismatched and open brackets inside an open block in the REPL, functions kept between entries, and a program reading the next line of a REPL session. The Step 7 review added no tests.
+* Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests. The Step 5A review added tests for errors on values that are themselves operations or index chains, `Infinity` and `NaN` as an index, the nesting guard from either side of `PLUS` and from `IS NOT`, and the output's own line ending. Step 5B added tests for returns, closures, recursion, call errors, the call limit and its recovery, and each built-in at and past its bounds. The Step 5B review added tests for closures made in a `while` body, an argument that changes the variable being called, where the call limit is reported for a prefixed call, the default random generator and sleep, and more edge cases for built-in arguments. Step 5C added tests for `try`/`catch` and `throw`, the exact message and location of every kind of runtime error, recursion at 500, 512, and 513 calls, recovery after the limit, and host exceptions. The Step 5C review added tests for 512 calls that each sit inside a deeply nested expression, all calls being available again after a host exception, and errors caught and thrown again where the stack has run out. The Step 6 review added tests for the exact text of runtime and syntax errors on the command line, every syntax error in a file being reported, a missing file with `--tokens` and `--ast`, mismatched and open brackets inside an open block in the REPL, functions kept between entries, and a program reading the next line of a REPL session. The Step 7 review added no tests. Step 8 added `LanguageReferenceTests`, which run every example in the language reference (more than 100 of them) and check that the reference still names every message template, keyword phrase, token kind, operator spelling, reserved word, and limit, that the command-line and REPL examples match what the program prints, and that every link to a heading in the reference works.
 
 ### Changed
 
@@ -83,7 +83,7 @@ end-to-end tests, with its review) of the
   * Argument-count errors show the name a function was declared with, even when it is called through another variable.
   * Call errors point at the start of the call. A bad argument to a built-in is reported at that argument.
   * `BONES_OR_CLAMS` ignores only spaces, tabs, and line breaks around a number.
-* Steps 6 and 7 add no new language rules. Exit codes are 0 (success), 1 (syntax error or uncaught runtime error), and 2 (bad arguments or an unreadable file).
+* Steps 6, 7, and 8 add no new language rules. Exit codes are 0 (success), 1 (syntax error or uncaught runtime error), and 2 (bad arguments or an unreadable file).
 * Runtime rule decided during Step 5C: a `throw` that nothing catches is reported at the start of the statement.
 * REPL rule decided during the Step 6 review: `WELP, THAT ABOUT DOES HER` ends the session in any spelling the language accepts for it (any case, with or without the comma, extra spaces, or a comment on the line), but not with anything else on the line.
 
@@ -94,6 +94,7 @@ end-to-end tests, with its review) of the
 * Step 5C review: no defects found in how programs run.
 * Step 6 review: no defects found in how files run or how the REPL sorts its input. Typing the quit phrase without its comma, or with extra spaces, now ends the session instead of being silently ignored.
 * Step 7 review: no defects found in the sample programs or their tests. `bowling_score.dude` now builds its lists of rolls with a recursive function, and `hello.dude` prints `Bowlers on the lane: 4` instead of `Bowlers on lane 4: 4`.
+* Step 8: the language reference's example that reads input did not say which lines it reads, and so printed `Input ended.` instead of the documented result. It now lists its input. No defects were found in how programs run.
 * Displaying lists with heavily shared sub-lists no longer takes exponential time.
 * A shared sub-list reached again past the nesting-depth limit now raises the depth guard whichever occurrence is compared first.
 * A cycle through exactly 128 lists now compares as equal instead of raising the depth guard, matching how it displays.
@@ -106,14 +107,13 @@ None.
 ## Known issues
 
 * A program that keeps doubling a string ends in a .NET exception that the program cannot catch. A maximum string length with a catchable themed error is planned for the hardening step.
-* The language reference in `docs/man/` was written before Steps 5C and 6 and still describes `try`/`catch`, `throw`, the runner, and the REPL as unavailable.
 
 ## Repository
 
 * Added the approved implementation plan and step-by-step guide in `docs/dev/`, plus a second-opinion review.
 * Added CI (`.github/workflows/ci.yml`) that restores, builds, and tests on Linux, Windows, and macOS for every pull request and for pushes to `development` and `main`.
 * Replaced the README template with the Dudelang README.
-* Added the language reference manual, `docs/man/LANGUAGE-REFERENCE.md`.
+* Added the language reference manual, `docs/man/LANGUAGE-REFERENCE.md`, and in Step 8 brought it up to date and added the manual index, `docs/man/README.md`. The reference now covers `try`/`catch` and `throw`, the command line and REPL, `DudeRunner`, the sample programs, the reserved words, and an example for every error message. Examples that the tests found out of date were fixed, and one that read input now says which lines it reads. The root README and the changelog were updated to match.
 * Replaced the template logo with the Dudelang logo (minimalist version) in the README and every page under `docs/`.
 
 ## Miscellaneous

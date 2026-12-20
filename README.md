@@ -5,8 +5,9 @@
 > [!WARNING]
 > Dudelang is in early development. The repository currently contains the
 > solution scaffold, diagnostics, runtime value model, lexer, parser,
-> interpreter, and a command-line runner with an interactive REPL. There are no
-> sample programs yet, and the standard library is limited to the five built-ins.
+> interpreter, a command-line runner with an interactive REPL, four sample
+> programs, and a language reference. The standard library is limited to the
+> five built-ins, and stress and cross-platform hardening is still to come.
 
 ***
 
@@ -72,7 +73,8 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 5C | Interpreter: error handling, limits, and runner | Done, reviewed |
 | 6 | CLI runner and interactive REPL | Done, reviewed |
 | 7 | Sample programs and end-to-end tests | Done, reviewed |
-| 8 onward | Language reference update, hardening | Not started |
+| 8 | Language reference, with every example tested | Done |
+| 9 onward | XML docs and formatting, hardening, final review, release | Not started |
 
 What exists today:
 
@@ -98,7 +100,8 @@ What exists today:
   variables between entries, waits for the rest of an unfinished block, and
   reports errors without ending the session.
 * `examples/`: four runnable sample programs (`hello.dude`, `fizzbuzz.dude`, `bowling_score.dude`, and `nihilists_try_catch.dude`). Run one with `dotnet run --project src/Dudelang.Cli -- run examples/fizzbuzz.dude`.
-* `Dudelang.Tests`: xUnit v3 tests for the above, including end-to-end tests that check the exact output of every sample program and the plan's conformance samples, CLI and REPL tests driven through readers and writers, phrase-table self-checks, and randomized lexer and parser fuzz tests.
+* `docs/man/`: the language reference and a manual index. Every example in the reference is run by the test suite, which also checks that the reference mentions every error message, keyword, and operator the code has.
+* `Dudelang.Tests`: xUnit v3 tests for the above, including end-to-end tests that check the exact output of every sample program and the plan's conformance samples, tests that run every example in the language reference, CLI and REPL tests driven through readers and writers, phrase-table self-checks, and randomized lexer and parser fuzz tests.
 * CI on Linux, Windows, and macOS for every pull request.
 
 ## Build from source
@@ -140,7 +143,7 @@ unfinished entry, and `.exit` or `WELP, THAT ABOUT DOES HER` ends the session.
 
 ## Documentation
 
-* [Language reference](docs/man/LANGUAGE-REFERENCE.md): a user manual for writing Dudelang programs. It was written before Steps 5C and 6, so parts of it still say that `try`/`catch`, `throw`, the command-line runner, and the REPL are not available. It will be brought up to date in a later step.
+* [Manual](docs/man/README.md) and [language reference](docs/man/LANGUAGE-REFERENCE.md): how to write Dudelang programs, with a tested example for every construct and every error message, plus the command line, the REPL, and embedding in C#.
 * [Implementation plan](docs/dev/Implementation-Plan-Updated.md): the language specification and architecture for v0.1.
 * [Implementation steps](docs/dev/Implementation-Steps.md): the staged build and review workflow.
 * [Changelog](docs/CHANGELOG.md) and [release notes](docs/rn/rn0.1.0.0.md).
