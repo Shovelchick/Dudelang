@@ -6,5 +6,3 @@
 
 </div>
 
-https://utrechtuniversity.github.io/workshop-computational-reproducibility/chapters/readme-files.html
-https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
