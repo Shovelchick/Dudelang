@@ -42,6 +42,10 @@ Use [MonoGame Core](MonoGame-Core.agent.md) to verify framework version, backend
 
 - Use one descriptive H1 for the project, logical heading levels and readable paragraphs. Follow the shared documentation writing standards for links, tables, code fences and image alternatives.
 - Prefer GitHub-renderable Markdown over custom HTML or CSS. Use relative paths for repository files and existing images so links work across branches and clones where supported; verify path case and heading anchors. Use absolute links for external destinations.
+- Keep each Markdown link's text on a single line; a link whose text wraps across lines does not render as a link. GitHub rewrites relative links and image paths to the branch being viewed; links starting with `/` resolve from the repository root.
+- The root README is displayed when it is the first README found in the order `.github`, root, `docs`; this agent owns the root file only. GitHub displays only the first 500 KiB of a README, so keep it concise and move long material to linked documentation.
+- GitHub builds an outline from headings and gives each heading an anchor. Keep heading text stable so anchors do not break, and verify anchor links against the rendered headings.
+- Link companion files (license, contribution guidelines, code of conduct, citation file) only when they exist and are verified.
 - Give meaningful screenshots informative alternative text; keep essential instructions in text rather than images. For gameplay videos or animated previews, provide a text explanation and captions or transcripts where available. Avoid distracting or flashing media. Do not create or edit media under this agent.
 - Use badges sparingly, with meaningful accessible labels and verified destinations; omit unknown build, coverage, release or license claims. Do not expose private URLs, tokens or internal infrastructure through badge services. Avoid relying on color, emoji or badge graphics to convey essential information. Consider light/dark themes for existing imagery.
 - Prefer concise language, descriptive section titles and keyboard-friendly native links; avoid decorative layout tables and unnecessary visual clutter. Verify the actual rendered result when preview tools are available.
@@ -56,7 +60,7 @@ Use [MonoGame Core](MonoGame-Core.agent.md) to verify framework version, backend
 
 ## Reference sources
 
-Use these as reference entry points when accessible; verify current GitHub behavior rather than assuming every example is applicable. Treat community examples as inspiration, not mandatory templates, and respect their licenses.
+Use these as reference entry points when accessible; verify current GitHub behavior rather than assuming every example is applicable. The README should answer why the project is useful, what it does, how to start, where to get help and who maintains it. Write in plain language for a reader who does not know the project, and make every copy-paste command actually run before documenting it. Treat community examples as inspiration, not mandatory templates, and respect their licenses.
 
 - [GitHub Docs: About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)
 - [GitHub Blog: 5 tips for making your GitHub profile page accessible](https://github.blog/developer-skills/github/5-tips-for-making-your-github-profile-page-accessible/) — apply transferable accessibility principles to repository READMEs, not profile-specific branding requirements.

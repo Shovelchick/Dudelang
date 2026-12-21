@@ -22,9 +22,9 @@
   <br>
   <br>
 
-  ![STAGE](https://img.shields.io/badge/Stage-Alpha-red)&nbsp;
-  ![LICENSE](https://img.shields.io/badge/License-Apache%202.0-blue)&nbsp;
-  ![.NET](https://img.shields.io/badge/.NET-11-512bd4)
+  ![Stage: Alpha](https://img.shields.io/badge/Stage-Alpha-red)&nbsp;
+  ![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue)&nbsp;
+  ![Target: .NET 11](https://img.shields.io/badge/.NET-11-512bd4)
 
   <h3>An unfiltered, deliberately verbose, <i>The Big Lebowski</i>-themed programming language.</h3>
 
@@ -45,6 +45,7 @@
 | [About Dudelang](#about-dudelang)         |
 | [Project status](#project-status)         |
 | [Build from source](#build-from-source)   |
+| [Usage](#usage)                           |
 | [Documentation](#documentation)           |
 | [License](#license)                       |
 
