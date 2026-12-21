@@ -27,8 +27,9 @@ CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 handling, limits, and runner, with its review), Step 6 (command-line
 runner and REPL, with its review), Step 7 (sample programs and
 end-to-end tests, with its review), Step 8 (language reference, with
-its review), Step 9 (XML documentation and formatting), and Step 10A
-(hardening: stress, randomized, and cross-platform tests) of the
+its review), Step 9 (XML documentation and formatting), Step 10A
+(hardening: stress, randomized, and cross-platform tests), and Step 10B
+(the full v0.1 review, which also reviewed Step 10A) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
 
 ## Source code
@@ -95,6 +96,10 @@ its review), Step 9 (XML documentation and formatting), and Step 10A
 * Steps 6, 7, and 8 add no new language rules. Exit codes are 0 (success), 1 (syntax error or uncaught runtime error), and 2 (bad arguments or an unreadable file).
 * Runtime rule decided during Step 5C: a `throw` that nothing catches is reported at the start of the statement.
 * REPL rule decided during the Step 6 review: `WELP, THAT ABOUT DOES HER` ends the session in any spelling the language accepts for it (any case, with or without the comma, extra spaces, or a comment on the line), but not with anything else on the line.
+* Rules decided during the Step 10B review:
+  * A mistake typed in the REPL while a block, bracket, or block comment is still open is reported on its own. Before, it came with a false error for the missing `SHUT THE FUCK UP DONNY`, closing bracket, or `V.I. LENIN`, which was listed first. The end of input still reports what is left open.
+  * On Windows, the command line reads and writes files and pipes as UTF-8 and a console window as Unicode, so the em-dash in the division-by-zero and not-callable messages, and any non-ASCII text a program prints or reads, come through whatever the console's code page. The console's code page is not changed.
+  * `SHUT THE FUCK UP DONNY: note` stays a syntax error, because the phrase takes the word `DONNY`. The language reference now warns about it and shows `SHUT THE FUCK UP DONNY DONNY: note` instead.
 
 ### Fixed
 
@@ -105,6 +110,7 @@ its review), Step 9 (XML documentation and formatting), and Step 10A
 * Step 7 review: no defects found in the sample programs or their tests. `bowling_score.dude` now builds its lists of rolls with a recursive function, and `hello.dude` prints `Bowlers on the lane: 4` instead of `Bowlers on lane 4: 4`.
 * Step 8: the language reference's example that reads input did not say which lines it reads, and so printed `Input ended.` instead of the documented result. It now lists its input. No defects were found in how programs run.
 * Step 10A: a program that keeps doubling a string now ends in a themed error that it can catch, instead of a .NET exception that it could not. The hardening tests found no other defects.
+* Step 10B review (the full v0.1 review, also covering Step 10A): no defects found in how programs run, and nothing that blocks tagging v0.1. It fixed the false REPL error and the Windows console encoding described under Changed, and added tests for both: REPL tests for mistakes inside open blocks and brackets, and `ConsoleEncodingTests`, which run the real `dudelang` command in a child process and check that UTF-8 input, output, and the em-dash come through. The Windows console window itself can't be tested automatically.
 * Step 8 review: no defects found in how programs run. Four sentences in the language reference were corrected: the size at which a number literal is too large (about 1.8 × 10^308, not 308 digits), the count of falsy values in the truthiness example, `throw` among the places the display limit applies, and how list equality handles cycles and deep nesting.
 * Displaying lists with heavily shared sub-lists no longer takes exponential time.
 * A shared sub-list reached again past the nesting-depth limit now raises the depth guard whichever occurrence is compared first.

@@ -7,8 +7,8 @@
 > solution scaffold, diagnostics, runtime value model, lexer, parser,
 > interpreter, a command-line runner with an interactive REPL, four sample
 > programs, a language reference, and stress and cross-platform tests. The
-> standard library is limited to the five built-ins, and the final v0.1 review
-> is still to come.
+> standard library is limited to the five built-ins. The final v0.1 review is
+> done, and the release is still to come.
 
 ***
 
@@ -76,8 +76,9 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 7 | Sample programs and end-to-end tests | Done, reviewed |
 | 8 | Language reference, with every example tested | Done, reviewed |
 | 9 | XML documentation comments and formatting | Done |
-| 10A | Hardening: stress, randomized, and cross-platform tests | Done |
-| 10B onward | Final review, release | Not started |
+| 10A | Hardening: stress, randomized, and cross-platform tests | Done, reviewed |
+| 10B | Full v0.1 review (including the Step 10A review) | Done |
+| 11 | Changelog and release tag | Not started |
 
 What exists today:
 
@@ -148,6 +149,8 @@ Errors are written to standard error as `file:line:column: message`. The exit
 code is 0 on success, 1 for a syntax error or an uncaught runtime error, and 2
 for bad arguments or an unreadable file. In the REPL, `.cancel` discards an
 unfinished entry, and `.exit` or `WELP, THAT ABOUT DOES HER` ends the session.
+On Windows, input and output are UTF-8 in files and pipes and Unicode in a
+console window.
 
 ## Documentation
 
