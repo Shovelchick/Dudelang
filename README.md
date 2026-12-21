@@ -8,7 +8,7 @@
 > interpreter, a command-line runner with an interactive REPL, four sample
 > programs, a language reference, and stress and cross-platform tests. The
 > standard library is limited to the five built-ins. The final v0.1 review is
-> done, and the release is still to come.
+> done, and the first release is 0.1.0.0.
 
 ***
 
@@ -82,7 +82,7 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 9 | XML documentation comments and formatting | Done |
 | 10A | Hardening: stress, randomized, and cross-platform tests | Done, reviewed |
 | 10B | Full v0.1 review (including the Step 10A review) | Done |
-| 11 | Changelog and release tag | Not started |
+| 11 | Changelog and release tag | Done |
 
 What exists today:
 

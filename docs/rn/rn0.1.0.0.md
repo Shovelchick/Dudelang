@@ -21,7 +21,8 @@
 
 ## About this release
 
-Version 0.1.0.0 is the in-development foundation of Dudelang. It is not published.
+Version 0.1.0.0 is the first release of Dudelang, dated December 21, 2026 and
+tagged `v0.1.0.0`. It is an early, alpha-stage foundation.
 It covers Step 1 (solution scaffold and
 CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 (lexer and phrase table), Step 4 (syntax tree, printer, and parser), Step 5A

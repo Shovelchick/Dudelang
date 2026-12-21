@@ -1,11 +1,11 @@
 # Dudelang Language Reference and User Manual
 
-**Language version:** 0.1 (development release 0.1.0.0)  
-**Implementation baseline:** Steps 1 to 7 of the [implementation plan](../dev/Implementation-Plan-Updated.md), December 20, 2026  
+**Language version:** 0.1 (release 0.1.0.0)  
+**Implementation baseline:** Steps 1 to 10B of the [implementation plan](../dev/Implementation-Plan-Updated.md), December 21, 2026  
 **Audience:** First-time programmers, experienced developers, and applications embedding Dudelang
 
 > [!WARNING]
-> Dudelang is pre-release software. Everything the v0.1 plan promises for the language is implemented, including `try`/`catch`, the command-line runner, the interactive console, and a maximum string length ([section 16](#16-limits-and-responsible-execution)). The final v0.1 review is still to come. This manual describes the implementation as it is, not a finished release.
+> Dudelang is early, alpha-stage software. Everything the v0.1 plan promises for the language is implemented, including `try`/`catch`, the command-line runner, the interactive console, and a maximum string length ([section 16](#16-limits-and-responsible-execution)). This manual describes release 0.1.0.0.
 >
 > Dudelang intentionally uses strong language in its keywords and diagnostic messages.
 

@@ -11,7 +11,7 @@
 
 </div>
 
-This folder holds the user documentation for Dudelang, an interpreted, *The Big Lebowski*-themed programming language written in C# on .NET 11. Dudelang is pre-release software (version 0.1, in development).
+This folder holds the user documentation for Dudelang, an interpreted, *The Big Lebowski*-themed programming language written in C# on .NET 11. Dudelang is early, alpha-stage software (release 0.1.0.0).
 
 | CONTENTS                                  |
 |:------------------------------------------|
