@@ -9,16 +9,22 @@
 
 </div>
 
+---
+
 > **Language version:** 0.1 (release 0.1.0.0)  
 > **Implementation baseline:** Steps 1 to 10B of the [implementation plan](../dev/Implementation-Plan-Updated.md), December 21, 2026  
 > **Audience:** First-time programmers, experienced developers, and applications embedding Dudelang  
 > **Edition:** First edition, for release 0.1.0.0 (December 21, 2026)  
 > **Status:** Alpha. Read the [Preface](#preface) first if this is your first visit.
 
+---
+
 > [!WARNING]
 > Dudelang is early, alpha-stage software. Everything the v0.1 plan promises for the language is implemented, including `try`/`catch`, the command-line runner, the interactive console, and a maximum string length ([section 16](#16-limits-and-responsible-execution)). This manual describes release 0.1.0.0.
 >
 > Dudelang intentionally uses strong language in its keywords and diagnostic messages.
+
+---
 
 ## Contents
 
@@ -59,6 +65,8 @@
 3. Operator precedence, highest to lowest ([section 6.4](#64-operator-precedence))
 4. How `try` and `catch` run ([section 13.6](#136-try-catch-and-throw))
 5. How the REPL handles each line ([section 17.5](#175-the-repl))
+
+---
 
 ## Preface
 
