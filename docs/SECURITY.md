@@ -2,7 +2,10 @@
 
 <div align="center">
 
-  <img src="../.github/logo/RepositoryTemplate-336x220.png" alt="Repository Template">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../.github/logo/DudelangLogo-Minimalist.png">
+    <img src="../.github/logo/DudelangLogo-Minimalist-Light.png" alt="Dudelang logo" width="336">
+  </picture>
 
   <h1>Security</h1>
 

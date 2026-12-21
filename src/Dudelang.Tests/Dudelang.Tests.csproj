@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- Behavior-style test names use underscores. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The sample programs run as end-to-end tests (EndToEndExampleTests), so they travel with the test build. -->
+    <Content Include="..\..\examples\**\*.dude" Link="examples\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The language reference's snippets run as tests (LanguageReferenceTests), so the manual travels with the test build. -->
+    <Content Include="..\..\docs\man\*.md" Link="docs\man\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Dudelang.Core\Dudelang.Core.csproj" />
+    <ProjectReference Include="..\Dudelang.Cli\Dudelang.Cli.csproj" />
+  </ItemGroup>
+</Project>

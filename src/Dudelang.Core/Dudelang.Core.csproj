@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+
+  <!-- Functions and built-ins can only be made by the interpreter; the value tests need some too. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dudelang.Tests" />
+  </ItemGroup>
+</Project>
