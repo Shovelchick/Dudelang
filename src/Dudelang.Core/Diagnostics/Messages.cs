@@ -190,6 +190,10 @@ public static class Messages
     public const string NestingDepthGuardTemplate =
         "Nothing is fucked?! Maximum nesting depth ({max}) exceeded.";
 
+    /// <summary>The error for a string that would grow past the maximum length.</summary>
+    public const string StringLengthGuardTemplate =
+        "Nothing is fucked?! Maximum string length ({max}) exceeded.";
+
     // ---- Formatters ----
 
     /// <summary>The general syntax error around a detail.</summary>
@@ -483,6 +487,12 @@ public static class Messages
     /// <returns>The message text.</returns>
     public static string NestingDepthGuard(int max) =>
         Fill(NestingDepthGuardTemplate, ("max", Number(max)));
+
+    /// <summary>The error for a string that would grow past the maximum length.</summary>
+    /// <param name="max">The limit.</param>
+    /// <returns>The message text.</returns>
+    public static string StringLengthGuard(int max) =>
+        Fill(StringLengthGuardTemplate, ("max", Number(max)));
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 

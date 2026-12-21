@@ -32,7 +32,8 @@ public abstract class DudeValue
     /// </remarks>
     /// <returns>The text.</returns>
     /// <exception cref="DudeRuntimeException">
-    /// Lists are nested deeper than <see cref="DudeLimits.MaxValueDepth"/>.
+    /// Lists are nested deeper than <see cref="DudeLimits.MaxValueDepth"/>, or the display string of a list would be
+    /// longer than <see cref="DudeLimits.MaxStringLength"/>.
     /// </exception>
     public string ToDisplayString()
     {
@@ -95,6 +96,18 @@ public abstract class DudeValue
 
     private static DudeRuntimeException NestingDepthExceeded() =>
         new(Messages.NestingDepthGuard(DudeLimits.MaxValueDepth));
+
+    private static DudeRuntimeException StringLengthExceeded() =>
+        new(Messages.StringLengthGuard(DudeLimits.MaxStringLength));
+
+    // Checked after each piece is added, so the text never grows far past the limit before it fails.
+    private static void CheckLength(StringBuilder builder)
+    {
+        if (builder.Length > DudeLimits.MaxStringLength)
+        {
+            throw StringLengthExceeded();
+        }
+    }
 
     private static bool ScalarEquals(DudeValue a, DudeValue b) => (a, b) switch
     {
@@ -185,6 +198,7 @@ public abstract class DudeValue
         if (!ancestors.Add(list))
         {
             builder.Append("[...]");
+            CheckLength(builder);
             return true;
         }
 
@@ -194,6 +208,7 @@ public abstract class DudeValue
         }
 
         builder.Append('[');
+        CheckLength(builder);
         for (var i = 0; i < list.Items.Count; i++)
         {
             if (i > 0)
@@ -204,6 +219,7 @@ public abstract class DudeValue
             if (elementsLeft == 0)
             {
                 builder.Append("...");
+                CheckLength(builder);
                 return false;
             }
 
@@ -219,10 +235,12 @@ public abstract class DudeValue
             else
             {
                 builder.Append(DisplayScalar(list.Items[i], quoteStrings: true));
+                CheckLength(builder);
             }
         }
 
         builder.Append(']');
+        CheckLength(builder);
         ancestors.Remove(list);
         return true;
     }

@@ -393,6 +393,7 @@ public sealed partial class LanguageReferenceTests
         Assert.Matches(new Regex($@"`MaxParseDepth`[^\n]*\| {DudeLimits.MaxParseDepth} \|"), manual);
         Assert.Matches(new Regex($@"`MaxValueDepth`[^\n]*\| {DudeLimits.MaxValueDepth} \|"), manual);
         Assert.Matches(new Regex($@"`MaxDisplayElements`[^\n]*\| {DudeLimits.MaxDisplayElements:N0} \|"), manual);
+        Assert.Matches(new Regex($@"`MaxStringLength`[^\n]*\| {DudeLimits.MaxStringLength:N0} \|"), manual);
     }
 
     [Fact]

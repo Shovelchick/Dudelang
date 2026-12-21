@@ -23,3 +23,8 @@ jobs:
         run: dotnet format src/Dudelang.slnx --verify-no-changes --no-restore
       - run: dotnet build src/Dudelang.slnx --no-restore
       - run: dotnet test src/Dudelang.slnx --no-build
+      # For the record, not a gate: the smallest stack each limit needs on this platform (plan §5 Step 10A).
+      - name: Measure stack use at the limits
+        continue-on-error: true
+        working-directory: src/Dudelang.Tests/bin/Debug/net11.0
+        run: dotnet Dudelang.Tests.dll -class Dudelang.Tests.StackHeadroomTests -explicit only -showLiveOutput -noColor

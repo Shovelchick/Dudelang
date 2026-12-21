@@ -50,6 +50,7 @@
 | 35 | A `throw` that nothing catches is located at the start of the statement, like a failed assert (owner decision during Step 5C, 2026-12-19). | §3 Errors |
 | 36 | Strings get a maximum length, with a themed runtime error that programs can catch. It is built in Step 10A (owner decision after the Step 5C review, 2026-12-19). The maximum, the wording, and the location are still open. | §3 Limits, §5 |
 | 37 | The REPL's `WELP, THAT ABOUT DOES HER` quit command accepts every spelling the lexer accepts for that phrase (any case, the optional comma, any spaces or tabs between words, and comments on the line), but nothing else on the line (owner decision in the Step 6 review, 2026-12-20). | §4 Detail 6 |
+| 38 | The maximum string length settled during Step 10A (owner decisions, 2026-12-21): `MaxStringLength` is 1,000,000 UTF-16 code units, the message is the string-length guard in §3 Errors, it points where the nesting-depth guard points for the same operation, and string literals in source are not limited. Settles the open part of row 36. | §3 Limits, §3 Errors |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -375,17 +376,18 @@ Every diagnostic has a `SourceSpan` (`Line`, `Column`, `Length`, all 1-based exc
 * **Failed assert:** `Has the whole world gone crazy? Am I the only one around here who gives a shit about the rules? Assertion failed.`
 * **Stack overflow guard:** `Nothing is fucked?! Maximum recursion depth ({max}) exceeded.`
 * **Nesting-depth guard:** `Nothing is fucked?! Maximum nesting depth ({max}) exceeded.` Raised when displaying or comparing values nested deeper than `MaxValueDepth`, and by the host-stack backstop (see Limits).
+* **String-length guard:** `Nothing is fucked?! Maximum string length ({max}) exceeded.` Raised when `PLUS` or a list's display string would make a string longer than `MaxStringLength` (see Limits).
 
 **Where runtime errors point:**
 
 | Error | Located at |
 | --- | --- |
-| Wrong operand types, division or modulo by zero, and the nesting-depth guard from `PLUS`, `IS`, or `IS NOT` | The operator |
+| Wrong operand types, division or modulo by zero, the nesting-depth guard from `PLUS`, `IS`, or `IS NOT`, and the string-length guard from `PLUS` | The operator |
 | Undefined variable, redeclaration, reassigning a constant, and `SLIP` or index assignment to a variable that doesn't hold a list | The name |
 | Index that isn't a whole number or is out of bounds | The index |
-| Value that can't be indexed, looped over, or (past the nesting limit) printed or thrown | That value |
+| Value that can't be indexed, looped over, or (past the nesting limit) printed or thrown, or whose display string would be too long to print or throw | That value |
 | Wrong argument count, calling a non-function, the stack overflow guard, and `SOMETIMES_YOU_EAT_THE_BAR` with `min > max` | The start of the call |
-| Any other bad argument to a built-in, including the nesting-depth guard from `WHITE_RUSSIAN` | That argument |
+| Any other bad argument to a built-in, including the nesting-depth and string-length guards from `WHITE_RUSSIAN` | That argument |
 | Failed assert and `throw` | The start of the statement |
 | The nesting-depth guard from the host-stack backstop (see Limits) | The statement or expression that was about to run |
 
@@ -402,11 +404,12 @@ Every recursive part of the implementation has a limit, so hostile or accidental
 | `MaxCallDepth` | 512 | Active Dudelang function calls (user functions and built-ins). Incremented on entry, decremented on every exit, including exits by exception. | Stack overflow guard (runtime, catchable) |
 | `MaxParseDepth` | 256 | Nesting in source: each `(` group, list literal, argument list, index, prefix operator (`NOT`, `!`, unary minus), and block body adds one level while the parser is inside it. Long binary chains like `1 PLUS 2 PLUS 3 ...` add nothing, because they're parsed with loops. | General syntax error, at the token that goes too deep |
 | `MaxValueDepth` | 128 | List nesting while displaying or comparing values. Cycles are handled separately (`[...]` and "already being compared"). | Nesting-depth guard (runtime, catchable) |
+| `MaxStringLength` | 1,000,000 | UTF-16 code units (what `STRANDS` counts) in a string made by `PLUS`, or in the display string of a list. | String-length guard (runtime, catchable) |
 | `MaxDisplayElements` | 10,000 | List elements written into one display string, counted across all nested lists (a nested list is itself one element of its parent). | None. The text stops there and ends with `...`, with no closing brackets. |
 
 `MaxDisplayElements` exists because a few shared lists can stand for an astronomical number of elements: `x = [x, x]` repeated 100 times would take 2^100 steps to print. Exactly 10,000 elements print in full. It applies wherever a display string is used (printing, `PLUS` with a string, `WHITE_RUSSIAN`, `throw`), it never changes the list itself, and anything after the cut isn't visited, so it can't raise the nesting-depth error.
 
-**String length (decided, built in Step 10A):** strings get a maximum length too. Until then, a program that keeps doubling a string (`s PLUS s` in a loop) ends in a .NET `OverflowException` that it can't catch. The limit applies wherever a program can make a longer string: `PLUS`, and the display string of a list that holds long strings. Going past it raises a themed runtime error that can be caught. Still for the owner to decide before it is built: the maximum, the message, and where the error points. The answers go in the table above and in §3 Errors.
+**String length (decided in Step 10A):** without a maximum, a program that keeps doubling a string (`s PLUS s` in a loop) would end in a .NET `OverflowException` that it can't catch. The limit applies wherever a program can make a longer string: `PLUS`, and the display string of a list (printing, `PLUS` with a string, `WHITE_RUSSIAN`, `throw`). A string of exactly `MaxStringLength` code units is allowed, and one more fails. A string or number shown on its own is never longer than the value itself, so only lists are checked when displayed. String literals in source are not limited, and neither are error messages that quote a value; such a string can still be printed, but `PLUS` can't make it any longer.
 
 Exactly 512 active calls is allowed, and the 513th fails. All counters return to their starting value after any error, so a REPL session or a `try`/`catch` can keep going.
 
@@ -578,7 +581,7 @@ docs/man/
 4. **Call depth and stack safety:**
    * `Interpreter` tracks call depth (default `MaxCallDepth = 512`) and throws the stack-overflow-guard error when it's exceeded. The counter is decremented in a `finally`, so it recovers after errors.
    * Display and `ValueEquals` track list depth against `MaxValueDepth`, and every recursive walker calls `RuntimeHelpers.EnsureSufficientExecutionStack()` (§3 Limits).
-   * `DudeRunner.Run(...)` runs parsing and interpretation on a dedicated `Thread` with a 64 MB stack and returns the result or the exception to the caller. The CLI, REPL, and tests all go through `DudeRunner`. The big stack keeps the limits from tripping early; the backstop, not the stack size, is what guarantees the process survives. Step 10A measures real stack use on all three CI platforms and adjusts the size if needed.
+   * `DudeRunner.Run(...)` runs parsing and interpretation on a dedicated `Thread` with a 64 MB stack and returns the result or the exception to the caller. The CLI, REPL, and tests all go through `DudeRunner`. The big stack keeps the limits from tripping early; the backstop, not the stack size, is what guarantees the process survives. Step 10A measured real stack use (`StackHeadroomTests.MeasureStackUse`, which CI runs on all three platforms and prints): on macOS arm64, Debug, each limit on its own needs at most 1.34 MB (512 active calls; 256 levels of source nesting need 0.33 to 0.73 MB; 128-deep display and equality need 0.27 MB), so 64 MB stays. Limits combined can need more: 512 calls that each nest 100 unary minuses need 43 MB, and with 250 they end in the nesting-depth error. A test keeps every single limit within 8 MB on every platform.
    * Tests: recursion to depth 500 and exactly 512 succeeds, depth 513 yields the guard message, and a normal recursion right after the guard error succeeds again, all run under xUnit. Parse depth 256 parses and 257 fails. A list nested 128 deep displays and 129 raises the nesting-depth guard. `--ast` gets its own deep-nesting test.
 5. **AST and value equality:**
    * Record equality compares collections by reference, so tests never compare ASTs with `Assert.Equal(recordA, recordB)`. They compare `AstPrinter.Print(ast)` against an expected S-expression string. `--ast` prints the same format.

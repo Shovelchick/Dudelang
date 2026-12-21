@@ -10,7 +10,8 @@ namespace Dudelang.Core.Runtime;
 /// </summary>
 public sealed class DudeRunner
 {
-    // Reserved, not used up front. Step 10A measures what the limits really need on each platform.
+    // Reserved, not used up front. Each limit on its own needs under 1.5 MB (measured in Step 10A, StackHeadroomTests);
+    // the rest is for limits combined, such as 512 calls that each sit inside deeply nested expressions.
     private const int StackSize = 64 * 1024 * 1024;
 
     private readonly Interpreter _interpreter;

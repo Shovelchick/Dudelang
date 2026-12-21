@@ -405,7 +405,7 @@ public sealed class Interpreter
             case BinaryOperator.Greater or BinaryOperator.Less or BinaryOperator.GreaterOrEqual or BinaryOperator.LessOrEqual:
                 return DudeBool.From(Compare(expression, left, right));
             case BinaryOperator.Add when left is DudeString || right is DudeString:
-                return new DudeString(Display(left, expression.Span) + Display(right, expression.Span));
+                return Join(Display(left, expression.Span), Display(right, expression.Span), expression.Span);
             default:
                 return new DudeNumber(Calculate(expression, left, right));
         }
@@ -463,7 +463,13 @@ public sealed class Interpreter
 
     private static DudeString CodeUnit(char c) => new(c.ToString());
 
-    // Display and equality don't know where they were used, so their depth errors get a location here.
+    // Checked before joining, so a string that keeps doubling fails here instead of overflowing the host.
+    private static DudeString Join(string left, string right, SourceSpan span) =>
+        (long)left.Length + right.Length <= DudeLimits.MaxStringLength
+            ? new DudeString(left + right)
+            : throw new DudeRuntimeException(Messages.StringLengthGuard(DudeLimits.MaxStringLength), span);
+
+    // Display and equality don't know where they were used, so their depth and length errors get a location here.
     internal static string Display(DudeValue value, SourceSpan span)
     {
         try

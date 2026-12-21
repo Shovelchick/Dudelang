@@ -61,6 +61,7 @@ public class MessagesTests
         Assert.Equal("Has the whole world gone crazy? Am I the only one around here who gives a shit about the rules? Assertion failed.", Messages.AssertionFailed);
         Assert.Equal("Nothing is fucked?! Maximum recursion depth ({max}) exceeded.", Messages.StackOverflowGuardTemplate);
         Assert.Equal("Nothing is fucked?! Maximum nesting depth ({max}) exceeded.", Messages.NestingDepthGuardTemplate);
+        Assert.Equal("Nothing is fucked?! Maximum string length ({max}) exceeded.", Messages.StringLengthGuardTemplate);
     }
 
     [Fact]
@@ -80,6 +81,7 @@ public class MessagesTests
         Assert.Equal("Forget it, Donny. You're out of your element\u2014'x' is not callable.", Messages.NotCallable("x"));
         Assert.Equal("Nothing is fucked?! Maximum recursion depth (512) exceeded.", Messages.StackOverflowGuard(512));
         Assert.Equal("Nothing is fucked?! Maximum nesting depth (128) exceeded.", Messages.NestingDepthGuard(128));
+        Assert.Equal("Nothing is fucked?! Maximum string length (1000000) exceeded.", Messages.StringLengthGuard(1_000_000));
     }
 
     [Fact]

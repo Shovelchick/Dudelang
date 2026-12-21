@@ -5,7 +5,7 @@
 **Audience:** First-time programmers, experienced developers, and applications embedding Dudelang
 
 > [!WARNING]
-> Dudelang is pre-release software. Everything the v0.1 plan promises for the language is implemented, including `try`/`catch`, the command-line runner, and the interactive console. The hardening work in Step 10A is still to come, and one known gap remains: a program that keeps doubling a string ends in a .NET exception that it cannot catch ([section 16](#16-limits-and-responsible-execution)). This manual describes the implementation as it is, not a finished release.
+> Dudelang is pre-release software. Everything the v0.1 plan promises for the language is implemented, including `try`/`catch`, the command-line runner, the interactive console, and a maximum string length ([section 16](#16-limits-and-responsible-execution)). The final v0.1 review is still to come. This manual describes the implementation as it is, not a finished release.
 >
 > Dudelang intentionally uses strong language in its keywords and diagnostic messages.
 
@@ -1984,6 +1984,7 @@ Runtime errors are `DudeRuntimeException` in C# and are catchable by a Dudelang 
 | Failed assertion | `Has the whole world gone crazy? Am I the only one around here who gives a shit about the rules? Assertion failed.` |
 | Too many active calls | `Nothing is fucked?! Maximum recursion depth ({max}) exceeded.` |
 | Value nested too deeply | `Nothing is fucked?! Maximum nesting depth ({max}) exceeded.` |
+| String too long | `Nothing is fucked?! Maximum string length ({max}) exceeded.` |
 
 `{name}` is the name as written, except that an argument-count error shows the name the function was **declared** with, even when it is called through another variable. A callee that is not a plain name, as in `5(1)` or `fns[0](1)`, is named by its type without quotes.
 
@@ -2429,6 +2430,21 @@ Error:
 
 ```error
 7:41: Nothing is fucked?! Maximum nesting depth (128) exceeded.
+```
+
+**A string that keeps doubling (the error points at the `PLUS`)**
+
+```dudelang
+THIS WAS A VALUED s IT REALLY TIED THE ROOM TOGETHER AS "Dude"
+KEEP ROLLING WHILE FAR OUT
+    NEW SHIT HAS COME TO LIGHT FOR s IT'S s PLUS s
+SHUT THE FUCK UP DONNY
+```
+
+Error:
+
+```error
+3:45: Nothing is fucked?! Maximum string length (1000000) exceeded.
 ```
 
 ### 13.5 Assertions
@@ -2920,6 +2936,7 @@ The canonical AST uses symbols for operators, `#true`, `#false`, and `#null` for
 | `MaxParseDepth` | 256 | Nested groups, lists, arguments, indexes, prefix operators, and block bodies; excessive depth is a syntax error (the host can change it with `InterpreterOptions.MaxParseDepth`) |
 | `MaxValueDepth` | 128 | List nesting when comparing or displaying; excessive depth raises runtime error |
 | `MaxDisplayElements` | 10,000 | Total list elements emitted across nested lists in one display; excess is truncated with `...` |
+| `MaxStringLength` | 1,000,000 | UTF-16 code units (what `STRANDS` counts) in a string made by `PLUS` or in the display string of a list; a longer one raises a runtime error |
 
 The display limit does not alter stored lists. At exactly the limit a complete display is possible; when truncated, the output stops at the ellipsis without necessarily closing brackets. Shared nested lists and cycles have special handling to prevent excessive recursion. Display limits apply to printing, string concatenation, `WHITE_RUSSIAN`, and `throw`.
 
@@ -2948,12 +2965,31 @@ Output:
 10001
 ```
 
+A string can hold exactly 1,000,000 code units; making one longer with `PLUS`, or displaying a list whose text would be longer, raises `Nothing is fucked?! Maximum string length (1000000) exceeded.` The error points where the nesting-depth error would: at the `PLUS`, at the argument of `WHITE_RUSSIAN`, or at the value being printed or thrown. String literals in source are not limited. The string being built is left as it was, so a program can catch the error and carry on:
+
+```dudelang
+THIS WAS A VALUED s IT REALLY TIED THE ROOM TOGETHER AS "Dude"
+NOTHING IS FUCKED HERE
+    KEEP ROLLING WHILE FAR OUT
+        NEW SHIT HAS COME TO LIGHT FOR s IT'S s PLUS s
+    SHUT THE FUCK UP DONNY
+THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS e
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT e
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(s)
+```
+
+Output:
+
+```output
+Nothing is fucked?! Maximum string length (1000000) exceeded.
+524288
+```
+
 Every other limit raises a themed error at its exact boundary, and the error can be caught. Exactly 512 active calls are allowed; the 513th fails. All counters return to their starting values after any error, so a `try`/`catch` or a REPL session can carry on.
 
 > [!WARNING]
 > Dudelang is not a security sandbox. There is no instruction count limit, execution timeout, maximum list size, or cancellation API in the current interpreter. `DudeRunner` and the command line run programs on a thread with a 64 MB stack, so the 512-call limit holds whatever thread the host is on. If the stack still runs low first, the program gets the nesting-depth error, which it can catch, instead of crashing the process. Do not treat the numeric limits as a guarantee of resource isolation.
->
-> **Known gap:** there is no maximum string length yet. A program that keeps doubling a string (`s PLUS s` in a loop) ends in a .NET `OverflowException` that the program cannot catch. A limit with a catchable themed error is planned for Step 10A.
 
 When executing untrusted code, use an externally constrained process with appropriate memory, CPU, time and output limits. Restrict the host input and sleep behavior. A fresh interpreter is useful for independent sessions but is not a substitute for isolation.
 
@@ -3216,7 +3252,7 @@ For precise parser behavior and tests, consult `src/Dudelang.Core/Parsing/Parser
 | A string fails after pasting text | Check for unmatched quotes, unsupported escapes or actual source newlines |
 | Emoji length is greater than expected | Length counts UTF-16 code units, not graphemes |
 | A `try` block does not catch my error | Only Dudelang's own runtime errors are catchable; syntax errors stop the program before it runs |
-| The program ends with a .NET `OverflowException` | A string was doubled past the .NET limit; there is no string length limit yet ([section 16](#16-limits-and-responsible-execution)) |
+| `Maximum string length (1000000) exceeded` | A string, or the display text of a list, grew past 1,000,000 code units, often by doubling in a loop ([section 16](#16-limits-and-responsible-execution)) |
 | A repeated program reports redeclaration | Reusing a runner or interpreter preserves globals, as the REPL does; use a new one if desired |
 
 ### Is Dudelang statically typed?
@@ -3284,7 +3320,6 @@ This manual describes the repository after Step 7 of the implementation plan. Pa
 - When the language changes, change the snippet and its `output` or `error` block in the same commit. Run `dotnet test src/Dudelang.slnx`; the failure message names the line of the block.
 - Keep the grammar, keyword and operator tables, and prose consistent with the source and tests. The tests cover snippets and templates, not the prose around them.
 - Update the baseline at the top when reviewing a new revision.
-- Step 10A adds a maximum string length. When it lands, document the limit and its error in [section 16](#16-limits-and-responsible-execution) and [section 13.4](#134-runtime-errors), and drop the known-gap notes.
 - Do not describe a planned feature as implemented until its code and behavior have been verified.
 
 ### Verification of this edition
