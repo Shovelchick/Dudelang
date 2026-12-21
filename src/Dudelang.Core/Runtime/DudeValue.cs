@@ -17,7 +17,8 @@ public abstract class DudeValue
     {
     }
 
-    /// <summary>Falsy: BUMMER, NOSSING, 0 (and -0), "", NaN and an empty list. Everything else is truthy.</summary>
+    /// <summary>Says whether a condition treats this value as true.</summary>
+    /// <returns>False for BUMMER, NOSSING, 0 (and -0), "", NaN and an empty list; true for everything else.</returns>
     public abstract bool IsTruthy();
 
     /// <summary>What kind of value this is, worded for error messages: <c>a number</c>, <c>NOSSING</c>.</summary>
@@ -25,9 +26,14 @@ public abstract class DudeValue
 
     /// <summary>
     /// The display string, always culture-independent. Strings print raw at top level and quoted inside lists.
-    /// Throws the nesting-depth guard for lists nested deeper than <see cref="DudeLimits.MaxValueDepth"/>.
-    /// After <see cref="DudeLimits.MaxDisplayElements"/> list elements the text stops and ends with <c>...</c>.
     /// </summary>
+    /// <remarks>
+    /// After <see cref="DudeLimits.MaxDisplayElements"/> list elements the text stops and ends with <c>...</c>.
+    /// </remarks>
+    /// <returns>The text.</returns>
+    /// <exception cref="DudeRuntimeException">
+    /// Lists are nested deeper than <see cref="DudeLimits.MaxValueDepth"/>.
+    /// </exception>
     public string ToDisplayString()
     {
         if (this is not DudeList list)
@@ -50,12 +56,22 @@ public abstract class DudeValue
         return builder.ToString();
     }
 
-    /// <summary>
-    /// The language's <c>IS</c>. Different types are never equal; numbers compare by value (NaN equals
-    /// nothing, not even itself); strings compare ordinally; lists compare structurally, so even a list
-    /// compared with itself is unequal if it holds NaN; functions and built-ins compare by reference.
-    /// A pair of lists already being compared counts as equal, which makes cycles safe.
-    /// </summary>
+    /// <summary>The language's <c>IS</c>.</summary>
+    /// <remarks>
+    /// Different types are never equal; numbers compare by value (NaN equals nothing, not even itself); strings compare
+    /// ordinally; lists compare structurally, so even a list compared with itself is unequal if it holds NaN; functions
+    /// and built-ins compare by reference. A pair of lists already being compared counts as equal, which makes cycles
+    /// safe.
+    /// </remarks>
+    /// <param name="a">The first value.</param>
+    /// <param name="b">The second value.</param>
+    /// <returns>True when the values are equal.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="a"/> or <paramref name="b"/> is null.
+    /// </exception>
+    /// <exception cref="DudeRuntimeException">
+    /// Lists are nested deeper than <see cref="DudeLimits.MaxValueDepth"/>.
+    /// </exception>
     public static bool ValueEquals(DudeValue a, DudeValue b)
     {
         ArgumentNullException.ThrowIfNull(a);
@@ -226,22 +242,28 @@ public abstract class DudeValue
 /// <summary>A 64-bit floating-point number.</summary>
 public sealed class DudeNumber : DudeValue
 {
+    /// <summary>Creates a number.</summary>
+    /// <param name="value">The number.</param>
     public DudeNumber(double value)
     {
         Value = value;
     }
 
+    /// <summary>The number.</summary>
     public double Value { get; }
 
+    /// <inheritdoc/>
     public override bool IsTruthy() => Value != 0 && !double.IsNaN(Value);
 
     internal override string TypeDescription => "a number";
 
-    /// <summary>
-    /// The language's number display: shortest round-trip digits with <c>.</c> as the decimal separator,
-    /// never an exponent (Dudelang has no exponent syntax), whole numbers without a decimal point, and
-    /// negative zero as <c>0</c> (.NET would print <c>-0</c>).
-    /// </summary>
+    /// <summary>The language's number display.</summary>
+    /// <remarks>
+    /// Shortest round-trip digits with <c>.</c> as the decimal separator, never an exponent (Dudelang has no exponent
+    /// syntax), whole numbers without a decimal point, and negative zero as <c>0</c> (.NET would print <c>-0</c>).
+    /// </remarks>
+    /// <param name="value">The number.</param>
+    /// <returns>The text.</returns>
     public static string Format(double value)
     {
         if (double.IsNaN(value))
@@ -306,14 +328,21 @@ public sealed class DudeNumber : DudeValue
 /// <summary>A string: a sequence of UTF-16 code units, like a .NET string.</summary>
 public sealed class DudeString : DudeValue
 {
+    /// <summary>Creates a string.</summary>
+    /// <param name="value">The text.</param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="value"/> is null.
+    /// </exception>
     public DudeString(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
         Value = value;
     }
 
+    /// <summary>The text.</summary>
     public string Value { get; }
 
+    /// <inheritdoc/>
     public override bool IsTruthy() => Value.Length > 0;
 
     internal override string TypeDescription => "a string";
@@ -349,8 +378,10 @@ public sealed class DudeString : DudeValue
 /// <summary>FAR OUT or BUMMER. Use <see cref="True"/>, <see cref="False"/> or <see cref="From"/>.</summary>
 public sealed class DudeBool : DudeValue
 {
+    /// <summary><c>FAR OUT</c>.</summary>
     public static readonly DudeBool True = new(true);
 
+    /// <summary><c>BUMMER</c>.</summary>
     public static readonly DudeBool False = new(false);
 
     private DudeBool(bool value)
@@ -358,10 +389,15 @@ public sealed class DudeBool : DudeValue
         Value = value;
     }
 
+    /// <summary>True for <c>FAR OUT</c>.</summary>
     public bool Value { get; }
 
+    /// <summary>Picks the shared instance for a .NET Boolean.</summary>
+    /// <param name="value">The Boolean.</param>
+    /// <returns><see cref="True"/> or <see cref="False"/>.</returns>
     public static DudeBool From(bool value) => value ? True : False;
 
+    /// <inheritdoc/>
     public override bool IsTruthy() => Value;
 
     internal override string TypeDescription => "a Boolean";
@@ -370,12 +406,14 @@ public sealed class DudeBool : DudeValue
 /// <summary>NOSSING. Use <see cref="Instance"/>.</summary>
 public sealed class DudeNull : DudeValue
 {
+    /// <summary>The only <c>NOSSING</c> value.</summary>
     public static readonly DudeNull Instance = new();
 
     private DudeNull()
     {
     }
 
+    /// <inheritdoc/>
     public override bool IsTruthy() => false;
 
     internal override string TypeDescription => "NOSSING";
@@ -387,19 +425,27 @@ public sealed class DudeNull : DudeValue
 /// </summary>
 public sealed class DudeList : DudeValue
 {
+    /// <summary>Creates an empty list.</summary>
     public DudeList()
     {
         Items = [];
     }
 
+    /// <summary>Creates a list holding a copy of the given items.</summary>
+    /// <param name="items">The elements, in order.</param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="items"/> is null.
+    /// </exception>
     public DudeList(IEnumerable<DudeValue> items)
     {
         ArgumentNullException.ThrowIfNull(items);
         Items = [.. items];
     }
 
+    /// <summary>The elements. Changes are seen by everything that shares the list.</summary>
     public List<DudeValue> Items { get; }
 
+    /// <inheritdoc/>
     public override bool IsTruthy() => Items.Count > 0;
 
     internal override string TypeDescription => "a list";
@@ -414,6 +460,7 @@ public sealed class DudeFunction : DudeValue
         Closure = closure;
     }
 
+    /// <summary>The name the function was declared with.</summary>
     public string Name => Declaration.Name.Name;
 
     internal FunctionStmt Declaration { get; }
@@ -421,6 +468,7 @@ public sealed class DudeFunction : DudeValue
     /// <summary>The defining scope. Shared, not copied, so the function sees later changes to it.</summary>
     internal DudeEnvironment Closure { get; }
 
+    /// <inheritdoc/>
     public override bool IsTruthy() => true;
 
     internal override string TypeDescription => "a function";
@@ -436,12 +484,14 @@ public sealed class DudeBuiltIn : DudeValue
         Body = body;
     }
 
+    /// <summary>The name of the built-in.</summary>
     public string Name { get; }
 
     internal int ParameterCount { get; }
 
     internal BuiltInBody Body { get; }
 
+    /// <inheritdoc/>
     public override bool IsTruthy() => true;
 
     internal override string TypeDescription => "a built-in";

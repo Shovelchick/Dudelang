@@ -46,13 +46,23 @@ public sealed class Parser
 
     private Token Current => _tokens[_position];
 
+    /// <summary>Lexes and parses source.</summary>
     /// <param name="source">The whole program.</param>
     /// <param name="maxDepth">How deeply the source may nest (plan §3 Limits).</param>
+    /// <returns>The program, or the errors.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="source"/> is null.
+    /// </exception>
     public static ParseResult Parse(string source, int maxDepth = DudeLimits.MaxParseDepth) =>
         Parse(Lexer.Tokenize(source), maxDepth);
 
+    /// <summary>Parses tokens that are already lexed.</summary>
     /// <param name="lexed">The tokens of the whole program.</param>
     /// <param name="maxDepth">How deeply the source may nest (plan §3 Limits).</param>
+    /// <returns>The program, or the errors.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="lexed"/> is null.
+    /// </exception>
     public static ParseResult Parse(LexResult lexed, int maxDepth = DudeLimits.MaxParseDepth)
     {
         ArgumentNullException.ThrowIfNull(lexed);

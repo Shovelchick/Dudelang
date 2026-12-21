@@ -23,8 +23,15 @@ public sealed class AstPrinter
     {
     }
 
-    /// <summary>The text has <c>\n</c> line breaks on every platform and none at the end.</summary>
-    /// <exception cref="DudeSyntaxException">The tree is too deep for the stack this is running on.</exception>
+    /// <summary>Writes a program as S-expressions.</summary>
+    /// <param name="program">The program to print.</param>
+    /// <returns>The text, with <c>\n</c> line breaks on every platform and none at the end.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="program"/> is null.
+    /// </exception>
+    /// <exception cref="DudeSyntaxException">
+    /// The tree is too deep for the stack this is running on.
+    /// </exception>
     public static string Print(DudeProgram program)
     {
         ArgumentNullException.ThrowIfNull(program);

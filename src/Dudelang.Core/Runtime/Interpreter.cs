@@ -21,6 +21,11 @@ public sealed class Interpreter
     // Active function calls. Every call restores it on the way out, so it is 0 between runs.
     private int _callDepth;
 
+    /// <summary>Creates an interpreter with a new global scope.</summary>
+    /// <param name="options">What running programs need from the host.</param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="options"/> is null.
+    /// </exception>
     public Interpreter(InterpreterOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -33,7 +38,14 @@ public sealed class Interpreter
         _globals = new DudeEnvironment(root);
     }
 
-    /// <exception cref="DudeRuntimeException">The program failed while running.</exception>
+    /// <summary>Runs a program to the end in the global scope.</summary>
+    /// <param name="program">A program that parsed without errors.</param>
+    /// <exception cref="DudeRuntimeException">
+    /// The program failed while running.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="program"/> is null.
+    /// </exception>
     public void Run(DudeProgram program)
     {
         ArgumentNullException.ThrowIfNull(program);

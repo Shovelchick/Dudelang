@@ -39,6 +39,12 @@ public sealed class Lexer
         _phraseText = PhraseTable.NormalizeApostrophes(source);
     }
 
+    /// <summary>Splits source into tokens.</summary>
+    /// <param name="source">The source text.</param>
+    /// <returns>The tokens and any errors.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="source"/> is null.
+    /// </exception>
     public static LexResult Tokenize(string source)
     {
         ArgumentNullException.ThrowIfNull(source);

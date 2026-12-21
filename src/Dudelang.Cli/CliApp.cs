@@ -24,7 +24,18 @@ public static class CliApp
     internal const string Usage =
         "Usage: dudelang [run] <file.dude> | dudelang --tokens <file.dude> | dudelang --ast <file.dude> | dudelang";
 
-    /// <summary>Runs the command in <paramref name="args"/> and returns the process exit code.</summary>
+    /// <summary>Runs the command in <paramref name="args"/>.</summary>
+    /// <param name="args">The command-line arguments, without the program name.</param>
+    /// <param name="stdin">Where input is read from.</param>
+    /// <param name="stdout">Where output goes.</param>
+    /// <param name="stderr">Where diagnostics go.</param>
+    /// <returns>
+    /// The process exit code: <see cref="Success"/>, <see cref="DudelangError"/>, or <see cref="UsageError"/>.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="args"/> or <paramref name="stdin"/> or <paramref name="stdout"/> or <paramref name="stderr"/> is
+    /// null.
+    /// </exception>
     public static int Run(string[] args, TextReader stdin, TextWriter stdout, TextWriter stderr)
     {
         ArgumentNullException.ThrowIfNull(args);
@@ -46,7 +57,12 @@ public static class CliApp
         };
     }
 
-    /// <summary>Formats a diagnostic as <c>file:line:column: message</c>, or <c>file: message</c> without a location.</summary>
+    /// <summary>
+    /// Formats a diagnostic as <c>file:line:column: message</c>, or <c>file: message</c> without a location.
+    /// </summary>
+    /// <param name="file">The name to show for the source.</param>
+    /// <param name="error">The diagnostic.</param>
+    /// <returns>The formatted line.</returns>
     public static string Format(string file, DudeError error) =>
         error.Span is { } span
             ? $"{file}:{span.Line}:{span.Column}: {error.Message}"

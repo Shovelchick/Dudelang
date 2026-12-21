@@ -6,6 +6,13 @@ namespace Dudelang.Core.Diagnostics;
 /// </summary>
 public readonly record struct SourceSpan
 {
+    /// <summary>Creates a span.</summary>
+    /// <param name="line">The 1-based line.</param>
+    /// <param name="column">The 1-based column.</param>
+    /// <param name="length">The number of characters, which may be zero.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="line"/> or <paramref name="column"/> is less than 1, or <paramref name="length"/> is negative.
+    /// </exception>
     public SourceSpan(int line, int column, int length)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(line, 1);
@@ -17,9 +24,12 @@ public readonly record struct SourceSpan
         Length = length;
     }
 
+    /// <summary>The 1-based line.</summary>
     public int Line { get; }
 
+    /// <summary>The 1-based column.</summary>
     public int Column { get; }
 
+    /// <summary>The number of characters covered, which may be zero.</summary>
     public int Length { get; }
 }

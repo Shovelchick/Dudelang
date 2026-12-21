@@ -18,5 +18,8 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet restore src/Dudelang.slnx
+      # Formatting doesn't depend on the platform, and Windows checks files out with CRLF, so check once.
+      - if: runner.os == 'Linux'
+        run: dotnet format src/Dudelang.slnx --verify-no-changes --no-restore
       - run: dotnet build src/Dudelang.slnx --no-restore
       - run: dotnet test src/Dudelang.slnx --no-build

@@ -8,6 +8,14 @@ public sealed class Phrase
 {
     private readonly (string Word, bool CommaAfter)[] _words;
 
+    /// <summary>Creates a phrase from its canonical spelling.</summary>
+    /// <param name="text">The words separated by single spaces, commas included.</param>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="text"/> is empty or only whitespace.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="text"/> is null.
+    /// </exception>
     public Phrase(string text)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
@@ -22,6 +30,7 @@ public sealed class Phrase
     /// <summary>The words without their commas.</summary>
     public IEnumerable<string> Words => _words.Select(word => word.Word);
 
+    /// <summary>How many words the phrase has.</summary>
     public int WordCount => _words.Length;
 
     /// <summary>
@@ -82,6 +91,8 @@ public sealed class Phrase
 }
 
 /// <summary>A keyword phrase and the token it produces.</summary>
+/// <param name="Phrase">The phrase.</param>
+/// <param name="Type">The token it produces.</param>
 public sealed record Keyword(Phrase Phrase, TokenType Type);
 
 /// <summary>

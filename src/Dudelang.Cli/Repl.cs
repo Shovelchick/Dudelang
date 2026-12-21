@@ -21,6 +21,13 @@ public sealed class Repl
     private readonly TextWriter _stdout;
     private readonly TextWriter _stderr;
 
+    /// <summary>Creates a session over the given streams.</summary>
+    /// <param name="stdin">Where input is read from.</param>
+    /// <param name="stdout">Where output goes.</param>
+    /// <param name="stderr">Where diagnostics go.</param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="stdin"/> or <paramref name="stdout"/> or <paramref name="stderr"/> is null.
+    /// </exception>
     public Repl(TextReader stdin, TextWriter stdout, TextWriter stderr)
     {
         ArgumentNullException.ThrowIfNull(stdin);
@@ -32,7 +39,8 @@ public sealed class Repl
         _stderr = stderr;
     }
 
-    /// <summary>Reads lines until a quit command or the end of input. Always returns 0.</summary>
+    /// <summary>Reads lines until a quit command or the end of input.</summary>
+    /// <returns>Always <see cref="CliApp.Success"/>.</returns>
     public int Run()
     {
         var runner = new DudeRunner(new InterpreterOptions { Output = _stdout, Input = _stdin });
