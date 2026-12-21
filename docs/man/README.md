@@ -7,7 +7,7 @@
     <img src="../../.github/logo/DudelangLogo-Minimalist-Light.png" alt="Dudelang logo" width="336">
   </picture>
 
-  <h1>Dudelang manual</h1>
+  <h1>Manual</h1>
 
 </div>
 
