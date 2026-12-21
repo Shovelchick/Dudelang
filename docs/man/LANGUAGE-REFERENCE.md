@@ -1,8 +1,19 @@
+<div align="center">
+
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../.github/logo/DudelangLogo-Minimalist.png">
+    <img src="../../.github/logo/DudelangLogo-Minimalist-Light.png" alt="Dudelang logo" width="336">
+  </picture>
+
+</div>
+
 # Dudelang Language Reference and User Manual
 
 **Language version:** 0.1 (release 0.1.0.0)  
 **Implementation baseline:** Steps 1 to 10B of the [implementation plan](../dev/Implementation-Plan-Updated.md), December 21, 2026  
-**Audience:** First-time programmers, experienced developers, and applications embedding Dudelang
+**Audience:** First-time programmers, experienced developers, and applications embedding Dudelang  
+**Edition:** First edition, for release 0.1.0.0 (December 21, 2026)  
+**Status:** Alpha. Read the [Preface](#preface) first if this is your first visit.
 
 > [!WARNING]
 > Dudelang is early, alpha-stage software. Everything the v0.1 plan promises for the language is implemented, including `try`/`catch`, the command-line runner, the interactive console, and a maximum string length ([section 16](#16-limits-and-responsible-execution)). This manual describes release 0.1.0.0.
@@ -11,6 +22,12 @@
 
 ## Contents
 
+- [Preface](#preface)
+  - [About this book](#about-this-book)
+  - [Who should read it](#who-should-read-it)
+  - [How the book is organized](#how-the-book-is-organized)
+  - [Conventions used in this book](#conventions-used-in-this-book)
+  - [Getting help](#getting-help)
 - [1. Welcome to Dudelang](#1-welcome-to-dudelang)
 - [2. Getting started](#2-getting-started)
 - [3. Source files and syntax](#3-source-files-and-syntax)
@@ -32,6 +49,78 @@
 - [19. Syntax grammar](#19-syntax-grammar)
 - [20. Troubleshooting and FAQ](#20-troubleshooting-and-faq)
 - [21. Sources and maintenance](#21-sources-and-maintenance)
+- [Appendix A. Glossary](#appendix-a-glossary)
+- [Appendix B. Idioms and style](#appendix-b-idioms-and-style)
+
+**Figures**
+
+1. How a Dudelang program runs ([section 2](#how-programs-execute))
+2. Nested scopes and name lookup ([section 5.3](#53-lexical-scope-and-shadowing))
+3. Operator precedence, highest to lowest ([section 6.4](#64-operator-precedence))
+4. How `try` and `catch` run ([section 13.6](#136-try-catch-and-throw))
+5. How the REPL handles each line ([section 17.5](#175-the-repl))
+
+## Preface
+
+### About this book
+
+Dudelang is an interpreted programming language. Its keywords are deliberately conversational and themed on *The Big Lebowski*, so a program reads more like a line of dialogue than a list of commands. This book is the complete reference for release 0.1.0.0. It covers the language itself, the values it works with, the built-in standard library, error handling, the command-line runner and the interactive console, embedding the interpreter in C#, the execution limits, and the formal grammar.
+
+The book is meant to be read in order by someone who has never programmed, and to be used as a lookup by everyone else. Each chapter stands on what came before it, but the tables, the error catalogue in [section 13](#13-diagnostics-and-error-handling), and the quick reference in [section 18](#18-language-quick-reference) can each be read alone.
+
+> [!IMPORTANT]
+> Dudelang is early, alpha-stage software. This book describes what the release does today. Where a feature is not implemented, the book says so. It does not describe planned features as if they existed.
+
+### Who should read it
+
+- **First-time programmers** should start with [section 1](#1-welcome-to-dudelang), then work through [sections 2 to 11](#2-getting-started) in order. Each example is a complete program with its expected output.
+- **Experienced developers** can go straight to [section 3](#3-source-files-and-syntax), [section 6](#6-expressions-and-operators), [section 13](#13-diagnostics-and-error-handling), and the [grammar in section 19](#19-syntax-grammar).
+- **Developers embedding Dudelang in C#** should read [section 15](#15-embedding-and-debugging-dudelang) and [section 16](#16-limits-and-responsible-execution) before running untrusted code.
+
+### How the book is organized
+
+| Part | Chapters | What it covers |
+|:-----|:---------|:---------------|
+| Learning the language | [1 to 5](#1-welcome-to-dudelang) | What Dudelang is, how to run a first program, syntax, values, and variables |
+| Writing programs | [6 to 11](#6-expressions-and-operators) | Operators, input and output, lists and strings, decisions, loops, and functions |
+| Standard library and errors | [12 to 14](#12-built-in-standard-library) | The five built-in functions, every error class and message, and complete example programs |
+| Running Dudelang | [15 to 17](#15-embedding-and-debugging-dudelang) | Embedding, limits, the command line, and the REPL |
+| Reference | [18 to 21](#18-language-quick-reference) | Quick reference, grammar, troubleshooting, and how this book is kept accurate |
+| Appendices | [A and B](#appendix-a-glossary) | Glossary, and idioms and style |
+
+### Conventions used in this book
+
+- `Monospace` marks code, keywords, file names, and commands.
+- Keyword phrases appear in uppercase, as in `THIS WAS A VALUED`. The language accepts any letter case, and [section 3.2](#32-case-identifiers-and-phrases) explains the rules.
+- A block tagged `dudelang` is a complete program. The blocks that follow it, tagged `input`, `output`, and `error`, show what the program reads, prints, and reports. The test suite runs every one of these programs ([section 21](#21-sources-and-maintenance)).
+- A block tagged `text` shows a template or a terminal session. It is not run.
+- A block tagged `csharp` shows host code. It is not run by the test suite, but it uses the API exactly as [section 15](#15-embedding-and-debugging-dudelang) describes it.
+- Angle brackets, as in `<value>`, mark a placeholder. Replace the whole thing, brackets included.
+- Figures are numbered and captioned. Each one is drawn from the behavior the implementation has, and is cross-checked against the text beside it.
+
+The book uses five kinds of callout:
+
+> [!NOTE]
+> A note adds context that a careful reader will want, but that you can skip on a first reading.
+
+> [!TIP]
+> A tip is a shortcut or a habit that avoids a common mistake.
+
+> [!IMPORTANT]
+> An important callout states a rule that the rest of the section depends on.
+
+> [!WARNING]
+> A warning describes a trap that produces an error, or a result that is surprising but correct.
+
+> [!CAUTION]
+> A caution describes a risk to data, to your machine, or to a program that runs untrusted code.
+
+### Getting help
+
+- Start with [section 20](#20-troubleshooting-and-faq), which lists the most common symptoms and their causes.
+- For the diagnostic a program prints, find its message in [section 13](#13-diagnostics-and-error-handling). Every message template is listed there, word for word.
+- The [repository README](../../README.md) explains how to build the project, and [the release notes](../rn/rn0.1.0.0.md) say what changed in this release.
+- The [known issues](../KNOWN-ISSUES.md) page and the [changelog](../CHANGELOG.md) list what is missing or changed.
 
 ## 1. Welcome to Dudelang
 
@@ -139,6 +228,10 @@ Interpreter: evaluates expressions and executes statements
        v
 Host-provided output, input, random generator and sleep
 ```
+
+![Diagram: .dude source flows to the lexer, then the parser, then the interpreter, which uses the host. Lexer and parser errors go to a diagnostics box instead.](images/fig-1-how-a-program-runs.svg)
+
+*Figure 1. How a Dudelang program runs. Diagnostics from the lexer or the parser go to standard error, and nothing runs.*
 
 If lexing or parsing fails, the interpreter is not called. If a runtime error occurs, execution stops at that point unless a `try`/`catch` in the program catches it. Completed side effects remain.
 
@@ -588,6 +681,10 @@ Expected output:
 
 Scopes determine which names are visible. The global scope is the parent of top-level blocks; built-ins live in a root scope outside globals. Each condition branch and loop iteration creates a scope. A function call creates a scope linked to the function's defining scope, not the caller's scope.
 
+![Diagram: three nested boxes. The root scope holds the built-ins, the global scope holds top-level declarations, and a block scope holds names for one branch, iteration, or call.](images/fig-2-scopes.svg)
+
+*Figure 2. Nested scopes. Name lookup starts in the innermost scope and moves outward.*
+
 ```dudelang
 THIS WAS A VALUED label IT REALLY TIED THE ROOM TOGETHER AS "outer"
 AM I WRONG THAT FAR OUT
@@ -824,6 +921,10 @@ From highest (binds most tightly) to lowest:
 | 8 | `NOT`, `!` | Right |
 | 9 | `AND ALSO DUDE`, `&&` | Left |
 | 10 | `OR MAYBE`, `\|\|` | Left |
+
+![Ladder of ten precedence levels, from grouping at the top to OR MAYBE at the bottom, with each level's associativity](images/fig-3-operator-precedence.svg)
+
+*Figure 3. Operator precedence, highest to lowest. The table above gives the same information in words.*
 
 > [!TIP]
 > Dudelang's logical NOT binds less tightly than equality and ordering. `NOT n IS 0` means `NOT (n IS 0)`. To compare the inverted value itself, use `(NOT n) IS 0`.
@@ -1240,7 +1341,7 @@ Output:
 NOSSING
 ```
 
-A call used as a standalone statement discards its return value. Parenthesizing an entire call does not change this rule. A bare expression such as `1 PLUS 2` or `f()[0]` is not allowed as a statement.
+A call used as a standalone statement discards its return value. Extra parentheses around a call, as in `(f(1))`, are allowed, and the statement still counts as a call. A bare expression such as `1 PLUS 2` or `f()[0]` is not allowed as a statement, because its outermost part is not a call.
 
 ### 11.2 Calls in reassignment
 
@@ -2520,6 +2621,10 @@ YOU'RE ENTERING A WORLD OF PAIN <value>
 
 A `try` has exactly one catch clause, and one `SHUT THE FUCK UP DONNY` closes the whole thing. There is no `finally`.
 
+![Flowchart: the try body runs. If a runtime error occurs, the catch body runs with the message bound to its name. Otherwise the catch body is skipped. Execution then continues after the terminator.](images/fig-4-try-and-catch.svg)
+
+*Figure 4. How `try` and `catch` run. Only Dudelang's own runtime errors take the yes branch.*
+
 - The try body runs until a runtime error is raised. The rest of the body is skipped, and completed side effects stay.
 - The catch body then runs with `<name>` bound to a **string**: the themed message **without** its location for a runtime error, or the display string of the value for a `throw`. `<name>` is a fresh, mutable variable in the catch body's scope.
 - If nothing fails, the catch body does not run.
@@ -2908,7 +3013,7 @@ Running this prints `5`. A syntax error is never thrown: it comes back in `Parse
 | `DudeRunner.Run(string)` | Parses and runs source; returns the `ParseResult` |
 | `DudeRunner.OnLargeStack<T>(Func<T>)` | Runs other work, such as dumping tokens, on the same kind of thread |
 | `Lexer.Tokenize(string)` | Tokens, lexical diagnostics, incomplete-input signal |
-| `Parser.Parse(string)` or `Parser.Parse(LexResult)` | Produces a validated program or diagnostics |
+| `Parser.Parse(string)` or `Parser.Parse(LexResult)` | Produces a validated program or diagnostics. Each takes an optional maximum nesting depth, which defaults to 256 |
 | `ParseResult.Succeeded` | True when `Program` is available |
 | `ParseResult.Errors`, `IsIncomplete` | Diagnostic collection and unfinished-input classification |
 | `AstPrinter.Print(DudeProgram)` | Canonical syntax-tree representation |
@@ -3107,6 +3212,10 @@ and `dudelang --ast small.dude` prints
 ### 17.5 The REPL
 
 Running `dudelang` with no arguments starts a read-evaluate-print loop. It prompts with `> `, reads a line, and runs it as soon as it forms a complete program.
+
+![Flowchart: show the prompt, read a line, then check in order for the quit phrase or .exit, for .cancel, and for a blank line with nothing pending. A remaining line joins the pending entry, which runs once it is complete. An incomplete entry waits for more lines.](images/fig-5-repl-flow.svg)
+
+*Figure 5. How the REPL handles each line. Every path that does not end the session returns to the prompt.*
 
 - **State persists.** Every entry shares one global scope and one input stream, so variables, constants, and functions carry over. Declaring a name from an earlier entry again is the usual redeclaration error.
 - **Unfinished input waits.** An open block, bracket, or block comment is not an error yet: the prompt becomes `... > ` until the entry is complete. Keywords inside strings and comments do not count.
@@ -3314,7 +3423,7 @@ No. Statements, input consumption, output, and mutations completed before the er
 
 ## 21. Sources and maintenance
 
-This manual describes the repository after Step 7 of the implementation plan. Paths below are relative to the repository root. Source implementation and tests take precedence when describing current behavior; the approved plan records the decisions behind it.
+This manual describes the repository after Step 10B of the implementation plan, the review that closed release 0.1.0.0. Paths below are relative to the repository root. Source implementation and tests take precedence when describing current behavior; the approved plan records the decisions behind it.
 
 | Repository source | Coverage |
 | --- | --- |
@@ -3331,6 +3440,8 @@ This manual describes the repository after Step 7 of the implementation plan. Pa
 | `src/Dudelang.Core/Diagnostics/Messages.cs`, `SourceSpan.cs`, `DudeException.cs` | Diagnostics |
 | `src/Dudelang.Cli/CliApp.cs`, `Repl.cs`, `Program.cs` | Command line and REPL |
 | `examples/*.dude` | The four sample programs |
+| `docs/man/images/*.svg` | The five figures. They are drawings of the behavior described in the text, reviewed by hand rather than by tests |
+| `docs/dev/Implementation-Plan-Updated.md` | Also the source for the grammar and the message templates |
 | `src/Dudelang.Tests/` | Tested behavior and boundary cases |
 
 ### How this manual is kept honest
@@ -3354,4 +3465,119 @@ This manual describes the repository after Step 7 of the implementation plan. Pa
 ### Verification of this edition
 
 Every runnable snippet in this manual was run through `DudeRunner` by `LanguageReferenceTests`, and its output and errors matched the text exactly. The full repository test suite passed with the build reporting no warnings.
+
+## Appendix A: Glossary
+
+Each term is defined as this book uses it. The last column points to the section that explains it in full.
+
+| Term | Meaning | Section |
+|:-----|:--------|:--------|
+| Argument | A value passed to a function or built-in inside parentheses | [11.1](#111-declare-call-and-return) |
+| Abstract syntax tree (AST) | The tree the parser builds from tokens. The `--ast` option prints it | [15.3](#153-inspect-tokens-and-syntax-trees) |
+| Block | The statements between an opening phrase and `SHUT THE FUCK UP DONNY` | [3.1](#31-files-and-statements) |
+| Bookend | The optional opening and closing phrases of a program | [3.1](#31-files-and-statements) |
+| Built-in | One of the five standard functions the interpreter provides | [12](#12-built-in-standard-library) |
+| Canonical spelling | The uppercase form of a keyword phrase, used in messages and in this book | [3.2](#32-case-identifiers-and-phrases) |
+| Closure | A function that keeps the variables of the scope where it was declared | [11.4](#114-first-class-functions-and-lexical-closures) |
+| Constant | A name declared with `DRAWING A LINE IN THE SAND`. Its binding cannot change | [5.2](#52-constants) |
+| Diagnostic | A message with a location, reported for a syntax or runtime error | [13.2](#132-understanding-locations) |
+| Display string | The text that printing shows for a value | [7.1](#71-print) |
+| Expression | Code that produces a value | [6](#6-expressions-and-operators) |
+| Global scope | The scope of top-level declarations | [5.3](#53-lexical-scope-and-shadowing) |
+| Host | The program that runs the interpreter and supplies its output, input, random numbers, and sleep | [15](#15-embedding-and-debugging-dudelang) |
+| Identifier | A name for a variable, constant, or function | [3.2](#32-case-identifiers-and-phrases) |
+| Index | A position in a list or string, counted from zero | [8.1](#81-create-and-read-lists) |
+| Keyword phrase | One or more words that the lexer reads as one token | [3.2](#32-case-identifiers-and-phrases) |
+| Lexer | The stage that turns source text into tokens | [2](#how-programs-execute) |
+| Limit | A fixed bound, such as the call depth or the string length | [16](#16-limits-and-responsible-execution) |
+| List | An ordered, mutable collection that can hold any values | [8.1](#81-create-and-read-lists) |
+| Parser | The stage that checks syntax and builds the tree | [2](#how-programs-execute) |
+| Reserved word | A single-word keyword that cannot be used as a name | [3.5](#35-reserved-words) |
+| REPL | The interactive read-evaluate-print loop | [17.5](#175-the-repl) |
+| Runtime error | An error raised while a valid program runs | [13.4](#134-runtime-errors) |
+| Scope | The set of names visible at a point in the program | [5.3](#53-lexical-scope-and-shadowing) |
+| Shadowing | A declaration that hides an outer name of the same spelling | [5.3](#53-lexical-scope-and-shadowing) |
+| Snapshot | The copy of a list's slots that a for-each loop walks | [10.2](#102-for-each) |
+| Statement | An instruction that acts but does not produce a value | [3.1](#31-files-and-statements) |
+| Syntax error | An error found before the program runs | [13.3](#133-syntax-errors) |
+| Terminator | The phrase `SHUT THE FUCK UP DONNY` that closes a block | [3.1](#31-files-and-statements) |
+| Thrown value | The value of a `YOU'RE ENTERING A WORLD OF PAIN` statement, which reaches a catch as text | [13.6](#136-try-catch-and-throw) |
+| Token | A piece of source text that the lexer has classified | [15.3](#153-inspect-tokens-and-syntax-trees) |
+| Truthiness | Whether a value counts as true or false in a condition | [4.3](#43-booleans-null-and-truthiness) |
+| UTF-16 code unit | The unit in which string length and indexes are counted | [4.2](#42-strings) |
+
+## Appendix B: Idioms and style
+
+This appendix collects habits that make Dudelang programs easier to read and less likely to fail. None of them is required. Each one follows from behavior described earlier in the book.
+
+### B.1 Layout
+
+- Indent the body of each block by four spaces, as the examples do. Indentation has no meaning to the language, but it shows the structure to the next reader.
+- Close every block with `SHUT THE FUCK UP DONNY` on a line of its own. A comment after the terminator needs a space before `DONNY:` ([section 3.3](#33-comments)).
+- Keep one statement on each line. Split a long list or argument list across lines, with a trailing comma on the last item.
+
+### B.2 Names
+
+- Choose names that say what the value is, such as `pins` or `frameNumber`.
+- Identifiers are case-sensitive, so `Score` and `score` are two different names. Avoid pairs like that, because they are easy to confuse.
+- Do not name a variable after a built-in unless you mean to shadow it ([section 12](#12-built-in-standard-library)).
+
+### B.3 Values and checks
+
+- Compare with `NOSSING` directly when a value may be missing. Zero is a valid index and a falsy value ([section 14.4](#144-find-an-element-safely)).
+- Use constants for values that should not be reassigned. A constant list can still change, so copy it before you rely on it ([section 5.2](#52-constants)).
+- Convert text that comes from input with `BONES_OR_CLAMS` inside a `try`/`catch`, so a bad line does not stop the program ([section 7.2](#72-read-input)).
+
+### B.4 Control flow
+
+- Return early with `THROWING ROCKS TONIGHT` instead of nesting the rest of the function inside an else branch (example B.1).
+- Use `FOR EVERY` when you need each element and nothing else. Use `KEEP ROLLING WHILE` with a counter when you need a position or a more complicated stop condition.
+- Use parentheses to make precedence visible, even where the table would not require them ([section 6.4](#64-operator-precedence)).
+- Give every `KEEP ROLLING WHILE` loop an exit condition that it can reach ([section 10](#10-loops-and-iteration)).
+
+### B.5 Errors
+
+- Catch only the errors you expect. A catch body that hides everything makes bugs hard to find.
+- Use an assertion to state a rule once, close to where it matters ([section 13.5](#135-assertions)).
+
+**Example B.1: an early return**
+
+```dudelang
+THIS IS WHAT HAPPENS WHEN YOU describe(n)
+    AM I WRONG THAT n DRAWS LESS WATER THAN 0
+        THROWING ROCKS TONIGHT "negative"
+    SHUT THE FUCK UP DONNY
+    THROWING ROCKS TONIGHT "zero or more"
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT describe(-3)
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT describe(4)
+```
+
+Output:
+
+```output
+negative
+zero or more
+```
+
+**Example B.2: a fallback value**
+
+```dudelang
+THIS IS WHAT HAPPENS WHEN YOU parseOr(text, fallback)
+    NOTHING IS FUCKED HERE
+        THROWING ROCKS TONIGHT BONES_OR_CLAMS(text)
+    THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS problem
+        THROWING ROCKS TONIGHT fallback
+    SHUT THE FUCK UP DONNY
+SHUT THE FUCK UP DONNY
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT parseOr("42", 0)
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT parseOr("forty-two", 0)
+```
+
+Output:
+
+```output
+42
+0
+```
 

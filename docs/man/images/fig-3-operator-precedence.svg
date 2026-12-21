@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" role="img" aria-labelledby="fig2-title fig2-desc">
+  <title id="fig2-title">Operator precedence, highest to lowest</title>
+  <desc id="fig2-desc">Ten precedence levels from grouping at the top, which binds most tightly, to OR MAYBE at the bottom, which binds least tightly.</desc>
+  <g font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1F2A36">
+    <text x="20" y="18" font-size="12" fill="#4A5563">Binds most tightly</text>
+    <rect x="20" y="28" width="720" height="30" rx="6" fill="#D9E7F6" stroke="#2F5D8A" stroke-width="1"/>
+    <text x="34" y="48" font-weight="bold">1</text>
+    <text x="70" y="48">Grouping (expr) and primary values</text>
+    <text x="728" y="48" text-anchor="end" font-size="12" fill="#4A5563">explicit</text>
+    <rect x="20" y="65" width="720" height="30" rx="6" fill="#D9E7F6" stroke="#2F5D8A" stroke-width="1"/>
+    <text x="34" y="85" font-weight="bold">2</text>
+    <text x="70" y="85">Call f(...) and index x[...]</text>
+    <text x="728" y="85" text-anchor="end" font-size="12" fill="#4A5563">left to right</text>
+    <rect x="20" y="102" width="720" height="30" rx="6" fill="#D9E7F6" stroke="#2F5D8A" stroke-width="1"/>
+    <text x="34" y="122" font-weight="bold">3</text>
+    <text x="70" y="122">Unary MINUS and -</text>
+    <text x="728" y="122" text-anchor="end" font-size="12" fill="#4A5563">right</text>
+    <rect x="20" y="139" width="720" height="30" rx="6" fill="#E6F0FA" stroke="#2F5D8A" stroke-width="1"/>
+    <text x="34" y="159" font-weight="bold">4</text>
+    <text x="70" y="159">TIMES, DIVIDED BY, MODULO; *, /, %</text>
+    <text x="728" y="159" text-anchor="end" font-size="12" fill="#4A5563">left</text>
+    <rect x="20" y="176" width="720" height="30" rx="6" fill="#E6F0FA" stroke="#2F5D8A" stroke-width="1"/>
+    <text x="34" y="196" font-weight="bold">5</text>
+    <text x="70" y="196">PLUS, MINUS; +, -</text>
+    <text x="728" y="196" text-anchor="end" font-size="12" fill="#4A5563">left</text>
+    <rect x="20" y="213" width="720" height="30" rx="6" fill="#E6F0FA" stroke="#2F5D8A" stroke-width="1"/>
+    <text x="34" y="233" font-weight="bold">6</text>
+    <text x="70" y="233">DRAWS MORE/LESS WATER THAN, AT LEAST/MOST ...; &gt;, &lt;, &gt;=, &lt;=</text>
+    <text x="728" y="233" text-anchor="end" font-size="12" fill="#4A5563">does not chain</text>
+    <rect x="20" y="250" width="720" height="30" rx="6" fill="#F2F7FC" stroke="#2F5D8A" stroke-width="1"/>
+    <text x="34" y="270" font-weight="bold">7</text>
+    <text x="70" y="270">IS, IS NOT; ==, !=</text>
+    <text x="728" y="270" text-anchor="end" font-size="12" fill="#4A5563">does not chain</text>
+    <rect x="20" y="287" width="720" height="30" rx="6" fill="#F2F7FC" stroke="#2F5D8A" stroke-width="1"/>
+    <text x="34" y="307" font-weight="bold">8</text>
+    <text x="70" y="307">NOT; !</text>
+    <text x="728" y="307" text-anchor="end" font-size="12" fill="#4A5563">right</text>
+    <rect x="20" y="324" width="720" height="30" rx="6" fill="#F2F7FC" stroke="#2F5D8A" stroke-width="1"/>
+    <text x="34" y="344" font-weight="bold">9</text>
+    <text x="70" y="344">AND ALSO DUDE; &amp;&amp;</text>
+    <text x="728" y="344" text-anchor="end" font-size="12" fill="#4A5563">left</text>
+    <rect x="20" y="361" width="720" height="30" rx="6" fill="#F2F7FC" stroke="#2F5D8A" stroke-width="1"/>
+    <text x="34" y="381" font-weight="bold">10</text>
+    <text x="70" y="381">OR MAYBE; ||</text>
+    <text x="728" y="381" text-anchor="end" font-size="12" fill="#4A5563">left</text>
+    <text x="20" y="412" font-size="12" fill="#4A5563">Binds least tightly</text>
+  </g>
+</svg>

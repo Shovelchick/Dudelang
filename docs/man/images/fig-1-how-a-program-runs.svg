@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" role="img" aria-labelledby="fig1-title fig1-desc">
+  <title id="fig1-title">How a Dudelang program runs</title>
+  <desc id="fig1-desc">Source text goes to the lexer, then to the parser, then to the interpreter. Lexer and parser errors are reported and nothing runs. The interpreter talks to the host for output, input, random numbers and sleep.</desc>
+  <defs>
+    <marker id="arrow1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4A5563"/>
+    </marker>
+    <marker id="arrow1-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#B26A00"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1F2A36">
+    <rect x="10" y="30" width="150" height="62" rx="8" fill="#EEF4FB" stroke="#2F5D8A" stroke-width="1.5"/>
+    <text x="85" y="58" text-anchor="middle" font-weight="bold">.dude source</text>
+    <text x="85" y="78" text-anchor="middle" font-size="12" fill="#4A5563">UTF-8 text</text>
+
+    <rect x="200" y="30" width="150" height="62" rx="8" fill="#EEF4FB" stroke="#2F5D8A" stroke-width="1.5"/>
+    <text x="275" y="58" text-anchor="middle" font-weight="bold">Lexer</text>
+    <text x="275" y="78" text-anchor="middle" font-size="12" fill="#4A5563">text to tokens</text>
+
+    <rect x="390" y="30" width="150" height="62" rx="8" fill="#EEF4FB" stroke="#2F5D8A" stroke-width="1.5"/>
+    <text x="465" y="58" text-anchor="middle" font-weight="bold">Parser</text>
+    <text x="465" y="78" text-anchor="middle" font-size="12" fill="#4A5563">tokens to syntax tree</text>
+
+    <rect x="580" y="30" width="170" height="62" rx="8" fill="#EEF4FB" stroke="#2F5D8A" stroke-width="1.5"/>
+    <text x="665" y="58" text-anchor="middle" font-weight="bold">Interpreter</text>
+    <text x="665" y="78" text-anchor="middle" font-size="12" fill="#4A5563">evaluates the tree</text>
+
+    <line x1="160" y1="61" x2="198" y2="61" stroke="#4A5563" stroke-width="1.5" marker-end="url(#arrow1)"/>
+    <line x1="350" y1="61" x2="388" y2="61" stroke="#4A5563" stroke-width="1.5" marker-end="url(#arrow1)"/>
+    <line x1="540" y1="61" x2="578" y2="61" stroke="#4A5563" stroke-width="1.5" marker-end="url(#arrow1)"/>
+
+    <rect x="200" y="140" width="340" height="50" rx="8" fill="#FFF4E0" stroke="#B26A00" stroke-width="1.5"/>
+    <text x="370" y="161" text-anchor="middle" font-weight="bold">Diagnostics on standard error</text>
+    <text x="370" y="180" text-anchor="middle" font-size="12" fill="#4A5563">a syntax error means nothing runs</text>
+    <line x1="275" y1="92" x2="275" y2="138" stroke="#B26A00" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow1-warn)"/>
+    <line x1="465" y1="92" x2="465" y2="138" stroke="#B26A00" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow1-warn)"/>
+
+    <rect x="580" y="140" width="170" height="50" rx="8" fill="#EEF4FB" stroke="#2F5D8A" stroke-width="1.5"/>
+    <text x="665" y="161" text-anchor="middle" font-weight="bold">Host</text>
+    <text x="665" y="180" text-anchor="middle" font-size="12" fill="#4A5563">output, input, random, sleep</text>
+    <line x1="665" y1="92" x2="665" y2="138" stroke="#4A5563" stroke-width="1.5" marker-end="url(#arrow1)"/>
+  </g>
+</svg>

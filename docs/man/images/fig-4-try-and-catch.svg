@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" role="img" aria-labelledby="fig4-title fig4-desc">
+  <title id="fig4-title">How try and catch run</title>
+  <desc id="fig4-desc">The try body runs. If a runtime error occurs, the catch body runs with the error message bound to its name. Otherwise the catch body is skipped. Either way, execution continues after the terminator.</desc>
+  <defs>
+    <marker id="fig4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4A5563"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1F2A36">
+
+    <rect x="20" y="100" width="220" height="56" rx="8" fill="#EEF4FB" stroke="#2F5D8A" stroke-width="1.5"/>
+    <text x="130.0" y="124.0" text-anchor="middle" font-weight="bold">NOTHING IS FUCKED HERE</text>
+    <text x="130.0" y="142.0" text-anchor="middle" font-size="12" fill="#4A5563">try body runs</text>
+    <line x1="240" y1="128" x2="276" y2="128" stroke="#4A5563" stroke-width="1.5" marker-end="url(#fig4-arrow)"/>
+    <polygon points="345,84 410,128 345,172 280,128" fill="#FFF4E0" stroke="#B26A00" stroke-width="1.5"/>
+    <text x="345" y="124" text-anchor="middle" font-weight="bold">Runtime</text>
+    <text x="345" y="141" text-anchor="middle" font-weight="bold">error?</text>
+    <polyline points="410,128 420,128 420,46 440,46" fill="none" stroke="#4A5563" stroke-width="1.5" marker-end="url(#fig4-arrow)"/>
+    <text x="424" y="118" font-size="12" fill="#4A5563">yes</text>
+    <rect x="440" y="16" width="300" height="60" rx="8" fill="#EEF4FB" stroke="#2F5D8A" stroke-width="1.5"/>
+    <text x="590.0" y="42.0" text-anchor="middle" font-weight="bold">THE GODDAMN PLANE HAS CRASHED ...</text>
+    <text x="590.0" y="60.0" text-anchor="middle" font-size="12" fill="#4A5563">catch body runs; name is a string</text>
+    <polyline points="345,172 345,210 440,210" fill="none" stroke="#4A5563" stroke-width="1.5" marker-end="url(#fig4-arrow)"/>
+    <text x="352" y="196" font-size="12" fill="#4A5563">no</text>
+    <rect x="440" y="186" width="300" height="56" rx="8" fill="#F2F2F2" stroke="#5B6470" stroke-width="1.5"/>
+    <text x="590.0" y="210.0" text-anchor="middle" font-weight="bold">SHUT THE FUCK UP DONNY</text>
+    <text x="590.0" y="228.0" text-anchor="middle" font-size="12" fill="#4A5563">next statement continues</text>
+    <line x1="590" y1="76" x2="590" y2="186" stroke="#4A5563" stroke-width="1.5" marker-end="url(#fig4-arrow)"/>
+    <text x="20" y="252" font-size="12" fill="#4A5563">Syntax errors never get this far: they stop the program before it starts.</text>
+  </g>
+</svg>

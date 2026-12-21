@@ -26,7 +26,7 @@ This folder holds the user documentation for Dudelang, an interpreted, *The Big 
 |:-----|:---------------|:--------------|
 | [Language reference](LANGUAGE-REFERENCE.md) | The whole language: syntax, values, operators, control flow, functions, the five built-ins, every error message, the command line and REPL, embedding in C#, limits, and the grammar | First-time programmers, experienced developers, and applications that embed Dudelang |
 
-The language reference is one page, with a table of contents at the top. These are the sections you are most likely to want:
+The language reference is one book in one file. It opens with a preface, runs through twenty-one chapters, closes with two appendices, and uses five figures from the [images](images) folder. A contents list at the top links to every part. These are the sections you are most likely to want:
 
 | If you want to | Read |
 |:---------------|:-----|
@@ -39,6 +39,9 @@ The language reference is one page, with a table of contents at the top. These a
 | Use the command line or the REPL | [17. Command line and REPL](LANGUAGE-REFERENCE.md#17-command-line-and-repl) |
 | Run Dudelang from C# | [15. Embedding and debugging Dudelang](LANGUAGE-REFERENCE.md#15-embedding-and-debugging-dudelang) |
 | Find a keyword's exact spelling | [18. Language quick reference](LANGUAGE-REFERENCE.md#18-language-quick-reference) |
+| Learn the conventions and what the callouts mean | [Preface](LANGUAGE-REFERENCE.md#preface) |
+| Look up a term | [Appendix A. Glossary](LANGUAGE-REFERENCE.md#appendix-a-glossary) |
+| Write clearer programs | [Appendix B. Idioms and style](LANGUAGE-REFERENCE.md#appendix-b-idioms-and-style) |
 
 ## Where to start
 
