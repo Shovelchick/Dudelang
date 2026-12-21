@@ -504,7 +504,7 @@ FAR OUT
 FAR OUT
 ```
 
-The first eight values (`BUMMER` to `[]`) are falsy, and everything after them is truthy.
+The first seven values (`BUMMER` to `[]`) are falsy, and everything after them is truthy.
 
 ## 5. Variables, constants, and scope
 
@@ -650,7 +650,7 @@ Apart from string concatenation with `PLUS`, arithmetic requires numbers; there 
 | `AT LEAST DRAWS AS MUCH WATER AS` | `>=` | Greater than or equal |
 | `AT MOST DRAWS AS MUCH WATER AS` | `<=` | Less than or equal |
 
-Equality works on any values without conversion. Different types are unequal; primitives compare by value, lists compare structurally (including nested contents), and functions/built-ins compare by reference. NaN is never equal, even to itself or within a list compared with itself. List equality handles cycles with a depth guard.
+Equality works on any values without conversion. Different types are unequal; primitives compare by value, lists compare structurally (including nested contents), and functions/built-ins compare by reference. NaN is never equal, even to itself or within a list compared with itself. A list that contains itself is safe to compare: a pair of lists already being compared counts as equal. Comparing lists nested deeper than 128 levels raises the nesting-depth error ([section 16](#16-limits-and-responsible-execution)).
 
 Ordering is defined only for two numbers or two strings. String comparison uses ordinal UTF-16 ordering, not dictionary order or the current locale. Ordering comparisons involving NaN are false.
 
@@ -1964,7 +1964,7 @@ Error:
 1:1: This is a very complicated case, Maude. 'FUCK IT, LET'S GO BOWLING' only works inside a function.
 ```
 
-Three syntax errors have no snippet because their source is impractical to print here: a number literal with more than 308 digits (`Number is too large`), a non-breaking space in the source (`Unexpected character U+00A0`), and nesting past 256 levels, such as 257 opening parentheses in a row (`Nested deeper than 256 levels`). The test suite covers each of them.
+Three syntax errors have no snippet because their source is impractical to print here: a number literal larger than the largest finite number, about 1.8 × 10^308, such as `2` followed by 308 zeros (`Number is too large`), a non-breaking space in the source (`Unexpected character U+00A0`), and nesting past 256 levels, such as 257 opening parentheses in a row (`Nested deeper than 256 levels`). The test suite covers each of them.
 
 ### 13.4 Runtime errors
 
@@ -2921,7 +2921,7 @@ The canonical AST uses symbols for operators, `#true`, `#false`, and `#null` for
 | `MaxValueDepth` | 128 | List nesting when comparing or displaying; excessive depth raises runtime error |
 | `MaxDisplayElements` | 10,000 | Total list elements emitted across nested lists in one display; excess is truncated with `...` |
 
-The display limit does not alter stored lists. At exactly the limit a complete display is possible; when truncated, the output stops at the ellipsis without necessarily closing brackets. Shared nested lists and cycles have special handling to prevent excessive recursion. Display limits apply to printing, string concatenation, and `WHITE_RUSSIAN`.
+The display limit does not alter stored lists. At exactly the limit a complete display is possible; when truncated, the output stops at the ellipsis without necessarily closing brackets. Shared nested lists and cycles have special handling to prevent excessive recursion. Display limits apply to printing, string concatenation, `WHITE_RUSSIAN`, and `throw`.
 
 Left-associated chains of operators, calls, and indexes do not add parse nesting simply by their length. The parser, evaluator, and tree printer use iterative traversal for such chains.
 

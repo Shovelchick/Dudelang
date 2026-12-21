@@ -96,7 +96,7 @@ its review) of the
 * Step 6 review: no defects found in how files run or how the REPL sorts its input. Typing the quit phrase without its comma, or with extra spaces, now ends the session instead of being silently ignored.
 * Step 7 review: no defects found in the sample programs or their tests. `bowling_score.dude` now builds its lists of rolls with a recursive function, and `hello.dude` prints `Bowlers on the lane: 4` instead of `Bowlers on lane 4: 4`.
 * Step 8: the language reference's example that reads input did not say which lines it reads, and so printed `Input ended.` instead of the documented result. It now lists its input. No defects were found in how programs run.
-* Step 8 review: no defects found in how programs run.
+* Step 8 review: no defects found in how programs run. Four sentences in the language reference were corrected: the size at which a number literal is too large (about 1.8 × 10^308, not 308 digits), the count of falsy values in the truthiness example, `throw` among the places the display limit applies, and how list equality handles cycles and deep nesting.
 * Displaying lists with heavily shared sub-lists no longer takes exponential time.
 * A shared sub-list reached again past the nesting-depth limit now raises the depth guard whichever occurrence is compared first.
 * A cycle through exactly 128 lists now compares as equal instead of raising the depth guard, matching how it displays.
