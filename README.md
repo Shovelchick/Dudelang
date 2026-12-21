@@ -6,8 +6,9 @@
 > Dudelang is in early development. The repository currently contains the
 > solution scaffold, diagnostics, runtime value model, lexer, parser,
 > interpreter, a command-line runner with an interactive REPL, four sample
-> programs, and a language reference. The standard library is limited to the
-> five built-ins, and stress and cross-platform hardening is still to come.
+> programs, a language reference, and stress and cross-platform tests. The
+> standard library is limited to the five built-ins, and the final v0.1 review
+> is still to come.
 
 ***
 
@@ -75,7 +76,8 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 7 | Sample programs and end-to-end tests | Done, reviewed |
 | 8 | Language reference, with every example tested | Done, reviewed |
 | 9 | XML documentation comments and formatting | Done |
-| 10 onward | Hardening, final review, release | Not started |
+| 10A | Hardening: stress, randomized, and cross-platform tests | Done |
+| 10B onward | Final review, release | Not started |
 
 What exists today:
 
@@ -95,16 +97,19 @@ What exists today:
   conditions, loops, asserts, functions with closures, the built-ins, and
   `try`/`catch` and `throw`, with themed runtime errors.
 * `DudeRunner`, which parses and runs source on a thread with a 64 MB stack, so
-  deep recursion ends in a themed error instead of crashing the process.
+  deep recursion ends in a themed error instead of crashing the process. Each
+  limit on its own needs at most about 1.4 MB of it (measured on macOS).
+* A maximum string length of 1,000,000 characters, with a themed error that a
+  program can catch, so a string that keeps doubling can't crash the process.
 * `Dudelang.Cli`: the `dudelang` command. It runs a `.dude` file, dumps its
   tokens (`--tokens`) or syntax tree (`--ast`), or starts a REPL that keeps its
   variables between entries, waits for the rest of an unfinished block, and
   reports errors without ending the session.
 * `examples/`: four runnable sample programs (`hello.dude`, `fizzbuzz.dude`, `bowling_score.dude`, and `nihilists_try_catch.dude`). Run one with `dotnet run --project src/Dudelang.Cli -- run examples/fizzbuzz.dude`.
 * `docs/man/`: the language reference and a manual index. Every example in the reference is run by the test suite, which also checks that the reference mentions every error message, keyword, and operator the code has.
-* `Dudelang.Tests`: xUnit v3 tests for the above, including end-to-end tests that check the exact output of every sample program and the plan's conformance samples, tests that run every example in the language reference, CLI and REPL tests driven through readers and writers, phrase-table self-checks, and randomized lexer and parser fuzz tests.
+* `Dudelang.Tests`: xUnit v3 tests for the above, including end-to-end tests that check the exact output of every sample program and the plan's conformance samples, tests that run every example in the language reference, CLI and REPL tests driven through readers and writers, phrase-table self-checks, randomized lexer and parser fuzz tests, stress tests at and past every limit (with probes that run the real `dudelang` command in a child process), randomized rewrites of keyword spelling, spacing, and operators that must not change a program, and tests for LF, CRLF, and CR line endings and UTF-8 with and without a byte order mark.
 * XML documentation comments on the public types and members of `Dudelang.Core` and `Dudelang.Cli`, and an `.editorconfig` with the formatting rules.
-* CI on Linux, Windows, and macOS for every pull request, with a formatting check on Linux.
+* CI on Linux, Windows, and macOS for every pull request, with a formatting check on Linux and a record of how much stack each limit needs on each platform.
 
 ## Build from source
 
