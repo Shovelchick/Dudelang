@@ -5,15 +5,15 @@
     <img src="../../.github/logo/DudelangLogo-Minimalist-Light.png" alt="Dudelang logo" width="336">
   </picture>
 
+  <h1>Dudelang Language Reference and User Manual</h1>
+
 </div>
 
-# Dudelang Language Reference and User Manual
-
-**Language version:** 0.1 (release 0.1.0.0)  
-**Implementation baseline:** Steps 1 to 10B of the [implementation plan](../dev/Implementation-Plan-Updated.md), December 21, 2026  
-**Audience:** First-time programmers, experienced developers, and applications embedding Dudelang  
-**Edition:** First edition, for release 0.1.0.0 (December 21, 2026)  
-**Status:** Alpha. Read the [Preface](#preface) first if this is your first visit.
+> **Language version:** 0.1 (release 0.1.0.0)  
+> **Implementation baseline:** Steps 1 to 10B of the [implementation plan](../dev/Implementation-Plan-Updated.md), December 21, 2026  
+> **Audience:** First-time programmers, experienced developers, and applications embedding Dudelang  
+> **Edition:** First edition, for release 0.1.0.0 (December 21, 2026)  
+> **Status:** Alpha. Read the [Preface](#preface) first if this is your first visit.
 
 > [!WARNING]
 > Dudelang is early, alpha-stage software. Everything the v0.1 plan promises for the language is implemented, including `try`/`catch`, the command-line runner, the interactive console, and a maximum string length ([section 16](#16-limits-and-responsible-execution)). This manual describes release 0.1.0.0.
