@@ -74,7 +74,8 @@ and the step-by-step guide is [Implementation-Steps.md](docs/dev/Implementation-
 | 6 | CLI runner and interactive REPL | Done, reviewed |
 | 7 | Sample programs and end-to-end tests | Done, reviewed |
 | 8 | Language reference, with every example tested | Done, reviewed |
-| 9 onward | XML docs and formatting, hardening, final review, release | Not started |
+| 9 | XML documentation comments and formatting | Done |
+| 10 onward | Hardening, final review, release | Not started |
 
 What exists today:
 
@@ -102,7 +103,8 @@ What exists today:
 * `examples/`: four runnable sample programs (`hello.dude`, `fizzbuzz.dude`, `bowling_score.dude`, and `nihilists_try_catch.dude`). Run one with `dotnet run --project src/Dudelang.Cli -- run examples/fizzbuzz.dude`.
 * `docs/man/`: the language reference and a manual index. Every example in the reference is run by the test suite, which also checks that the reference mentions every error message, keyword, and operator the code has.
 * `Dudelang.Tests`: xUnit v3 tests for the above, including end-to-end tests that check the exact output of every sample program and the plan's conformance samples, tests that run every example in the language reference, CLI and REPL tests driven through readers and writers, phrase-table self-checks, and randomized lexer and parser fuzz tests.
-* CI on Linux, Windows, and macOS for every pull request.
+* XML documentation comments on the public types and members of `Dudelang.Core` and `Dudelang.Cli`, and an `.editorconfig` with the formatting rules.
+* CI on Linux, Windows, and macOS for every pull request, with a formatting check on Linux.
 
 ## Build from source
 
@@ -123,6 +125,7 @@ From the repository root:
 dotnet restore src/Dudelang.slnx
 dotnet build src/Dudelang.slnx
 dotnet test src/Dudelang.slnx
+dotnet format src/Dudelang.slnx --verify-no-changes
 ```
 
 ## Usage

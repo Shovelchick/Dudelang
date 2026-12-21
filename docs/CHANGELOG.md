@@ -44,6 +44,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tests for the exact message, location, and caught text of every kind of runtime error, for recursion to exactly 512 calls and one past it, and for host exceptions passing through unchanged.
 - Interpreter tests, including scoping, evaluation order, closures, the built-ins at and past their bounds, operator, index, and call chains of 20,000 links, and the location of every runtime error.
 - Manual index, `docs/man/README.md`.
+- XML documentation comments on every public type and member of `Dudelang.Core` and `Dudelang.Cli`.
+- An `.editorconfig` with the formatting rules, and a CI step that checks them with `dotnet format --verify-no-changes`.
 - Language reference examples that cover every construct, operator and its symbol, literal, value rule, built-in, and error message, with an example for each of the reserved words and for break and continue, void returns, index assignment, `AND ALSO DUDE`, `OR MAYBE`, `NOT`, `WHITE_RUSSIAN`, closures, and block comments. Each example is followed by its exact output, input, or error.
 - `LanguageReferenceTests`, which run every example in the language reference and fail when the reference drifts from the language: a message template, keyword, token kind, operator spelling, limit, reserved word, REPL transcript, or `--tokens` and `--ast` output that does not match the code, or a link to a heading that does not exist.
 

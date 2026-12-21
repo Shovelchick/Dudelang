@@ -26,8 +26,8 @@ CI), Step 2 (diagnostics and runtime value model, with its review), Step 3
 5B (functions, closures, and built-ins, with its review), Step 5C (error
 handling, limits, and runner, with its review), Step 6 (command-line
 runner and REPL, with its review), Step 7 (sample programs and
-end-to-end tests, with its review), and Step 8 (language reference, with
-its review) of the
+end-to-end tests, with its review), Step 8 (language reference, with
+its review), and Step 9 (XML documentation and formatting) of the
 [implementation plan](../dev/Implementation-Plan-Updated.md).
 
 ## Source code
@@ -55,6 +55,7 @@ its review) of the
 * Themed messages for every kind of type mismatch. Every runtime error is reported at an exact location.
 * Four sample programs in `examples/`: `hello.dude`, `fizzbuzz.dude`, `bowling_score.dude`, and `nihilists_try_catch.dude`. Between them they use functions, recursion, loops, lists, `SLIP`, the built-ins, `try`/`catch`/`throw`, and asserts.
 * `EndToEndExampleTests`, which run every sample program through `DudeRunner` and through the command line and check the exact output, plus the plan's four conformance samples (C1 to C4) with their agreed results. The sample programs are copied next to the test build so the tests find them.
+* XML documentation comments on every public type and member of `Dudelang.Core` and `Dudelang.Cli`. No code behavior or signatures changed.
 * Tests for diagnostics, messages, values, the lexer, the phrase table, the parser, the printer, and the interpreter, including randomized tests. The Step 5A review added tests for errors on values that are themselves operations or index chains, `Infinity` and `NaN` as an index, the nesting guard from either side of `PLUS` and from `IS NOT`, and the output's own line ending. Step 5B added tests for returns, closures, recursion, call errors, the call limit and its recovery, and each built-in at and past its bounds. The Step 5B review added tests for closures made in a `while` body, an argument that changes the variable being called, where the call limit is reported for a prefixed call, the default random generator and sleep, and more edge cases for built-in arguments. Step 5C added tests for `try`/`catch` and `throw`, the exact message and location of every kind of runtime error, recursion at 500, 512, and 513 calls, recovery after the limit, and host exceptions. The Step 5C review added tests for 512 calls that each sit inside a deeply nested expression, all calls being available again after a host exception, and errors caught and thrown again where the stack has run out. The Step 6 review added tests for the exact text of runtime and syntax errors on the command line, every syntax error in a file being reported, a missing file with `--tokens` and `--ast`, mismatched and open brackets inside an open block in the REPL, functions kept between entries, and a program reading the next line of a REPL session. The Step 7 review added no tests. Step 8 added `LanguageReferenceTests`, which run every example in the language reference (more than 100 of them) and check that the reference still names every message template, keyword phrase, token kind, operator spelling, reserved word, and limit, that the command-line and REPL examples match what the program prints, and that every link to a heading in the reference works. The Step 8 review added tests for the three syntax errors that the reference describes without an example (a number too large, a non-breaking space, and nesting past 256 levels), and for the links from the manual index into the reference.
 
 ### Changed
@@ -116,6 +117,7 @@ None.
 * Added CI (`.github/workflows/ci.yml`) that restores, builds, and tests on Linux, Windows, and macOS for every pull request and for pushes to `development` and `main`.
 * Replaced the README template with the Dudelang README.
 * Added the language reference manual, `docs/man/LANGUAGE-REFERENCE.md`, and in Step 8 brought it up to date and added the manual index, `docs/man/README.md`. The reference now covers `try`/`catch` and `throw`, the command line and REPL, `DudeRunner`, the sample programs, the reserved words, and an example for every error message. Examples that the tests found out of date were fixed, and one that read input now says which lines it reads. The root README and the changelog were updated to match.
+* Added `.editorconfig` with the formatting rules, and a CI step on Linux that runs `dotnet format src/Dudelang.slnx --verify-no-changes`. The existing code already passed it, so no code was reformatted.
 * Replaced the template logo with the Dudelang logo (minimalist version) in the README and every page under `docs/`.
 
 ## Miscellaneous
