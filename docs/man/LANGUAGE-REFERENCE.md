@@ -226,6 +226,35 @@ Still here
 
 Block comments do not nest. They also consume their internal line breaks, so use a newline outside the comment when you intend to separate statements. A missing closing comment marker is a syntax error. Neither comment form is recognized inside quoted strings.
 
+> [!WARNING]
+> The block terminator `SHUT THE FUCK UP DONNY` already ends in `DONNY`, so `SHUT THE FUCK UP DONNY: end of loop` does not start a comment. The phrase takes the word, and the colon left over is a syntax error. Write `DONNY:` again after a space.
+
+```dudelang
+AM I WRONG THAT FAR OUT
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Inside"
+SHUT THE FUCK UP DONNY: end of the if
+```
+
+Error:
+
+```error
+3:23: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected character ':')
+```
+
+With the comment written after the terminator, the block closes as intended:
+
+```dudelang
+AM I WRONG THAT FAR OUT
+    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Inside"
+SHUT THE FUCK UP DONNY DONNY: end of the if
+```
+
+Output:
+
+```output
+Inside
+```
+
 ### 3.4 Multiline formatting
 
 ```dudelang
@@ -3007,7 +3036,7 @@ The command line is the project `src/Dudelang.Cli`. There is no packaged executa
 | `dudelang --ast <file.dude>` | Print the syntax tree of a file |
 | `dudelang` | Start the interactive REPL |
 
-A program's output goes to standard output and its input is read from standard input. Exactly one file must follow a command, and a file name may not start with `-`. Anything else prints the usage line to standard error:
+A program's output goes to standard output and its input is read from standard input. On Windows, redirected input and output (a file or a pipe) are UTF-8, and a console window is written and read as Unicode, so the em-dash in some messages and any text a program prints show correctly whatever the console's code page. On macOS and Linux they use the terminal's encoding, which is normally UTF-8. Exactly one file must follow a command, and a file name may not start with `-`. Anything else prints the usage line to standard error:
 
 ```text
 Usage: dudelang [run] <file.dude> | dudelang --tokens <file.dude> | dudelang --ast <file.dude> | dudelang
@@ -3081,7 +3110,7 @@ Running `dudelang` with no arguments starts a read-evaluate-print loop. It promp
 
 - **State persists.** Every entry shares one global scope and one input stream, so variables, constants, and functions carry over. Declaring a name from an earlier entry again is the usual redeclaration error.
 - **Unfinished input waits.** An open block, bracket, or block comment is not an error yet: the prompt becomes `... > ` until the entry is complete. Keywords inside strings and comments do not count.
-- **Errors do not end the session.** A syntax or runtime error is written to standard error as `<repl>:line:column: message`, the entry is dropped, and the prompt returns. Side effects that finished before a runtime error stay.
+- **Errors do not end the session.** A syntax or runtime error is written to standard error as `<repl>:line:column: message`, the entry is dropped, and the prompt returns. Side effects that finished before a runtime error stay. A mistake made while a block, bracket, or block comment is still open is reported on its own, without an error for the missing `SHUT THE FUCK UP DONNY`, closing bracket, or `V.I. LENIN`, because you hadn't finished typing.
 - **A program that reads input reads the next line you type.**
 - **Blank lines** between entries are ignored.
 

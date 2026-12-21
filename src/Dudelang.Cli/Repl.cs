@@ -117,7 +117,7 @@ public sealed class Repl
                 return false;
             }
 
-            CliApp.ReportAll(FileName, parsed.Errors, _stderr);
+            CliApp.ReportAll(FileName, WithoutUnfinished(parsed.Errors), _stderr);
         }
         catch (DudeRuntimeException e)
         {
@@ -126,6 +126,21 @@ public sealed class Repl
 
         return true;
     }
+
+    // An entry rejected while a block, bracket, or comment is still open wasn't finished yet, so saying that
+    // its terminator is missing would be a false error (plan §4 Detail 6). The end of input still reports it.
+    private static IEnumerable<DudeError> WithoutUnfinished(IReadOnlyList<DudeError> errors)
+    {
+        var real = errors.Where(error => !IsUnfinished(error)).ToList();
+        return real.Count > 0 ? real : errors;
+    }
+
+    private static bool IsUnfinished(DudeError error) =>
+        error.Span is { Line: var line }
+        && (error.Message == Messages.UnterminatedBlock(line)
+            || error.Message == Messages.UnterminatedComment(line)
+            || error.Message == Messages.UnclosedBracket("(", ")", line)
+            || error.Message == Messages.UnclosedBracket("[", "]", line));
 
     // The input ended while a submission was open, so it is an error as at the end of a file.
     private void ReportEndOfInput(DudeRunner runner, string source)

@@ -51,6 +51,9 @@
 | 36 | Strings get a maximum length, with a themed runtime error that programs can catch. It is built in Step 10A (owner decision after the Step 5C review, 2026-12-19). The maximum, the wording, and the location are still open. | §3 Limits, §5 |
 | 37 | The REPL's `WELP, THAT ABOUT DOES HER` quit command accepts every spelling the lexer accepts for that phrase (any case, the optional comma, any spaces or tabs between words, and comments on the line), but nothing else on the line (owner decision in the Step 6 review, 2026-12-20). | §4 Detail 6 |
 | 38 | The maximum string length settled during Step 10A (owner decisions, 2026-12-21): `MaxStringLength` is 1,000,000 UTF-16 code units, the message is the string-length guard in §3 Errors, it points where the nesting-depth guard points for the same operation, and string literals in source are not limited. Settles the open part of row 36. | §3 Limits, §3 Errors |
+| 39 | When a REPL entry has a real syntax error while a block, bracket, or block comment is still open, the REPL reports only the real error, not the missing terminator, closing bracket, or `V.I. LENIN`. The end of input still reports them, as at the end of a file (owner decision in the Step 10B review, 2026-12-21). | §4 Detail 6 |
+| 40 | On Windows the CLI reads and writes redirected streams as UTF-8 and a console window as Unicode (UTF-16), so the em-dash in two messages and non-ASCII program text survive whatever the console's code page. The console's code page is never changed (owner decision in the Step 10B review, 2026-12-21). | §4 Detail 6 |
+| 41 | `SHUT THE FUCK UP DONNY: note` is not a comment: the phrase takes `DONNY` and the colon is an unexpected character. The rule stays, and the language reference warns about it (owner decision in the Step 10B review, 2026-12-21). | §3 Lexical |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -92,6 +95,7 @@
 * **Comments:**
   * Single-line: `DONNY:` ignores everything until the end of the line. It can start wherever a token can start.
   * Multi-line: `I AM THE WALRUS` … `V.I. LENIN` ignores everything between and including the delimiters. Block comments **do not nest**. An unterminated block comment is a syntax error.
+  * A phrase that ends in `DONNY` takes that word before a comment can, so `SHUT THE FUCK UP DONNY: note` leaves an unexpected `:`. Write `SHUT THE FUCK UP DONNY DONNY: note` instead.
   * A comment always **ends a phrase**. Words on opposite sides of a comment are never joined into one keyword, so `KEEP ROLLING I AM THE WALRUS x V.I. LENIN WHILE FAR OUT` is not a `while` loop.
 * **Literals:**
   * Numbers: 64-bit floating-point (`double`). Both integers (`42`) and decimals (`3.14`) are allowed. They are parsed with `CultureInfo.InvariantCulture` (`.` is always the decimal separator). A decimal point needs a digit on both sides, so `.5` and `5.` are syntax errors. There is no exponent syntax in v0.1. A letter or underscore can't directly follow a number (`1e3`, `5PLUS 3`, and `12abc` are syntax errors). A literal too large to represent as a finite `double` is a syntax error. (Arithmetic may still produce `Infinity` at runtime.)
@@ -601,7 +605,7 @@ docs/man/
      The other forms are `var`, `const`, `assign`, `print`, `while`, `for-each`, `break`, `continue`, `(try (do ...) (catch e ...))`, `throw`, `assert`, `append`, `list`, `index`, and `(read-line)`.
    * `DudeValue` is a sealed class hierarchy with explicit `DudeValue.ValueEquals(a, b)` (cycle-safe, as in §3). Built-in record equality isn't used for values.
 6. **CLI and REPL (`CliApp`, `Repl`):**
-   * `CliApp.Run(string[] args, TextReader stdin, TextWriter stdout, TextWriter stderr)` returns the exit code. `Program.Main` only wires up the real console.
+   * `CliApp.Run(string[] args, TextReader stdin, TextWriter stdout, TextWriter stderr)` returns the exit code. `Program.Main` only wires up the real console. On Windows it reads and writes redirected streams as UTF-8 and a console window as Unicode, without changing the console's code page, so the em-dash in two messages survives.
    * Commands: `dudelang run <file.dude>`, `dudelang <file.dude>`, `--tokens`, `--ast`, and no arguments to start the REPL. Exit codes: `0` success, `1` Dudelang error (syntax or runtime), `2` usage error or file not found.
    * After each line, the REPL lexes and parses the whole buffer and sorts it into one of three results. Counting block openers alone isn't enough: `AM I WRONG THAT` with no condition would wait forever, and `[1, 2)` would look balanced.
 
@@ -609,7 +613,7 @@ docs/man/
      | --- | --- | --- |
      | Complete | It parses with no errors | Run it in the session environment, then clear the buffer |
      | Incomplete | `ParseResult.IsIncomplete` (open block, open bracket, or open block comment, and nothing else wrong) | Show `... > ` and keep the buffer |
-     | Invalid | Any other syntax error | Print the diagnostic, clear the buffer, keep the session |
+     | Invalid | Any other syntax error | Print the diagnostics, clear the buffer, keep the session. Leave out the errors for a block, bracket, or block comment that is still open, because the entry wasn't finished |
 
      Because it uses the real lexer and parser, keywords inside strings and comments never matter. An unfinished block comment asks for more lines in the REPL but is a syntax error at the end of a file.
    * The REPL keeps one interpreter environment for the whole session. Runtime errors are printed and the session continues. Side effects that finished before an error (assignments, `SLIP`, output) stay; submissions aren't transactional.

@@ -127,6 +127,59 @@ public class ReplTests
             error);
     }
 
+    // The entry was still open, so only the real mistake is reported, not the missing terminator.
+    [Fact]
+    public void SyntaxError_InsideAnOpenBlock_IsReportedWithoutTheMissingTerminator()
+    {
+        var (_, output, error) = Session(If + "FAR OUT", "print x", Print + "5", ".exit");
+
+        Assert.Equal($"{P}{C}{P}5\n{P}", output);
+        Assert.Equal(
+            "<repl>:2:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a statement, but found 'print')\n",
+            error);
+    }
+
+    [Fact]
+    public void IfWithNoCondition_IsReportedWithoutTheMissingTerminator()
+    {
+        var (_, _, error) = Session(If.TrimEnd(), ".exit");
+
+        Assert.Equal(
+            "<repl>:1:16: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a value, but found the end of the line)\n",
+            error);
+    }
+
+    [Fact]
+    public void SyntaxError_InsideNestedOpenBlocks_IsReportedWithoutTheMissingTerminator()
+    {
+        var (_, _, error) = Session("KEEP ROLLING WHILE FAR OUT", If + "FAR OUT", "x PLUS 1");
+
+        Assert.Equal(
+            "<repl>:3:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Only a call can stand alone as a statement)\n",
+            error);
+    }
+
+    [Theory]
+    [InlineData(Print + "(1 PLUS @", "<repl>:1:49: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected character '@')\n")]
+    [InlineData(Print + "[1, @", "<repl>:1:45: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected character '@')\n")]
+    public void LexicalError_InsideAnOpenBracket_IsReportedWithoutTheMissingCloser(string line, string expected)
+    {
+        var (_, _, error) = Session(line, ".exit");
+
+        Assert.Equal(expected, error);
+    }
+
+    [Fact]
+    public void ParserError_InsideAnOpenBracket_IsReportedWithoutTheMissingCloser()
+    {
+        var (_, output, error) = Session(Print + "[1,", "2 PLUS PLUS", ".exit");
+
+        Assert.Equal($"{P}{C}{P}", output);
+        Assert.Equal(
+            "<repl>:2:8: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a value, but found 'PLUS')\n",
+            error);
+    }
+
     [Fact]
     public void OpenBracket_InsideAnOpenBlock_KeepsAsking()
     {
