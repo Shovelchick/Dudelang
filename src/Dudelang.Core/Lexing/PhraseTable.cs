@@ -137,7 +137,7 @@ public static class PhraseTable
         new(new("YOU'RE ENTERING A WORLD OF PAIN"), TokenType.Throw),
         new(new("THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES"), TokenType.Assert),
         new(new("SLIP"), TokenType.Append),
-        new(new("UNDER MY DOOR"), TokenType.AppendTarget),
+        new(new("UNDER MY"), TokenType.AppendTarget),
 
         new(new("FAR OUT"), TokenType.True),
         new(new("BUMMER"), TokenType.False),

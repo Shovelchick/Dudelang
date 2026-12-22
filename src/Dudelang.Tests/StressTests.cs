@@ -31,7 +31,7 @@ public sealed partial class StressTests
 
     private static string Set(string name, string value) => $"NEW SHIT HAS COME TO LIGHT FOR {name} IT'S {value}";
 
-    private static string Slip(string value, string name) => $"SLIP {value} UNDER MY DOOR {name}";
+    private static string Slip(string value, string name) => $"SLIP {value} UNDER MY {name}";
 
     private static string Lines(params IEnumerable<string> lines) => string.Join('\n', lines);
 

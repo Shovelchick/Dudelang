@@ -72,7 +72,7 @@ public sealed class RandomizedSpellingTests
             HAS IT EVER OCCURRED TO YOU MAN THAT n AT LEAST DRAWS AS MUCH WATER AS 9 OR MAYBE n IS NOT n
                 OVER THE LINE
             ALL RIGHT, PLAN B
-                SLIP n UNDER MY DOOR items
+                SLIP n UNDER MY items
             SHUT THE FUCK UP DONNY
         SHUT THE FUCK UP DONNY
         FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER item IN items

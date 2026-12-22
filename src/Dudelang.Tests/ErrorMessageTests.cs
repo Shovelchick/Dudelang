@@ -61,10 +61,10 @@ public class ErrorMessageTests
             47
         },
         {
-            Var("x", "1") + "SLIP 2 UNDER MY DOOR x",
+            Var("x", "1") + "SLIP 2 UNDER MY x",
             "Obviously you're not a golfer. Only a list can be appended to, but 'x' is a number.",
             2,
-            22
+            17
         },
 
         // Built-ins

@@ -188,7 +188,7 @@ public class ParserTests
     [InlineData(Print + "x", "(print x)")]
     [InlineData("YOU'RE ENTERING A WORLD OF PAIN \"ow\"", "(throw \"ow\")")]
     [InlineData("THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES x IS 1", "(assert (== x 1))")]
-    [InlineData("SLIP 1 PLUS 2 UNDER MY DOOR xs", "(append (+ 1 2) xs)")]
+    [InlineData("SLIP 1 PLUS 2 UNDER MY xs", "(append (+ 1 2) xs)")]
     [InlineData("f(1)", "(call f 1)")]
     [InlineData("IT'S YOUR ROLL f(1)", "(call f 1)")]
     [InlineData("f(1)[0](2)", "(call (index (call f 1) 0) 2)")]
@@ -531,8 +531,8 @@ public class ParserTests
         AssertError("MARK x 1", "Expected 'AS', but found '1'", 1, 8, 1);
         AssertError("DRAWING A LINE IN THE SAND FOR x 1", "Expected 'AS', but found '1'", 1, 34, 1);
         AssertError(Assign + "x 1", "Expected 'IT'S', but found '1'", 1, 34, 1);
-        AssertError("SLIP 1", "Expected 'UNDER MY DOOR', but found the end of the input", 1, 7, 0);
-        AssertError("SLIP 1 UNDER MY DOOR xs[0]", "Expected the end of the line, but found '['", 1, 24, 1);
+        AssertError("SLIP 1", "Expected 'UNDER MY', but found the end of the input", 1, 7, 0);
+        AssertError("SLIP 1 UNDER MY xs[0]", "Expected the end of the line, but found '['", 1, 19, 1);
         AssertError(Lines(ForEach + "x xs", End), "Expected 'IN', but found 'xs'", 1, 44, 2);
         AssertError(Lines(Function + "f", End), "Expected '(', but found the end of the line", 1, 32, 1);
         AssertError(Lines(Function + "f(1)", End), "Expected a name, but found '1'", 1, 33, 1);

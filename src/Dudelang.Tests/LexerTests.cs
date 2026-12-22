@@ -44,7 +44,7 @@ public class LexerTests
         { "YOU'RE ENTERING A WORLD OF PAIN", TokenType.Throw },
         { "THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES", TokenType.Assert },
         { "SLIP", TokenType.Append },
-        { "UNDER MY DOOR", TokenType.AppendTarget },
+        { "UNDER MY", TokenType.AppendTarget },
         { "SHUT THE FUCK UP DONNY", TokenType.BlockEnd },
         { "FAR OUT", TokenType.True },
         { "BUMMER", TokenType.False },

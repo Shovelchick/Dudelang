@@ -35,7 +35,7 @@ public partial class InterpreterTests
 
     private static string Set(string target, string value) => $"{Assign}{target} IT'S {value}";
 
-    private static string Slip(string value, string name) => $"SLIP {value} UNDER MY DOOR {name}";
+    private static string Slip(string value, string name) => $"SLIP {value} UNDER MY {name}";
 
     private static string Lines(params string[] lines) => string.Join('\n', lines);
 
@@ -203,7 +203,7 @@ public partial class InterpreterTests
         AssertExpressionFails("1 PLUS walter", Undefined("walter"), 8);
         AssertFails([Set("walter", "1")], Undefined("walter"), (1, Assign.Length + 1));
         AssertFails([Set("walter[0]", "1")], Undefined("walter"), (1, Assign.Length + 1));
-        AssertFails([Slip("1", "walter")], Undefined("walter"), (1, 22));
+        AssertFails([Slip("1", "walter")], Undefined("walter"), (1, 17));
         AssertFails([Var("x", "x")], Undefined("x"), (1, Var("x", "").Length + 1));
     }
 
@@ -551,7 +551,7 @@ public partial class InterpreterTests
         AssertFails(
             [Var("x", "5"), Slip("1", "x")],
             NotAGolfer("Only a list can be appended to, but 'x' is a number."),
-            (2, 22));
+            (2, 17));
 
     // ------------------------------------------------------------ nesting depth
 

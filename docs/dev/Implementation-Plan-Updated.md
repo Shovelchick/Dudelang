@@ -56,6 +56,7 @@
 | 41 | `SHUT THE FUCK UP DONNY: note` is not a comment: the phrase takes `DONNY` and the colon is an unexpected character. The rule stays, and the language reference warns about it (owner decision in the Step 10B review, 2026-12-21). | §3 Lexical |
 | 42 | 0.1.0.1 (owner decision, 2026-12-22): comments start with `REM` as the first thing on the line, apart from spaces and tabs. `DONNY:` and the `I AM THE WALRUS` … `V.I. LENIN` block comment are removed, which replaces the comment rules of rows 39 and 41. A `REM` after code is a syntax error, so `REM` cannot be a name. |
 | 43 | 0.1.0.1 (owner decision, 2026-12-22): a variable is declared with `MARK <name> AS <value>`, which replaces `THIS WAS A VALUED … IT REALLY TIED THE ROOM TOGETHER AS`. The old phrases are removed, and `MARK` is a reserved word. | §3 Lexical, Grammar |
+| 44 | 0.1.0.1 (owner decision, 2026-12-22): append is written `SLIP <value> UNDER MY <name>`, replacing `UNDER MY DOOR`. | §3 Grammar |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -129,7 +130,7 @@
 | `try` / `catch` | `NOTHING IS FUCKED HERE` … `THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS <ident>` … `SHUT THE FUCK UP DONNY` | Exactly one catch clause is required. It catches `DudeRuntimeException` and binds `<ident>` (a fresh mutable binding in the catch scope) to a string: the **themed message without location** for runtime errors, or the thrown value's display string for `throw`. |
 | `throw` | `YOU'RE ENTERING A WORLD OF PAIN <expr>` | Throws a catchable runtime error whose message is the display string of `<expr>`. |
 | `assert` | `THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES <cond>` | Throws the assertion-failed runtime error if `<cond>` is falsy. |
-| List append | `SLIP <expr> UNDER MY DOOR <ident>` | Appends the value of `<expr>` to the list in variable `<ident>`. Type error if it isn't a list. |
+| List append | `SLIP <expr> UNDER MY <ident>` | Appends the value of `<expr>` to the list in variable `<ident>`. Type error if it isn't a list. |
 | Block terminator | `SHUT THE FUCK UP DONNY` | Closes every `if` chain, `while`, `for-each`, function, and `try/catch`. One terminator closes a whole `if` / `else if` / `else` chain and a whole `try` / `catch`. |
 
 **`IT'S YOUR ROLL` after a reassignment target.** Longest-match lexing turns `IT'S YOUR ROLL` into one token, so in
@@ -209,7 +210,7 @@ tryStmt        = "NOTHING IS FUCKED HERE" , block ,
                  "SHUT THE FUCK UP DONNY" ;
 throw          = "YOU'RE ENTERING A WORLD OF PAIN" , expression ;
 assert         = "THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES" , expression ;
-append         = "SLIP" , expression , "UNDER MY DOOR" , IDENT ;
+append         = "SLIP" , expression , "UNDER MY" , IDENT ;
 callStmt       = postfix ;                (* the outermost node must be a call *)
 
 expression     = logicalOr ;
@@ -280,7 +281,7 @@ Notes: binary operators are left-associative and parsed with loops, not recursio
 * **Lists:** Lists are **mutable and shared by reference**. Assigning a list or passing it to a function aliases it.
 * **Strings and Unicode:** A string is a sequence of UTF-16 code units, like a .NET `string`. `STRANDS`, indexing, and `for-each` all count and step by code units, so `STRANDS("😀")` is `2`. This keeps all three consistent; grapheme-aware strings can come in a later version.
 * **Indexing:** `list[i]` and `string[i]` need an integral number `i` with `0 <= i < length`. A non-integral index is a type mismatch, and an index outside the range (including a negative one) is out of bounds. String indexing returns a one-code-unit string. Strings are immutable, so index assignment on a string is a type mismatch.
-* **Evaluation order:** Always left to right. Binary operands run left then right (except where short-circuiting skips the right side). In a call, the callee runs first, then the arguments from left to right. In `a[i]`, `a` runs before `i`. In index assignment, the index runs before the new value. A statement that declares or changes a name runs all its expressions first, and only then looks the name up and checks it (already declared, undefined, constant, or not a list). This covers declarations, reassignment, index assignment, and `SLIP <expr> UNDER MY DOOR <ident>`. Type, range, and division-by-zero checks run after all operands of the operation.
+* **Evaluation order:** Always left to right. Binary operands run left then right (except where short-circuiting skips the right side). In a call, the callee runs first, then the arguments from left to right. In `a[i]`, `a` runs before `i`. In index assignment, the index runs before the new value. A statement that declares or changes a name runs all its expressions first, and only then looks the name up and checks it (already declared, undefined, constant, or not a list). This covers declarations, reassignment, index assignment, and `SLIP <expr> UNDER MY <ident>`. Type, range, and division-by-zero checks run after all operands of the operation.
 * **Display (`ToDisplayString()`), always with `CultureInfo.InvariantCulture`:**
   * Numbers use the shortest round-trip form, so whole numbers have no decimal point (`1`, `-3`, `3.14`, `0.1`). They are always plain digits, never an exponent (`1000000000000000000000`, not `1E+21`). Special values print as `NaN`, `Infinity`, and `-Infinity`. Negative zero prints as `0` (.NET would print `-0`, so handle it explicitly).
   * Strings print raw (no quotes) at top level, and quoted with escapes inside lists. Curly double quotes are escaped there too (`\“` and `\”`), because either one can close a string.
@@ -481,7 +482,7 @@ I'LL TELL YOU WHAT I'M BLATHERING ABOUT 42 AND ALSO DUDE "Hello"
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT -0.0
 DRAWING A LINE IN THE SAND FOR stuff AS [1, "two", NOT FAR OUT]
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT stuff
-SLIP 4 UNDER MY DOOR stuff
+SLIP 4 UNDER MY stuff
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT stuff
 ```
 
@@ -638,7 +639,7 @@ Each step ends with `dotnet build src/Dudelang.slnx` and `dotnet test src/Dudela
    * Implement `TokenType`, `Token`, `PhraseTable`, `LexResult`, and `Lexer`, covering comments, strings/escapes, numbers, symbols, identifiers, all multi-word keywords, smart-quote normalization, mixed string delimiters, the one-comma rule, comments ending phrases, the bracket stack, and `IsIncomplete`.
    * *Done when:* `LexerTests` pass for every keyword and operator alias, word-boundary edge cases (`ISLAND`, `NOTHINGNESS`, `NOTE`), mixed case (including under `tr-TR`), curly quotes in phrases and as any mix of string delimiters, curly quotes escaped inside strings, every comma variant from §3, a comment inside a phrase, both comment styles, multi-line lists, mismatched brackets, overflowing number literals, incomplete input, and exact line/column spans; and the `PhraseTable` self-checks from §4 Detail 1 pass.
 4. **Step 4 — AST, `AstPrinter` & Recursive-Descent Parser**
-   * Implement `Expr` and `Stmt` records, `AstPrinter`, `ParseResult`, and `Parser`, following the §3 grammar. Cover full precedence (including `NOT`), optional bookends and their placement rules, `if`/`else if`/`else`, `while`, `for-each`, functions (empty bodies, trailing parameter commas), `try`/`catch`, `throw`, `assert`, list literals, `SLIP ... UNDER MY DOOR`, the `IT'S YOUR ROLL` special case, call-only expression statements, the parse-time break/continue/return checks, `MaxParseDepth`, and `ParseResult.IsIncomplete`.
+   * Implement `Expr` and `Stmt` records, `AstPrinter`, `ParseResult`, and `Parser`, following the §3 grammar. Cover full precedence (including `NOT`), optional bookends and their placement rules, `if`/`else if`/`else`, `while`, `for-each`, functions (empty bodies, trailing parameter commas), `try`/`catch`, `throw`, `assert`, list literals, `SLIP ... UNDER MY`, the `IT'S YOUR ROLL` special case, call-only expression statements, the parse-time break/continue/return checks, `MaxParseDepth`, and `ParseResult.IsIncomplete`.
    * *Done when:* `ParserTests` (comparing `AstPrinter` output) check every accepted and rejected example in §3, precedence, nested blocks, bookends, every row of the special-case table, every syntax error template, the parse-depth boundary (256 passes, 257 fails, for both nested parentheses and nested blocks), and `IsIncomplete` for an open block versus a missing condition.
 5. **Step 5 — Interpreter, in three parts.** Each part is its own branch, PR, and review.
    * **5A — Environments, expressions, and statements.** Implement `DudeEnvironment`, `ExecResult`, `InterpreterOptions` (Output, Input), and the `Interpreter` for declarations, assignment (including index assignment), all operators, lists, indexing, print, input, `if`, `while`, `for-each`, `break`/`continue`, `assert`, and `SLIP`. Runtime errors throw the Step 2 exception types.
@@ -686,7 +687,7 @@ Each step ends with `dotnet build src/Dudelang.slnx` and `dotnet test src/Dudela
 * **Deep recursion or nesting crashing the host:** A .NET stack overflow ends the process and can't be caught, and the parser, printer, display, and equality can all recurse before any function runs. *Mitigation:* the three limits in §3 Limits, the `EnsureSufficientExecutionStack` backstop in every recursive walker, the large-stack `DudeRunner` thread, boundary tests, and child-process stress probes in Step 10A.
 * **Locale-dependent output:** *Mitigation:* explicit `CultureInfo.InvariantCulture` and ordinal comparisons, with tests under `de-DE`, `fr-FR`, and `tr-TR`. `InvariantGlobalization` is deliberately off in the shared props, because it would make those tests pass without proving anything.
 * **Sessions making incompatible choices:** Separate build sessions could each resolve the same gap differently. *Mitigation:* the §3 grammar and conformance samples, and the §8 rule that user-visible ambiguities go to the owner.
-* **Cyclic lists:** `SLIP x UNDER MY DOOR x` creates a cycle. *Mitigation:* cycle-safe display (`[...]`) and equality.
+* **Cyclic lists:** `SLIP x UNDER MY x` creates a cycle. *Mitigation:* cycle-safe display (`[...]`) and equality.
 
 ## 8. Working Agreement for Contributors (Human or AI)
 

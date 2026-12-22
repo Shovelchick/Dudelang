@@ -105,7 +105,7 @@ public enum TokenType
     Assert,
     /// <summary><c>SLIP</c></summary>
     Append,
-    /// <summary><c>UNDER MY DOOR</c></summary>
+    /// <summary><c>UNDER MY</c></summary>
     AppendTarget,
 
     // Operators

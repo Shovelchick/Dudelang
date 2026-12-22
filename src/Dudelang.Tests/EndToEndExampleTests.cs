@@ -142,7 +142,7 @@ public sealed class EndToEndExampleTests : IDisposable
             + Print + "-0.0\n"
             + "DRAWING A LINE IN THE SAND FOR stuff AS [1, \"two\", NOT FAR OUT]\n"
             + Print + "stuff\n"
-            + "SLIP 4 UNDER MY DOOR stuff\n"
+            + "SLIP 4 UNDER MY stuff\n"
             + Print + "stuff\n";
 
         Assert.Equal("FAR OUT\n0\n[1, \"two\", BUMMER]\n[1, \"two\", BUMMER, 4]\n", RunSource(source));

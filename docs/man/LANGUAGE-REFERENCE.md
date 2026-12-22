@@ -648,7 +648,7 @@ Game over
 ```dudelang
 DRAWING A LINE IN THE SAND FOR maxFrames AS 10
 DRAWING A LINE IN THE SAND FOR roster AS ["Dude"]
-SLIP "Walter" UNDER MY DOOR roster
+SLIP "Walter" UNDER MY roster
 NEW SHIT HAS COME TO LIGHT FOR roster[0] IT'S "Maude"
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT maxFrames
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT roster
@@ -1057,7 +1057,7 @@ Indexes start at zero and must be finite whole numbers satisfying `0 <= index < 
 ```dudelang
 MARK pins AS [3, 7]
 NEW SHIT HAS COME TO LIGHT FOR pins[0] IT'S 5
-SLIP 10 UNDER MY DOOR pins
+SLIP 10 UNDER MY pins
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT pins
 ```
 
@@ -1091,9 +1091,9 @@ Assigning one list to another variable shares the same list. Passing it to a fun
 ```dudelang
 MARK original AS [1]
 MARK alias AS original
-SLIP 2 UNDER MY DOOR alias
+SLIP 2 UNDER MY alias
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT original
-SLIP original UNDER MY DOOR original
+SLIP original UNDER MY original
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT original
 ```
 
@@ -1221,7 +1221,7 @@ Lists are iterated using a shallow snapshot of their elements. Appending or repl
 ```dudelang
 MARK rolls AS [1, 2]
 FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER roll IN rolls
-    SLIP roll TIMES 10 UNDER MY DOOR rolls
+    SLIP roll TIMES 10 UNDER MY rolls
     I'LL TELL YOU WHAT I'M BLATHERING ABOUT roll
 SHUT THE FUCK UP DONNY
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT rolls
@@ -1488,12 +1488,12 @@ FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER n IN [1, 2, 3]
     THIS IS WHAT HAPPENS WHEN YOU show()
         THROWING ROCKS TONIGHT n TIMES 10
     SHUT THE FUCK UP DONNY
-    SLIP show UNDER MY DOOR makers
+    SLIP show UNDER MY makers
 SHUT THE FUCK UP DONNY
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT [makers[0](), makers[1](), makers[2]()]
 THIS IS WHAT HAPPENS WHEN YOU bump(n, found)
     NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
-    SLIP n UNDER MY DOOR found
+    SLIP n UNDER MY found
 SHUT THE FUCK UP DONNY
 MARK n AS 5
 MARK seen AS []
@@ -2346,13 +2346,13 @@ Error:
 
 ```dudelang
 MARK n AS 5
-SLIP 1 UNDER MY DOOR n
+SLIP 1 UNDER MY n
 ```
 
 Error:
 
 ```error
-2:22: Obviously you're not a golfer. Only a list can be appended to, but 'n' is a number.
+2:17: Obviously you're not a golfer. Only a list can be appended to, but 'n' is a number.
 ```
 
 **STRANDS of the wrong type**
@@ -2870,7 +2870,7 @@ THIS IS WHAT HAPPENS WHEN YOU selectAtLeast(values, threshold)
     MARK selected AS []
     FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER value IN values
         AM I WRONG THAT value >= threshold
-            SLIP value UNDER MY DOOR selected
+            SLIP value UNDER MY selected
         SHUT THE FUCK UP DONNY
     SHUT THE FUCK UP DONNY
     THROWING ROCKS TONIGHT selected
@@ -3068,11 +3068,11 @@ Exactly 10,000 elements print in full. One more, and the text stops at 10,000 wi
 MARK big AS []
 MARK i AS 0
 KEEP ROLLING WHILE i DRAWS LESS WATER THAN 10000
-    SLIP 0 UNDER MY DOOR big
+    SLIP 0 UNDER MY big
     NEW SHIT HAS COME TO LIGHT FOR i IT'S i PLUS 1
 SHUT THE FUCK UP DONNY
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(WHITE_RUSSIAN(big))
-SLIP 0 UNDER MY DOOR big
+SLIP 0 UNDER MY big
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(WHITE_RUSSIAN(big))
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(big)
 ```
@@ -3250,7 +3250,7 @@ Syntax templates use angle brackets for placeholders, which you must replace (do
 | Constant | `DRAWING A LINE IN THE SAND FOR <name> AS <value>` |
 | Reassign | `NEW SHIT HAS COME TO LIGHT FOR <name> IT'S <value>` |
 | Replace list item | `NEW SHIT HAS COME TO LIGHT FOR <name>[<index>] IT'S <value>` |
-| Append | `SLIP <value> UNDER MY DOOR <name>` |
+| Append | `SLIP <value> UNDER MY <name>` |
 | Print | `I'LL TELL YOU WHAT I'M BLATHERING ABOUT <value>` |
 | Read line | `WHERE'S THE FUCKING MONEY LEBOWSKI` |
 | If | `AM I WRONG THAT <condition>` |
@@ -3313,7 +3313,7 @@ tryStmt        = "NOTHING IS FUCKED HERE", block,
                  IDENT, block, close ;
 throwStmt      = "YOU'RE ENTERING A WORLD OF PAIN", expression ;
 assertStmt     = "THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES", expression ;
-appendStmt     = "SLIP", expression, "UNDER MY DOOR", IDENT ;
+appendStmt     = "SLIP", expression, "UNDER MY", IDENT ;
 callStmt       = postfix ;
 
 expression     = logicalOr ;
