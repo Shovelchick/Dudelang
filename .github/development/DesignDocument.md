@@ -6,4 +6,3 @@
 
 </div>
 
-The design document.

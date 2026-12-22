@@ -133,189 +133,39 @@ I hope that my wife will someday learn to live on her allowance, which is ample,
 every bum's lot in life is his own responsibility regardless of whom he chooses to blame
 I didn't blame anyone for the loss of my legs, but I went out and achieved anyway.
 I can't solve your problems, sir, only you can.
-
-DUDE
-
 Ah fuck it.
-
-LEBOWSKI
-
-Sure! Fuck it! That's your answer!
-Tattoo it on your forehead! Your
-answer to everything!
-
-LEBOWSKI
-
-Your "revolution" is over, Mr.
-Lebowski! Condolences! The bums
-lost!
-
-LEBOWSKI
-
-...My advice is, do what your parents
-did! Get a job, sir! The bums will
-always lose-- do you hear me,
-Lebowski? THE BUMS WILL ALWAYS--
-
-BRANDT
-
+Tattoo it on your forehead! 
+Your "revolution" is over, Mr. Lebowski! Condolences! The bums lost!
+Get a job, sir!
+The bums will always lose!
 How was your meeting, Mr. Lebowski?
-
-DUDE
-
-Okay. The old man told me to take
-any rug in the house.
-
-BRANDT
-
-Manolo will load it into your car
-for you, uh, Dude.
-
-DUDE
-
+The old man told me to take any rug in the house.
+Manolo will load it into your car for you, Dude.
 It's the LeBaron.
-
-BRANDT
-
-Well, enjoy, and perhaps we'll see
-you again some time, Dude.
-
-DUDE
-
-Yeah sure, if I'm ever in the
-neighborhood, need to use the john.
-
-YOUNG WOMAN
-
+Well, enjoy, and perhaps we'll see you again some time, Dude.
+Yeah sure, if I'm ever in the neighborhood, need to use the john.
 Blow on them.
-
-DUDE
-
-Huh?
-
-YOUNG WOMAN
-
-G'ahead. Blow.
-
-DUDE
-
 You want me to blow on your toes?
-
-YOUNG WOMAN
-
-Uh-huh. . . I can't blow that far.
-
-DUDE
-
+I can't blow that far.
 You sure he won't mind?
-
-YOUNG WOMAN
-
-Dieter doesn't care about anything.
-He's a nihilist.
-
-DUDE
-
-Practicing?
-
-YOUNG WOMAN
-
+Dieter doesn't care about anything. He's a nihilist.
 You're not blowing.
-
-BRANDT
-
-Our guest has to be getting along,
-Mrs. Lebowski.
-
-DUDE
-
+Our guest has to be getting along, Mrs. Lebowski.
 You're Bunny?
-
-BUNNY
-
-I'll suck your cock for a thousand
-dollars.
-
-BRANDT
-
-Ha-ha-ha-ha! Wonderful woman. Very
-free-spirited. We're all very fond
-of her.
-
-BUNNY
-
-Brandt can't watch though. Or he
-has to pay a hundred.
-
-BRANDT
-
-Ha-ha-ha-ha-ha! That's marvelous.
-
-DUDE
-
+I'll suck your cock for a thousand dollars.
+Wonderful woman. Very free-spirited. We're all very fond of her.
+Brandt can't watch though. Or he has to pay a hundred.
 I'm just gonna find a cash machine.
-
-DONNY
-
-Grasshopper Dude--They're dead in
-the water!!
-
-DUDE
-
-Your maples, Carl.
-
-WALTER
-
-Way to go, Dude. If you will it, it
-is no dream.
-
-DUDE
-
+They're dead in the water!!
+Way to go, Dude.
+If you will it, it is no dream.
 You're fucking twenty minutes late.
 What the fuck is that?
-
-WALTER
-
-Theodore Herzel.
-
-DUDE
-
-Huh?
-
-WALTER
-
-State of Israel. If you will it,
-Dude, it is no--
-
-DUDE
-
 What the fuck're you talking about?
-The carrier. What's in the fucking
-carrier?
-
-WALTER
-
-Huh? Oh--Cynthia's Pomeranian.
-Can't leave him home alone or he
-eats the furniture.
-
-DUDE
-
-What the fuck are you--
-
-WALTER
-
-I'm saying, Cynthia's Pomeranian.
-I'm looking after it while Cynthia
-and Marty Ackerman are in Hawaii.
-
-DUDE
-
-You brought a fucking Pomeranian
-bowling?
-
-WALTER
-
+What's in the fucking carrier?
+Can't leave him home alone or he eats the furniture.
+I'm looking after it while Cynthia and Marty Ackerman are in Hawaii.
+You brought a fucking Pomeranian bowling?
 What do you mean "brought it bowling"?
 I didn't rent it shoes. I'm not
 buying it a fucking beer. He's not
