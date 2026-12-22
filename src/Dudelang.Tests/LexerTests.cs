@@ -28,7 +28,7 @@ public class LexerTests
         { "BLATHER", TokenType.Print },
         { "WHERE'S THE FUCKING MONEY LEBOWSKI", TokenType.ReadLine },
         { "AM I WRONG THAT", TokenType.If },
-        { "HAS IT EVER OCCURRED TO YOU MAN THAT", TokenType.ElseIf },
+        { "HAS IT EVER OCCURRED TO YOU THAT", TokenType.ElseIf },
         { "ALL RIGHT, PLAN B", TokenType.Else },
         { "KEEP ROLLING WHILE", TokenType.While },
         { "FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER", TokenType.ForEach },

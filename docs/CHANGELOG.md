@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Breaking:** variables are declared with `MARK <name> AS <value>` instead of `THIS WAS A VALUED <name> IT REALLY TIED THE ROOM TOGETHER AS <value>`. `MARK` is now a reserved word.
 - **Breaking:** append is written `SLIP <value> UNDER MY <name>` instead of `SLIP <value> UNDER MY DOOR <name>`.
 - **Breaking:** print is written `BLATHER <value>` instead of `I'LL TELL YOU WHAT I'M BLATHERING ABOUT <value>`. `BLATHER` is now a reserved word.
+- **Breaking:** else-if is written `HAS IT EVER OCCURRED TO YOU THAT <condition>`, without `MAN`.
 
 ### Removed
 

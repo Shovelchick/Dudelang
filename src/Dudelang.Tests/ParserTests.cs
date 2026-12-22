@@ -12,7 +12,7 @@ public class ParserTests
 {
     private const string Print = "BLATHER ";
     private const string If = "AM I WRONG THAT ";
-    private const string ElseIf = "HAS IT EVER OCCURRED TO YOU MAN THAT ";
+    private const string ElseIf = "HAS IT EVER OCCURRED TO YOU THAT ";
     private const string Else = "ALL RIGHT, PLAN B";
     private const string While = "KEEP ROLLING WHILE ";
     private const string ForEach = "FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER ";
@@ -381,9 +381,9 @@ public class ParserTests
                 KEEP ROLLING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
                     AM I WRONG THAT (n MODULO 15) IS 0
                         BLATHER "THE DUDE ABIDES"
-                    HAS IT EVER OCCURRED TO YOU MAN THAT (n MODULO 3) IS 0
+                    HAS IT EVER OCCURRED TO YOU THAT (n MODULO 3) IS 0
                         BLATHER "DUDE"
-                    HAS IT EVER OCCURRED TO YOU MAN THAT (n MODULO 5) IS 0
+                    HAS IT EVER OCCURRED TO YOU THAT (n MODULO 5) IS 0
                         BLATHER "ABIDES"
                     ALL RIGHT, PLAN B
                         BLATHER n
@@ -437,7 +437,7 @@ public class ParserTests
             "MARK x AS 1",
             If + "x",
             "f()",
-            "HAS IT EVER OCCURRED TO YOU MAN THAT x",
+            "HAS IT EVER OCCURRED TO YOU THAT x",
             "x(1)",
             "ALL RIGHT, PLAN B",
             "SLIP 1 UNDER MY x",
@@ -610,7 +610,7 @@ public class ParserTests
     public void StrayBlockKeywords()
     {
         const string strayElse = "Found 'ALL RIGHT, PLAN B' with no 'AM I WRONG THAT' waiting for it";
-        const string strayElseIf = "Found 'HAS IT EVER OCCURRED TO YOU MAN THAT' with no 'AM I WRONG THAT' waiting for it";
+        const string strayElseIf = "Found 'HAS IT EVER OCCURRED TO YOU THAT' with no 'AM I WRONG THAT' waiting for it";
         const string strayCatch =
             "Found 'THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS' with no 'NOTHING IS FUCKED HERE' waiting for it";
 
@@ -618,7 +618,7 @@ public class ParserTests
         AssertError(Lines(If + "x", End, End), "Found 'SHUT THE FUCK UP DONNY' with no block to close", 3, 1, 22);
         AssertError(Else, strayElse, 1, 1, 17);
         AssertError(Lines(If + "x", Else, Else, End), strayElse, 3, 1, 17);
-        AssertError(Lines(If + "x", Else, ElseIf + "y", End), strayElseIf, 3, 1, 36);
+        AssertError(Lines(If + "x", Else, ElseIf + "y", End), strayElseIf, 3, 1, 32);
         AssertError(Lines(While + "x", Else, End), strayElse, 2, 1, 17);
         AssertError(Catch + "e", strayCatch, 1, 1, 50);
         AssertError(Lines(Try, Catch + "a", Catch + "b", End), strayCatch, 3, 1, 50);

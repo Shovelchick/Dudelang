@@ -59,6 +59,7 @@
 | 44 | 0.1.0.1 (owner decision, 2026-12-22): append is written `SLIP <value> UNDER MY <name>`, replacing `UNDER MY DOOR`. | §3 Grammar |
 | 45 | 0.1.0.1 (owner decision, 2026-12-22): any line that starts a statement may open with an optional `DUDE,`, which changes nothing. The comma is required, so `DUDE` stays a valid name. | §3 Lexical |
 | 46 | 0.1.0.1 (owner decision, 2026-12-22): print is written `BLATHER <expr>`, replacing `I'LL TELL YOU WHAT I'M BLATHERING ABOUT`. `BLATHER` is a reserved word. | §3 Lexical, Grammar |
+| 47 | 0.1.0.1 (owner decision, 2026-12-22): else-if is written `HAS IT EVER OCCURRED TO YOU THAT <expr>`, dropping `MAN`. | §3 Grammar |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -120,7 +121,7 @@
 | Print (`stdout`) | `BLATHER <expr>` | Writes the display string of the value plus a newline. |
 | Input (`stdin`, expression) | `WHERE'S THE FUCKING MONEY LEBOWSKI` | Reads one line from the input stream. Returns `NOSSING` at end of input. |
 | `if` | `AM I WRONG THAT <cond>` | Opens a conditional block. |
-| `else if` | `HAS IT EVER OCCURRED TO YOU MAN THAT <cond>` | Optional chained branch (zero or more). |
+| `else if` | `HAS IT EVER OCCURRED TO YOU THAT <cond>` | Optional chained branch (zero or more). |
 | `else` | `ALL RIGHT, PLAN B` | Optional fallback branch. |
 | `while` loop | `KEEP ROLLING WHILE <cond>` | Repeats the body while `<cond>` is truthy. |
 | `for-each` loop | `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER <ident> IN <expr>` | Iterates over list elements or string characters (UTF-16 code units, see §3 Values). The loop takes a **shallow snapshot** of the list when it starts, so adding, removing, or replacing elements inside the body doesn't affect the iteration. Nested lists in the snapshot are the same references, so changes made *inside* them are visible. Each iteration creates a **fresh mutable binding** for `<ident>` in a new scope, so closures capture that iteration's value. The body runs in that same scope, so declaring `<ident>` again directly in the body is the redeclaration error. |
@@ -198,7 +199,7 @@ assignment     = "NEW SHIT HAS COME TO LIGHT FOR" , IDENT , [ index ] ,
                  | "IT'S YOUR ROLL" (* split: see the special case above *) ) ;
 print          = "BLATHER" , expression ;
 ifStmt         = "AM I WRONG THAT" , expression , block ,
-                 { "HAS IT EVER OCCURRED TO YOU MAN THAT" , expression , block } ,
+                 { "HAS IT EVER OCCURRED TO YOU THAT" , expression , block } ,
                  [ "ALL RIGHT, PLAN B" , block ] ,
                  "SHUT THE FUCK UP DONNY" ;
 whileStmt      = "KEEP ROLLING WHILE" , expression , block , "SHUT THE FUCK UP DONNY" ;
@@ -435,9 +436,9 @@ THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
     KEEP ROLLING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
         AM I WRONG THAT (n MODULO 15) IS 0
             BLATHER "THE DUDE ABIDES"
-        HAS IT EVER OCCURRED TO YOU MAN THAT (n MODULO 3) IS 0
+        HAS IT EVER OCCURRED TO YOU THAT (n MODULO 3) IS 0
             BLATHER "DUDE"
-        HAS IT EVER OCCURRED TO YOU MAN THAT (n MODULO 5) IS 0
+        HAS IT EVER OCCURRED TO YOU THAT (n MODULO 5) IS 0
             BLATHER "ABIDES"
         ALL RIGHT, PLAN B
             BLATHER n

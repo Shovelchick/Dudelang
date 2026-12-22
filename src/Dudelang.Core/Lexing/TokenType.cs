@@ -65,7 +65,7 @@ public enum TokenType
     // Blocks
     /// <summary><c>AM I WRONG THAT</c></summary>
     If,
-    /// <summary><c>HAS IT EVER OCCURRED TO YOU MAN THAT</c></summary>
+    /// <summary><c>HAS IT EVER OCCURRED TO YOU THAT</c></summary>
     ElseIf,
     /// <summary><c>ALL RIGHT, PLAN B</c></summary>
     Else,

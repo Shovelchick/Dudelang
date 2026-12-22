@@ -1160,7 +1160,7 @@ An if-chain evaluates conditions in order. The first truthy branch runs; all lat
 MARK score AS 8
 AM I WRONG THAT score IS 10
     BLATHER "Strike!"
-HAS IT EVER OCCURRED TO YOU MAN THAT score >= 7
+HAS IT EVER OCCURRED TO YOU THAT score >= 7
     BLATHER "Nice roll."
 ALL RIGHT, PLAN B
     BLATHER "Try again."
@@ -1751,7 +1751,7 @@ The details are listed below. Keyword phrases in a detail always use their canon
 | Misplaced start bookend | `'THIS STORY I'M ABOUT TO UNFOLD' must be the first statement` | The bookend |
 | Misplaced end bookend | `'WELP, THAT ABOUT DOES HER' must be the last statement` | The bookend |
 | Terminator with nothing open | `Found 'SHUT THE FUCK UP DONNY' with no block to close` | The terminator |
-| Stray `ALL RIGHT, PLAN B`, `HAS IT EVER OCCURRED TO YOU MAN THAT`, or catch phrase | `Found '{keyword}' with no '{opener}' waiting for it` | The stray phrase |
+| Stray `ALL RIGHT, PLAN B`, `HAS IT EVER OCCURRED TO YOU THAT`, or catch phrase | `Found '{keyword}' with no '{opener}' waiting for it` | The stray phrase |
 | Block never closed | `Missing SHUT THE FUCK UP DONNY for the block opened at line {line}` | The block's opening phrase |
 | Source nested too deeply | `Nested deeper than {max} levels` | The token that goes too deep |
 | The host stack runs low while parsing | `Nested too deeply` | Where parsing stopped |
@@ -2846,9 +2846,9 @@ THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
     KEEP ROLLING WHILE n <= limit
         AM I WRONG THAT n MODULO 15 IS 0
             BLATHER "THE DUDE ABIDES"
-        HAS IT EVER OCCURRED TO YOU MAN THAT n MODULO 3 IS 0
+        HAS IT EVER OCCURRED TO YOU THAT n MODULO 3 IS 0
             BLATHER "DUDE"
-        HAS IT EVER OCCURRED TO YOU MAN THAT n MODULO 5 IS 0
+        HAS IT EVER OCCURRED TO YOU THAT n MODULO 5 IS 0
             BLATHER "ABIDES"
         ALL RIGHT, PLAN B
             BLATHER n
@@ -3277,7 +3277,7 @@ Syntax templates use angle brackets for placeholders, which you must replace (do
 | Print | `BLATHER <value>` |
 | Read line | `WHERE'S THE FUCKING MONEY LEBOWSKI` |
 | If | `AM I WRONG THAT <condition>` |
-| Else-if | `HAS IT EVER OCCURRED TO YOU MAN THAT <condition>` |
+| Else-if | `HAS IT EVER OCCURRED TO YOU THAT <condition>` |
 | Else | `ALL RIGHT, PLAN B` |
 | While | `KEEP ROLLING WHILE <condition>` |
 | For-each | `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER <name> IN <collection>` |
@@ -3321,7 +3321,7 @@ assignment     = "NEW SHIT HAS COME TO LIGHT FOR", IDENT, [ index ],
                  ( "IT'S", expression | prefixedExpression ) ;
 print          = "BLATHER", expression ;
 ifStmt         = "AM I WRONG THAT", expression, block,
-                 { "HAS IT EVER OCCURRED TO YOU MAN THAT", expression, block },
+                 { "HAS IT EVER OCCURRED TO YOU THAT", expression, block },
                  [ "ALL RIGHT, PLAN B", block ], close ;
 whileStmt      = "KEEP ROLLING WHILE", expression, block, close ;
 forEach        = "FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER",

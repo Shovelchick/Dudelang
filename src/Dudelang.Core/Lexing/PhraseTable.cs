@@ -117,7 +117,7 @@ public static class PhraseTable
         new(new("WHERE'S THE FUCKING MONEY LEBOWSKI"), TokenType.ReadLine),
 
         new(new("AM I WRONG THAT"), TokenType.If),
-        new(new("HAS IT EVER OCCURRED TO YOU MAN THAT"), TokenType.ElseIf),
+        new(new("HAS IT EVER OCCURRED TO YOU THAT"), TokenType.ElseIf),
         new(new("ALL RIGHT, PLAN B"), TokenType.Else),
         new(new("KEEP ROLLING WHILE"), TokenType.While),
         new(new("FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER"), TokenType.ForEach),

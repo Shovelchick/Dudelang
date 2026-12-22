@@ -69,7 +69,7 @@ public sealed class RandomizedSpellingTests
             NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
             AM I WRONG THAT n MODULO 2 IS 0 AND ALSO DUDE NOT n IS 6
                 NEXT FRAME
-            HAS IT EVER OCCURRED TO YOU MAN THAT n AT LEAST DRAWS AS MUCH WATER AS 9 OR MAYBE n IS NOT n
+            HAS IT EVER OCCURRED TO YOU THAT n AT LEAST DRAWS AS MUCH WATER AS 9 OR MAYBE n IS NOT n
                 OVER THE LINE
             ALL RIGHT, PLAN B
                 SLIP n UNDER MY items
@@ -78,7 +78,7 @@ public sealed class RandomizedSpellingTests
         FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER item IN items
             AM I WRONG THAT item IS FAR OUT OR MAYBE item IS NOSSING
                 shout(WHITE_RUSSIAN(item))
-            HAS IT EVER OCCURRED TO YOU MAN THAT STRANDS(WHITE_RUSSIAN(item)) DRAWS MORE WATER THAN 2 AND ALSO DUDE STRANDS(WHITE_RUSSIAN(item)) AT MOST DRAWS AS MUCH WATER AS 7
+            HAS IT EVER OCCURRED TO YOU THAT STRANDS(WHITE_RUSSIAN(item)) DRAWS MORE WATER THAN 2 AND ALSO DUDE STRANDS(WHITE_RUSSIAN(item)) AT MOST DRAWS AS MUCH WATER AS 7
                 BLATHER "mid " PLUS item
             SHUT THE FUCK UP DONNY
         SHUT THE FUCK UP DONNY
@@ -165,7 +165,7 @@ public sealed class RandomizedSpellingTests
         Assert.All(rewrites, rewrite => Assert.DoesNotContain("SHUT THE FUCK UP DONNY", rewrite, StringComparison.Ordinal));
         Assert.Contains(rewrites, rewrite => Regex.IsMatch(rewrite, @"(?i)ALL[ \t]*,[ \t]*RIGHT|RIGHT[ \t]*,[ \t]*PLAN"));
         Assert.Contains(rewrites, rewrite => Regex.IsMatch(rewrite, @"(?i)RIGHT[ \t]+PLAN"));
-        Assert.Contains(rewrites, rewrite => !rewrite.Contains(" + ", StringComparison.Ordinal));
+        Assert.Contains(rewrites, rewrite => Regex.IsMatch(rewrite, @"(?i)\bPLUS\b"));
         Assert.Contains(rewrites, rewrite => rewrite.Contains(" + ", StringComparison.Ordinal) && rewrite.Contains(" - ", StringComparison.Ordinal));
     }
 

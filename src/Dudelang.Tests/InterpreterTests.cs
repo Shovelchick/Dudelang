@@ -15,7 +15,7 @@ public partial class InterpreterTests
     private const string Print = "BLATHER ";
     private const string ReadLine = "WHERE'S THE FUCKING MONEY LEBOWSKI";
     private const string If = "AM I WRONG THAT ";
-    private const string ElseIf = "HAS IT EVER OCCURRED TO YOU MAN THAT ";
+    private const string ElseIf = "HAS IT EVER OCCURRED TO YOU THAT ";
     private const string Else = "ALL RIGHT, PLAN B";
     private const string While = "KEEP ROLLING WHILE ";
     private const string ForEach = "FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER ";
