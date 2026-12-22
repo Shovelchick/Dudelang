@@ -46,7 +46,7 @@ All my plants are dead
 The fuck is this?
 Obviously you're not a golfer
 Woo
-Wasn't this guy supposed to be amillionaire?
+Wasn't this guy supposed to be a millionaire?
 He looks like a fucking loser
 At least I'm housebroken
 Fucking waste of time
