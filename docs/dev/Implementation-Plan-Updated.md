@@ -61,6 +61,7 @@
 | 46 | 0.1.0.1 (owner decision, 2026-12-22): print is written `BLATHER <expr>`, replacing `I'LL TELL YOU WHAT I'M BLATHERING ABOUT`. `BLATHER` is a reserved word. | §3 Lexical, Grammar |
 | 47 | 0.1.0.1 (owner decision, 2026-12-22): else-if is written `HAS IT EVER OCCURRED TO YOU THAT <expr>`, dropping `MAN`. | §3 Grammar |
 | 48 | 0.1.0.1 (owner decision, 2026-12-22): a constant is declared with `DRAW A LINE IN THE SAND FOR <name> AS <value>`, replacing `DRAWING`. | §3 Grammar |
+| 49 | 0.1.0.1 (owner decision, 2026-12-22): a while loop is written `I'M STAYING WHILE <expr>`, replacing `KEEP ROLLING WHILE`. | §3 Grammar |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -124,7 +125,7 @@
 | `if` | `AM I WRONG THAT <cond>` | Opens a conditional block. |
 | `else if` | `HAS IT EVER OCCURRED TO YOU THAT <cond>` | Optional chained branch (zero or more). |
 | `else` | `ALL RIGHT, PLAN B` | Optional fallback branch. |
-| `while` loop | `KEEP ROLLING WHILE <cond>` | Repeats the body while `<cond>` is truthy. |
+| `while` loop | `I'M STAYING WHILE <cond>` | Repeats the body while `<cond>` is truthy. |
 | `for-each` loop | `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER <ident> IN <expr>` | Iterates over list elements or string characters (UTF-16 code units, see §3 Values). The loop takes a **shallow snapshot** of the list when it starts, so adding, removing, or replacing elements inside the body doesn't affect the iteration. Nested lists in the snapshot are the same references, so changes made *inside* them are visible. Each iteration creates a **fresh mutable binding** for `<ident>` in a new scope, so closures capture that iteration's value. The body runs in that same scope, so declaring `<ident>` again directly in the body is the redeclaration error. |
 | `break` / `continue` | `OVER THE LINE` / `NEXT FRAME` | Valid only inside a loop body, checked at parse time. A function body inside a loop does not count as inside the loop. |
 | Function definition | `THIS IS WHAT HAPPENS WHEN YOU <ident>(p1, p2)` | Declares a lexically scoped closure as a **constant** binding in the current scope (so the redeclaration rule applies). Duplicate parameter names are a syntax error. Parameters are mutable variables, new in each call. The body may be empty. A call that reaches the closing `SHUT THE FUCK UP DONNY` without a return gives `NOSSING`. |
@@ -203,7 +204,7 @@ ifStmt         = "AM I WRONG THAT" , expression , block ,
                  { "HAS IT EVER OCCURRED TO YOU THAT" , expression , block } ,
                  [ "ALL RIGHT, PLAN B" , block ] ,
                  "SHUT THE FUCK UP DONNY" ;
-whileStmt      = "KEEP ROLLING WHILE" , expression , block , "SHUT THE FUCK UP DONNY" ;
+whileStmt      = "I'M STAYING WHILE" , expression , block , "SHUT THE FUCK UP DONNY" ;
 forEach        = "FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER" , IDENT , "IN" , expression ,
                  block , "SHUT THE FUCK UP DONNY" ;
 funcDecl       = "THIS IS WHAT HAPPENS WHEN YOU" , IDENT ,
@@ -434,7 +435,7 @@ REM A function to run FizzBuzz Lebowski-style
 THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
     MARK n AS 1
 
-    KEEP ROLLING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
+    I'M STAYING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
         AM I WRONG THAT (n MODULO 15) IS 0
             BLATHER "THE DUDE ABIDES"
         HAS IT EVER OCCURRED TO YOU THAT (n MODULO 3) IS 0

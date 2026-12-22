@@ -143,7 +143,7 @@ public class ReplTests
     [Fact]
     public void SyntaxError_InsideNestedOpenBlocks_IsReportedWithoutTheMissingTerminator()
     {
-        var (_, _, error) = Session("KEEP ROLLING WHILE FAR OUT", If + "FAR OUT", "x PLUS 1");
+        var (_, _, error) = Session("I'M STAYING WHILE FAR OUT", If + "FAR OUT", "x PLUS 1");
 
         Assert.Equal(
             "<repl>:3:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Only a call can stand alone as a statement)\n",

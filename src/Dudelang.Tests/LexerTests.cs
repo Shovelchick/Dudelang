@@ -30,7 +30,7 @@ public class LexerTests
         { "AM I WRONG THAT", TokenType.If },
         { "HAS IT EVER OCCURRED TO YOU THAT", TokenType.ElseIf },
         { "ALL RIGHT, PLAN B", TokenType.Else },
-        { "KEEP ROLLING WHILE", TokenType.While },
+        { "I'M STAYING WHILE", TokenType.While },
         { "FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER", TokenType.ForEach },
         { "IN", TokenType.In },
         { "OVER THE LINE", TokenType.Break },
@@ -285,7 +285,7 @@ public class LexerTests
     }
 
     [Theory]
-    [InlineData("KEEP ROLLING\nWHILE", "KEEP ROLLING <Newline> WHILE")]
+    [InlineData("OVER THE\nLINE", "OVER THE <Newline> LINE")]
     [InlineData("x IS\nNOT y", "x <Equal> <Newline> <Not> y")]
     [InlineData("[a AND ALSO\nDUDE b]", "<LeftBracket> a AND ALSO DUDE b <RightBracket>")]
     public void Phrases_NeverCrossALineBreak(string source, string expected)
@@ -325,7 +325,7 @@ public class LexerTests
     [InlineData("ALL RIGHT, , PLAN B", "ALL RIGHT <Comma> <Comma> PLAN B")]
     [InlineData("ALL, RIGHT PLAN B", "ALL <Comma> RIGHT PLAN B")]
     [InlineData("ALLRIGHT, PLAN B", "ALLRIGHT <Comma> PLAN B")]
-    [InlineData("KEEP, ROLLING WHILE", "KEEP <Comma> ROLLING WHILE")]
+    [InlineData("NEXT, FRAME", "NEXT <Comma> FRAME")]
     [InlineData("ALL RIGHT,\nPLAN B", "ALL RIGHT <Comma> <Newline> PLAN B")]
     public void Comma_AnywhereElseOrTwice_BreaksThePhrase(string source, string expected)
     {
@@ -703,7 +703,7 @@ public class LexerTests
 
     [Theory]
     [InlineData("")]
-    [InlineData("KEEP ROLLING WHILE FAR OUT\n")]
+    [InlineData("I'M STAYING WHILE FAR OUT\n")]
     [InlineData("\"[\"\nREM [")]
     public void IsIncomplete_IsFalse_WhenNothingIsOpen(string source)
     {
@@ -769,7 +769,7 @@ public class LexerTests
             THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
                 MARK n AS 1
 
-                KEEP ROLLING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
+                I'M STAYING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
                     AM I WRONG THAT (n MODULO 15) IS 0
                         BLATHER "THE DUDE ABIDES"
                     ALL RIGHT, PLAN B

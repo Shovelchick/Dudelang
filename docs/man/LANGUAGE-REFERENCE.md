@@ -491,7 +491,7 @@ Arithmetic that overflows gives infinity, and infinity minus infinity gives NaN.
 ```dudelang
 MARK big AS 1
 MARK n AS 0
-KEEP ROLLING WHILE n DRAWS LESS WATER THAN 400
+I'M STAYING WHILE n DRAWS LESS WATER THAN 400
     NEW SHIT HAS COME TO LIGHT FOR big IT'S big TIMES 10
     NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
 SHUT THE FUCK UP DONNY
@@ -602,7 +602,7 @@ Every row of the table, checked with a double `NOT` (infinity and NaN come from 
 ```dudelang
 MARK big AS 1
 MARK n AS 0
-KEEP ROLLING WHILE n DRAWS LESS WATER THAN 400
+I'M STAYING WHILE n DRAWS LESS WATER THAN 400
     NEW SHIT HAS COME TO LIGHT FOR big IT'S big TIMES 10
     NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
 SHUT THE FUCK UP DONNY
@@ -1195,11 +1195,11 @@ nested
 
 ### 10.1 While
 
-`KEEP ROLLING WHILE <condition>` evaluates the condition before every iteration. The body does not execute when the initial condition is falsy. A new local scope is created each iteration.
+`I'M STAYING WHILE <condition>` evaluates the condition before every iteration. The body does not execute when the initial condition is falsy. A new local scope is created each iteration.
 
 ```dudelang
 MARK frame AS 1
-KEEP ROLLING WHILE frame <= 3
+I'M STAYING WHILE frame <= 3
     BLATHER "Frame " PLUS frame
     NEW SHIT HAS COME TO LIGHT FOR frame IT'S frame PLUS 1
 SHUT THE FUCK UP DONNY
@@ -2044,7 +2044,7 @@ Error:
 **A block that never closes**
 
 ```dudelang
-KEEP ROLLING WHILE FAR OUT
+I'M STAYING WHILE FAR OUT
     BLATHER 1
 ```
 
@@ -2557,7 +2557,7 @@ Error:
 ```dudelang
 MARK deep AS []
 MARK i AS 0
-KEEP ROLLING WHILE i < 130
+I'M STAYING WHILE i < 130
     NEW SHIT HAS COME TO LIGHT FOR deep IT'S [deep]
     NEW SHIT HAS COME TO LIGHT FOR i IT'S i PLUS 1
 SHUT THE FUCK UP DONNY
@@ -2574,7 +2574,7 @@ Error:
 
 ```dudelang
 MARK s AS "Dude"
-KEEP ROLLING WHILE FAR OUT
+I'M STAYING WHILE FAR OUT
     NEW SHIT HAS COME TO LIGHT FOR s IT'S s PLUS s
 SHUT THE FUCK UP DONNY
 ```
@@ -2778,7 +2778,7 @@ THIS IS WHAT HAPPENS WHEN YOU first(values)
         SHUT THE FUCK UP DONNY
     SHUT THE FUCK UP DONNY
 SHUT THE FUCK UP DONNY
-KEEP ROLLING WHILE FAR OUT
+I'M STAYING WHILE FAR OUT
     NOTHING IS FUCKED HERE
         OVER THE LINE
     THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
@@ -2843,7 +2843,7 @@ A loop combines multiple conditions and remainder arithmetic in this language ad
 THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
     MARK n AS 1
 
-    KEEP ROLLING WHILE n <= limit
+    I'M STAYING WHILE n <= limit
         AM I WRONG THAT n MODULO 15 IS 0
             BLATHER "THE DUDE ABIDES"
         HAS IT EVER OCCURRED TO YOU THAT n MODULO 3 IS 0
@@ -2920,7 +2920,7 @@ A function returns the index of the first matching element, or `NOSSING` if no s
 ```dudelang
 THIS IS WHAT HAPPENS WHEN YOU findIndex(values, target)
     MARK i AS 0
-    KEEP ROLLING WHILE i < STRANDS(values)
+    I'M STAYING WHILE i < STRANDS(values)
         AM I WRONG THAT values[i] IS target
             THROWING ROCKS TONIGHT i
         SHUT THE FUCK UP DONNY
@@ -3089,7 +3089,7 @@ Exactly 10,000 elements print in full. One more, and the text stops at 10,000 wi
 ```dudelang
 MARK big AS []
 MARK i AS 0
-KEEP ROLLING WHILE i DRAWS LESS WATER THAN 10000
+I'M STAYING WHILE i DRAWS LESS WATER THAN 10000
     SLIP 0 UNDER MY big
     NEW SHIT HAS COME TO LIGHT FOR i IT'S i PLUS 1
 SHUT THE FUCK UP DONNY
@@ -3112,7 +3112,7 @@ A string can hold exactly 1,000,000 code units; making one longer with `PLUS`, o
 ```dudelang
 MARK s AS "Dude"
 NOTHING IS FUCKED HERE
-    KEEP ROLLING WHILE FAR OUT
+    I'M STAYING WHILE FAR OUT
         NEW SHIT HAS COME TO LIGHT FOR s IT'S s PLUS s
     SHUT THE FUCK UP DONNY
 THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS e
@@ -3279,7 +3279,7 @@ Syntax templates use angle brackets for placeholders, which you must replace (do
 | If | `AM I WRONG THAT <condition>` |
 | Else-if | `HAS IT EVER OCCURRED TO YOU THAT <condition>` |
 | Else | `ALL RIGHT, PLAN B` |
-| While | `KEEP ROLLING WHILE <condition>` |
+| While | `I'M STAYING WHILE <condition>` |
 | For-each | `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER <name> IN <collection>` |
 | Break | `OVER THE LINE` |
 | Continue | `NEXT FRAME` |
@@ -3323,7 +3323,7 @@ print          = "BLATHER", expression ;
 ifStmt         = "AM I WRONG THAT", expression, block,
                  { "HAS IT EVER OCCURRED TO YOU THAT", expression, block },
                  [ "ALL RIGHT, PLAN B", block ], close ;
-whileStmt      = "KEEP ROLLING WHILE", expression, block, close ;
+whileStmt      = "I'M STAYING WHILE", expression, block, close ;
 forEach        = "FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER",
                  IDENT, "IN", expression, block, close ;
 funcDecl       = "THIS IS WHAT HAPPENS WHEN YOU", IDENT, parameters,
@@ -3539,9 +3539,9 @@ This appendix collects habits that make Dudelang programs easier to read and les
 ### B.4 Control flow
 
 - Return early with `THROWING ROCKS TONIGHT` instead of nesting the rest of the function inside an else branch (example B.1).
-- Use `FOR EVERY` when you need each element and nothing else. Use `KEEP ROLLING WHILE` with a counter when you need a position or a more complicated stop condition.
+- Use `FOR EVERY` when you need each element and nothing else. Use `I'M STAYING WHILE` with a counter when you need a position or a more complicated stop condition.
 - Use parentheses to make precedence visible, even where the table would not require them ([section 6.4](#64-operator-precedence)).
-- Give every `KEEP ROLLING WHILE` loop an exit condition that it can reach ([section 10](#10-loops-and-iteration)).
+- Give every `I'M STAYING WHILE` loop an exit condition that it can reach ([section 10](#10-loops-and-iteration)).
 
 ### B.5 Errors
 

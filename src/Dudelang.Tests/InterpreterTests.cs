@@ -17,7 +17,7 @@ public partial class InterpreterTests
     private const string If = "AM I WRONG THAT ";
     private const string ElseIf = "HAS IT EVER OCCURRED TO YOU THAT ";
     private const string Else = "ALL RIGHT, PLAN B";
-    private const string While = "KEEP ROLLING WHILE ";
+    private const string While = "I'M STAYING WHILE ";
     private const string ForEach = "FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER ";
     private const string Break = "OVER THE LINE";
     private const string Continue = "NEXT FRAME";

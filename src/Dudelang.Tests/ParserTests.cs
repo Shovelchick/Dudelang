@@ -14,7 +14,7 @@ public class ParserTests
     private const string If = "AM I WRONG THAT ";
     private const string ElseIf = "HAS IT EVER OCCURRED TO YOU THAT ";
     private const string Else = "ALL RIGHT, PLAN B";
-    private const string While = "KEEP ROLLING WHILE ";
+    private const string While = "I'M STAYING WHILE ";
     private const string ForEach = "FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER ";
     private const string Function = "THIS IS WHAT HAPPENS WHEN YOU ";
     private const string Try = "NOTHING IS FUCKED HERE";
@@ -378,7 +378,7 @@ public class ParserTests
             THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
                 MARK n AS 1
 
-                KEEP ROLLING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
+                I'M STAYING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
                     AM I WRONG THAT (n MODULO 15) IS 0
                         BLATHER "THE DUDE ABIDES"
                     HAS IT EVER OCCURRED TO YOU THAT (n MODULO 3) IS 0
@@ -646,7 +646,7 @@ public class ParserTests
 
     [Theory]
     [InlineData(If + "x", 15)]
-    [InlineData(While + "x", 18)]
+    [InlineData(While + "x", 17)]
     [InlineData(ForEach + "x IN xs", 40)]
     [InlineData(Function + "f()", 29)]
     [InlineData(Try, 22)]
@@ -675,10 +675,10 @@ public class ParserTests
     {
         AssertError(
             Lines(If + "x", While + "y", Else, "f()", End),
-            "Missing SHUT THE FUCK UP DONNY for the block opened at line 2", 2, 1, 18);
+            "Missing SHUT THE FUCK UP DONNY for the block opened at line 2", 2, 1, 17);
         AssertError(
             Lines(Try, If + "x", While + "y", Catch + "e", End),
-            "Missing SHUT THE FUCK UP DONNY for the block opened at line 3", 3, 1, 18);
+            "Missing SHUT THE FUCK UP DONNY for the block opened at line 3", 3, 1, 17);
     }
 
     [Fact]
@@ -689,7 +689,7 @@ public class ParserTests
             "Missing SHUT THE FUCK UP DONNY for the block opened at line 2", 2, 1, 15);
         AssertError(
             Lines(Function + "f()", Try, While + "x", Finish),
-            "Missing SHUT THE FUCK UP DONNY for the block opened at line 3", 3, 1, 18);
+            "Missing SHUT THE FUCK UP DONNY for the block opened at line 3", 3, 1, 17);
     }
 
     // -------------------------------------------------------------- IsIncomplete
@@ -752,7 +752,7 @@ public class ParserTests
             (Theme("Only a call can stand alone as a statement"), 1, 1, 1),
             (Theme("Duplicate parameter 'a'"), 2, 36, 1),
             (Theme("Duplicate parameter 'a'"), 2, 39, 1),
-            (Theme("Expected a value, but found the end of the line"), 3, 23, 1),
+            (Theme("Expected a value, but found the end of the line"), 3, 22, 1),
             (Theme("Expected the end of the line, but found 'f'"), 5, 5, 1),
             (Theme("Expected a value, but found the end of the line"), 6, 23, 1),
             (Theme("Comparisons can't be chained"), 9, 16, 2));
@@ -809,7 +809,7 @@ public class ParserTests
     [InlineData(If + "x\n", 15)]
     [InlineData(If + "x\n" + ElseIf + "y\n", 15)]
     [InlineData(If + "x\n" + Else + "\n", 15)]
-    [InlineData(While + "x\n", 18)]
+    [InlineData(While + "x\n", 17)]
     [InlineData(ForEach + "x IN xs\n", 40)]
     [InlineData(Function + "f()\n", 29)]
     [InlineData(Try + "\n" + Catch + "e\n", 22)]

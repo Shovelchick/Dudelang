@@ -115,7 +115,7 @@ public class ErrorMessageTests
             1
         },
         {
-            Var("x", "[]") + Var("n", "1") + "KEEP ROLLING WHILE n < 129\nNEW SHIT HAS COME TO LIGHT FOR x IT'S [x]\n"
+            Var("x", "[]") + Var("n", "1") + "I'M STAYING WHILE n < 129\nNEW SHIT HAS COME TO LIGHT FOR x IT'S [x]\n"
                 + "NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1\n" + End + "\n" + Print + "x",
             "Nothing is fucked?! Maximum nesting depth (128) exceeded.",
             7,

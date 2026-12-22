@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Breaking:** print is written `BLATHER <value>` instead of `I'LL TELL YOU WHAT I'M BLATHERING ABOUT <value>`. `BLATHER` is now a reserved word.
 - **Breaking:** else-if is written `HAS IT EVER OCCURRED TO YOU THAT <condition>`, without `MAN`.
 - **Breaking:** a constant is declared with `DRAW A LINE IN THE SAND FOR <name> AS <value>`, not `DRAWING`.
+- **Breaking:** a while loop is written `I'M STAYING WHILE <condition>` instead of `KEEP ROLLING WHILE <condition>`.
 
 ### Removed
 

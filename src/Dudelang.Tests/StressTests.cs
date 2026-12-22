@@ -16,7 +16,7 @@ public sealed partial class StressTests
     private const string Print = "BLATHER ";
     private const string ReadLine = "WHERE'S THE FUCKING MONEY LEBOWSKI";
     private const string If = "AM I WRONG THAT ";
-    private const string While = "KEEP ROLLING WHILE ";
+    private const string While = "I'M STAYING WHILE ";
     private const string Return = "THROWING ROCKS TONIGHT ";
     private const string Throw = "YOU'RE ENTERING A WORLD OF PAIN ";
     private const string Try = "NOTHING IS FUCKED HERE";

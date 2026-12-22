@@ -65,7 +65,7 @@ public sealed class RandomizedSpellingTests
         NEW SHIT HAS COME TO LIGHT FOR n IT'S YOUR ROLL plus2(n)
         BLATHER IT'S YOUR ROLL (adder(10))(n) TIMES 3 MINUS - 4 DIVIDED BY 2 MODULO 3
         BLATHER 7 * 3 / 2 % 4 - -1
-        KEEP ROLLING WHILE n DRAWS LESS WATER THAN limit TIMES 2
+        I'M STAYING WHILE n DRAWS LESS WATER THAN limit TIMES 2
             NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
             AM I WRONG THAT n MODULO 2 IS 0 AND ALSO DUDE NOT n IS 6
                 NEXT FRAME

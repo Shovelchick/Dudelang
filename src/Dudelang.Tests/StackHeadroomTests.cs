@@ -31,7 +31,7 @@ public sealed class StackHeadroomTests(ITestOutputHelper output)
     private static string Deep(string name) =>
         $"MARK {name} AS []\n"
             + $"MARK {name}i AS 1\n"
-            + $"KEEP ROLLING WHILE {name}i < 128\n"
+            + $"I'M STAYING WHILE {name}i < 128\n"
             + $"NEW SHIT HAS COME TO LIGHT FOR {name} IT'S [{name}]\n"
             + $"NEW SHIT HAS COME TO LIGHT FOR {name}i IT'S {name}i PLUS 1\n"
             + "SHUT THE FUCK UP DONNY\n";

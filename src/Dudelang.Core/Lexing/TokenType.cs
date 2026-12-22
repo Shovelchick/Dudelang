@@ -69,7 +69,7 @@ public enum TokenType
     ElseIf,
     /// <summary><c>ALL RIGHT, PLAN B</c></summary>
     Else,
-    /// <summary><c>KEEP ROLLING WHILE</c></summary>
+    /// <summary><c>I'M STAYING WHILE</c></summary>
     While,
     /// <summary><c>FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER</c></summary>
     ForEach,
