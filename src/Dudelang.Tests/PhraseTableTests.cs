@@ -15,7 +15,7 @@ public class PhraseTableTests
     // Plan §7: the single words users can't use as names.
     private static readonly string[] ReservedWords =
     [
-        "IS", "IN", "AS", "NOT", "PLUS", "MINUS", "TIMES", "MODULO", "NOSSING", "BUMMER", "SLIP", "MARK",
+        "IS", "IN", "AS", "NOT", "PLUS", "MINUS", "TIMES", "MODULO", "NOSSING", "BUMMER", "SLIP", "MARK", "BLATHER",
     ];
 
     private static IEnumerable<string> AllPhrases =>

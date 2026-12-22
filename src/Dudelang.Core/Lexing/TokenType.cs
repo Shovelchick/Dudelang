@@ -57,7 +57,7 @@ public enum TokenType
     ItsSeparator,
 
     // Input and output
-    /// <summary><c>I'LL TELL YOU WHAT I'M BLATHERING ABOUT</c></summary>
+    /// <summary><c>BLATHER</c></summary>
     Print,
     /// <summary><c>WHERE'S THE FUCKING MONEY LEBOWSKI</c></summary>
     ReadLine,

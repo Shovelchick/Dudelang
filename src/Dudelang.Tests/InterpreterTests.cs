@@ -12,7 +12,7 @@ namespace Dudelang.Tests;
 /// </summary>
 public partial class InterpreterTests
 {
-    private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
+    private const string Print = "BLATHER ";
     private const string ReadLine = "WHERE'S THE FUCKING MONEY LEBOWSKI";
     private const string If = "AM I WRONG THAT ";
     private const string ElseIf = "HAS IT EVER OCCURRED TO YOU MAN THAT ";

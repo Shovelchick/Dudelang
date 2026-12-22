@@ -19,7 +19,7 @@ namespace Dudelang.Tests;
 public sealed class StackHeadroomTests(ITestOutputHelper output)
 {
     private const int Headroom = 8 * 1024 * 1024;
-    private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
+    private const string Print = "BLATHER ";
 
     private static string Repeat(string text, int count) => string.Concat(Enumerable.Repeat(text, count));
 

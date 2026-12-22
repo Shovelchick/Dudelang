@@ -10,7 +10,7 @@ namespace Dudelang.Tests;
 /// </summary>
 public class ParserTests
 {
-    private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
+    private const string Print = "BLATHER ";
     private const string If = "AM I WRONG THAT ";
     private const string ElseIf = "HAS IT EVER OCCURRED TO YOU MAN THAT ";
     private const string Else = "ALL RIGHT, PLAN B";
@@ -380,13 +380,13 @@ public class ParserTests
 
                 KEEP ROLLING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
                     AM I WRONG THAT (n MODULO 15) IS 0
-                        I'LL TELL YOU WHAT I'M BLATHERING ABOUT "THE DUDE ABIDES"
+                        BLATHER "THE DUDE ABIDES"
                     HAS IT EVER OCCURRED TO YOU MAN THAT (n MODULO 3) IS 0
-                        I'LL TELL YOU WHAT I'M BLATHERING ABOUT "DUDE"
+                        BLATHER "DUDE"
                     HAS IT EVER OCCURRED TO YOU MAN THAT (n MODULO 5) IS 0
-                        I'LL TELL YOU WHAT I'M BLATHERING ABOUT "ABIDES"
+                        BLATHER "ABIDES"
                     ALL RIGHT, PLAN B
-                        I'LL TELL YOU WHAT I'M BLATHERING ABOUT n
+                        BLATHER n
                     SHUT THE FUCK UP DONNY
 
                     NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
@@ -496,8 +496,8 @@ public class ParserTests
     [Fact]
     public void RejectedExamples()
     {
-        AssertError(Print + "a IS b IS c", "Comparisons can't be chained", 1, 48, 2);
-        AssertError(Print + "a < b < c", "Comparisons can't be chained", 1, 47, 1);
+        AssertError(Print + "a IS b IS c", "Comparisons can't be chained", 1, 16, 2);
+        AssertError(Print + "a < b < c", "Comparisons can't be chained", 1, 15, 1);
         AssertError("x PLUS 1", "Only a call can stand alone as a statement", 1, 1, 1);
         AssertError("f(1)[0]", "Only a call can stand alone as a statement", 1, 1, 1);
         AssertError("f(,)", "Expected a value, but found ','", 1, 3, 1);
@@ -541,17 +541,17 @@ public class ParserTests
         AssertError("PLUS 1", "Expected a statement, but found 'PLUS'", 1, 1, 4);
         AssertError("print x", "Expected a statement, but found 'print'", 1, 1, 5);
         AssertError("f() 2", "Expected the end of the line, but found '2'", 1, 5, 1);
-        AssertError(Print.TrimEnd(), "Expected a value, but found the end of the input", 1, 40, 0);
-        AssertError(Print + "1 +", "Expected a value, but found the end of the input", 1, 44, 0);
-        AssertError(Print + "a IS NOT NOT b", "Expected a value, but found 'NOT'", 1, 50, 3);
-        AssertError(Print + "(1 2)", "Expected ')', but found '2'", 1, 44, 1);
-        AssertError(Print + "x[1, 2]", "Expected ']', but found ','", 1, 44, 1);
-        AssertError(Print + "x[]", "Expected a value, but found ']'", 1, 43, 1);
-        AssertError(Print + "()", "Expected a value, but found ')'", 1, 42, 1);
+        AssertError(Print.TrimEnd(), "Expected a value, but found the end of the input", 1, 8, 0);
+        AssertError(Print + "1 +", "Expected a value, but found the end of the input", 1, 12, 0);
+        AssertError(Print + "a IS NOT NOT b", "Expected a value, but found 'NOT'", 1, 18, 3);
+        AssertError(Print + "(1 2)", "Expected ')', but found '2'", 1, 12, 1);
+        AssertError(Print + "x[1, 2]", "Expected ']', but found ','", 1, 12, 1);
+        AssertError(Print + "x[]", "Expected a value, but found ']'", 1, 11, 1);
+        AssertError(Print + "()", "Expected a value, but found ')'", 1, 10, 1);
         AssertError("f(1 \"two\")", "Expected ',' or ')', but found '\"two\"'", 1, 5, 5);
         AssertError("f([1 2])", "Expected ',' or ']', but found '2'", 1, 6, 1);
         AssertError("f([1,,])", "Expected a value, but found ','", 1, 6, 1);
-        AssertError(Print + "OUR MOST MODESTLY PRICED RECEPTACLE 1", "Expected '[', but found '1'", 1, 77, 1);
+        AssertError(Print + "OUR MOST MODESTLY PRICED RECEPTACLE 1", "Expected '[', but found '1'", 1, 45, 1);
         AssertError("MARK 1", "Expected a name, but found '1'", 1, 6, 1);
         AssertError("MARK in", "Expected a name, but found 'IN'", 1, 6, 2);
         AssertError("MARK x 1", "Expected 'AS', but found '1'", 1, 8, 1);
@@ -570,7 +570,7 @@ public class ParserTests
     public void KeywordsInErrors_AreCanonical_HoweverTheyWereTyped()
     {
         AssertError("f()  is   NOT 2 plus", "Expected a value, but found the end of the input", 1, 21, 0);
-        AssertError(Print + "as", "Expected a value, but found 'AS'", 1, 41, 2);
+        AssertError(Print + "as", "Expected a value, but found 'AS'", 1, 9, 2);
         AssertError(Lines("f() shut the  fuck up donny"), "Expected the end of the line, but found 'SHUT THE FUCK UP DONNY'", 1, 5, 23);
         AssertErrors("over the\tline", ("You're not even bowling, Dude. 'OVER THE LINE' only works inside a loop.", 1, 1, 13));
     }
@@ -755,7 +755,7 @@ public class ParserTests
             (Theme("Expected a value, but found the end of the line"), 3, 23, 1),
             (Theme("Expected the end of the line, but found 'f'"), 5, 5, 1),
             (Theme("Expected a value, but found the end of the line"), 6, 23, 1),
-            (Theme("Comparisons can't be chained"), 9, 48, 2));
+            (Theme("Comparisons can't be chained"), 9, 16, 2));
     }
 
     [Fact]
@@ -770,7 +770,7 @@ public class ParserTests
         AssertErrors(
             Lines("f(1", Print + "2"),
             (Theme("Missing ')' for the '(' opened at line 1"), 1, 2, 1),
-            (Theme("Expected ',' or ')', but found 'I'LL TELL YOU WHAT I'M BLATHERING ABOUT'"), 2, 1, 39));
+            (Theme("Expected ',' or ')', but found 'BLATHER'"), 2, 1, 7));
     }
 
     // -------------------------------------------------------------------- limits
@@ -901,12 +901,12 @@ public class ParserTests
         var program = Parser.Parse("f()\n  " + Print + "a PLUS f(1)[2]").Program!;
 
         var print = Assert.IsType<PrintStmt>(program.Statements[1]);
-        Assert.Equal(new SourceSpan(2, 3, 39), print.Span);
+        Assert.Equal(new SourceSpan(2, 3, 7), print.Span);
         var sum = Assert.IsType<BinaryExpr>(print.Value);
-        Assert.Equal(new SourceSpan(2, 45, 4), sum.Span);
+        Assert.Equal(new SourceSpan(2, 13, 4), sum.Span);
         var index = Assert.IsType<IndexExpr>(sum.Right);
-        Assert.Equal(new SourceSpan(2, 50, 1), index.Span);
-        Assert.Equal(new SourceSpan(2, 55, 1), index.Index.Span);
+        Assert.Equal(new SourceSpan(2, 18, 1), index.Span);
+        Assert.Equal(new SourceSpan(2, 23, 1), index.Index.Span);
     }
 
     // Any token soup must give either a program or errors, without throwing or hanging.

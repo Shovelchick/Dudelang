@@ -9,7 +9,7 @@ namespace Dudelang.Tests;
 /// </summary>
 public class ErrorMessageTests
 {
-    private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
+    private const string Print = "BLATHER ";
     private const string End = "SHUT THE FUCK UP DONNY";
 
     private static string Var(string name, string value) => $"MARK {name} AS {value}\n";
@@ -18,7 +18,7 @@ public class ErrorMessageTests
     public static TheoryData<string, string, int, int> RuntimeErrors => new()
     {
         // Names
-        { Print + "rug", "Were you listening to the Dude's story, Donny? 'rug' has no frame of reference.", 1, 41 },
+        { Print + "rug", "Were you listening to the Dude's story, Donny? 'rug' has no frame of reference.", 1, 9 },
         { Var("x", "1") + Var("x", "2"), "That's just, like, your opinion, man. 'x' is already declared in this scope.", 2, 6 },
         {
             "DRAWING A LINE IN THE SAND FOR x AS 1\nNEW SHIT HAS COME TO LIGHT FOR x IT'S 2",
@@ -28,26 +28,26 @@ public class ErrorMessageTests
         },
 
         // Operators
-        { Print + "1 DIVIDED BY 0", "Mark it zero! Division by zero\u2014you're entering a world of pain.", 1, 43 },
-        { Print + "1 MODULO 0", "Mark it zero! Division by zero\u2014you're entering a world of pain.", 1, 43 },
-        { Print + "1 - \"a\"", "Obviously you're not a golfer. 'MINUS' needs two numbers, but got a number and a string.", 1, 43 },
-        { Print + "NOSSING * 1", "Obviously you're not a golfer. 'TIMES' needs two numbers, but got NOSSING and a number.", 1, 49 },
-        { Print + "[] / 1", "Obviously you're not a golfer. 'DIVIDED BY' needs two numbers, but got a list and a number.", 1, 44 },
-        { Print + "1 % FAR OUT", "Obviously you're not a golfer. 'MODULO' needs two numbers, but got a number and a Boolean.", 1, 43 },
-        { Print + "1 PLUS []", "Obviously you're not a golfer. 'PLUS' needs two numbers or at least one string, but got a number and a list.", 1, 43 },
+        { Print + "1 DIVIDED BY 0", "Mark it zero! Division by zero\u2014you're entering a world of pain.", 1, 11 },
+        { Print + "1 MODULO 0", "Mark it zero! Division by zero\u2014you're entering a world of pain.", 1, 11 },
+        { Print + "1 - \"a\"", "Obviously you're not a golfer. 'MINUS' needs two numbers, but got a number and a string.", 1, 11 },
+        { Print + "NOSSING * 1", "Obviously you're not a golfer. 'TIMES' needs two numbers, but got NOSSING and a number.", 1, 17 },
+        { Print + "[] / 1", "Obviously you're not a golfer. 'DIVIDED BY' needs two numbers, but got a list and a number.", 1, 12 },
+        { Print + "1 % FAR OUT", "Obviously you're not a golfer. 'MODULO' needs two numbers, but got a number and a Boolean.", 1, 11 },
+        { Print + "1 PLUS []", "Obviously you're not a golfer. 'PLUS' needs two numbers or at least one string, but got a number and a list.", 1, 11 },
         {
             Print + "1 DRAWS MORE WATER THAN STRANDS",
             "Obviously you're not a golfer. 'DRAWS MORE WATER THAN' needs two numbers or two strings, but got a number and a built-in.",
             1,
-            43
+            11
         },
-        { Print + "-\"a\"", "Obviously you're not a golfer. 'MINUS' needs a number, but got a string.", 1, 41 },
+        { Print + "-\"a\"", "Obviously you're not a golfer. 'MINUS' needs a number, but got a string.", 1, 9 },
 
         // Lists and strings
-        { Print + "[1][\"a\"]", "Obviously you're not a golfer. An index must be a whole number, but got a string.", 1, 45 },
-        { Print + "[1][1.5]", "Obviously you're not a golfer. An index must be a whole number, but got 1.5.", 1, 45 },
-        { Print + "[1][-1]", "Over the line, Smokey! Index -1 is out of bounds.", 1, 45 },
-        { Print + "1[0]", "Obviously you're not a golfer. Only a list or a string can be indexed, but got a number.", 1, 41 },
+        { Print + "[1][\"a\"]", "Obviously you're not a golfer. An index must be a whole number, but got a string.", 1, 13 },
+        { Print + "[1][1.5]", "Obviously you're not a golfer. An index must be a whole number, but got 1.5.", 1, 13 },
+        { Print + "[1][-1]", "Over the line, Smokey! Index -1 is out of bounds.", 1, 13 },
+        { Print + "1[0]", "Obviously you're not a golfer. Only a list or a string can be indexed, but got a number.", 1, 9 },
         {
             Var("x", "\"abc\"") + "NEW SHIT HAS COME TO LIGHT FOR x[0] IT'S 1",
             "Obviously you're not a golfer. Only a list's elements can be changed, but 'x' is a string.",
@@ -119,7 +119,7 @@ public class ErrorMessageTests
                 + "NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1\n" + End + "\n" + Print + "x",
             "Nothing is fucked?! Maximum nesting depth (128) exceeded.",
             7,
-            41
+            9
         },
     };
 

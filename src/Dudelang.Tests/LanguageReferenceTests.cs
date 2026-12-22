@@ -160,17 +160,17 @@ public sealed partial class LanguageReferenceTests
         {
             Print + "2" + new string('0', 308),
             Messages.NumberTooLargeDetail,
-            "1:41: " + Messages.NumberTooLarge()
+            "1:9: " + Messages.NumberTooLarge()
         },
         {
             Print + "1\u00A0",
             "Unexpected character U+00A0",
-            "1:42: " + Messages.UnexpectedCharacter("U+00A0")
+            "1:10: " + Messages.UnexpectedCharacter("U+00A0")
         },
         {
             Print + new string('(', 257) + "1" + new string(')', 257),
             "Nested deeper than 256 levels",
-            "1:297: " + Messages.ParseDepthExceeded(DudeLimits.MaxParseDepth)
+            "1:265: " + Messages.ParseDepthExceeded(DudeLimits.MaxParseDepth)
         },
     };
 
@@ -203,7 +203,7 @@ public sealed partial class LanguageReferenceTests
     private static string SmallProgram =>
         "MARK x AS 2 PLUS 3\n" + Print + "x\n";
 
-    private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
+    private const string Print = "BLATHER ";
 
     private static string FencedText(string content) => "```text\n" + content + "```";
 
@@ -216,7 +216,7 @@ public sealed partial class LanguageReferenceTests
 
         var expected = string.Concat(parsed.Errors.Select(error => CliApp.Format("bad.dude", error) + "\n"));
         Assert.Equal(
-            "bad.dude:2:48: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Comparisons can't be chained)\n",
+            "bad.dude:2:16: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Comparisons can't be chained)\n",
             expected);
         Assert.Contains(FencedText(source), ManualText, StringComparison.Ordinal);
         Assert.Contains(FencedText(expected), ManualText, StringComparison.Ordinal);
@@ -414,7 +414,7 @@ public sealed partial class LanguageReferenceTests
     [Fact]
     public void AstExample_MatchesWhatTheParserAndPrinterProduce()
     {
-        const string source = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 PLUS 3 TIMES 4";
+        const string source = "BLATHER 2 PLUS 3 TIMES 4";
         var parsed = Parser.Parse(source);
         Assert.True(parsed.Succeeded);
 

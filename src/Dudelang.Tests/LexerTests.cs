@@ -25,7 +25,7 @@ public class LexerTests
         { "AS", TokenType.As },
         { "NEW SHIT HAS COME TO LIGHT FOR", TokenType.Reassign },
         { "IT'S", TokenType.ItsSeparator },
-        { "I'LL TELL YOU WHAT I'M BLATHERING ABOUT", TokenType.Print },
+        { "BLATHER", TokenType.Print },
         { "WHERE'S THE FUCKING MONEY LEBOWSKI", TokenType.ReadLine },
         { "AM I WRONG THAT", TokenType.If },
         { "HAS IT EVER OCCURRED TO YOU MAN THAT", TokenType.ElseIf },
@@ -771,9 +771,9 @@ public class LexerTests
 
                 KEEP ROLLING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
                     AM I WRONG THAT (n MODULO 15) IS 0
-                        I'LL TELL YOU WHAT I'M BLATHERING ABOUT "THE DUDE ABIDES"
+                        BLATHER "THE DUDE ABIDES"
                     ALL RIGHT, PLAN B
-                        I'LL TELL YOU WHAT I'M BLATHERING ABOUT n
+                        BLATHER n
                     SHUT THE FUCK UP DONNY
 
                     NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1

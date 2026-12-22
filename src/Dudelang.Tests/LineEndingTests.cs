@@ -9,7 +9,7 @@ namespace Dudelang.Tests;
 /// </summary>
 public sealed class LineEndingTests : IDisposable
 {
-    private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
+    private const string Print = "BLATHER ";
 
     // Curly quotes and apostrophes, a non-ASCII letter and an emoji (two UTF-16 code units), across several lines.
     private static readonly string[] ProgramLines =
@@ -21,7 +21,7 @@ public sealed class LineEndingTests : IDisposable
         "  rem of comments",
         "REM",
         "AM I WRONG THAT STRANDS(greeting) IS 16",
-        "    I\u2019LL TELL YOU WHAT I\u2019M BLATHERING ABOUT greeting",
+        "    BLATHER greeting",
         "SHUT THE FUCK UP DONNY",
         Print + "[1,",
         "    2]",

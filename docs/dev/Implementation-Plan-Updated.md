@@ -58,6 +58,7 @@
 | 43 | 0.1.0.1 (owner decision, 2026-12-22): a variable is declared with `MARK <name> AS <value>`, which replaces `THIS WAS A VALUED … IT REALLY TIED THE ROOM TOGETHER AS`. The old phrases are removed, and `MARK` is a reserved word. | §3 Lexical, Grammar |
 | 44 | 0.1.0.1 (owner decision, 2026-12-22): append is written `SLIP <value> UNDER MY <name>`, replacing `UNDER MY DOOR`. | §3 Grammar |
 | 45 | 0.1.0.1 (owner decision, 2026-12-22): any line that starts a statement may open with an optional `DUDE,`, which changes nothing. The comma is required, so `DUDE` stays a valid name. | §3 Lexical |
+| 46 | 0.1.0.1 (owner decision, 2026-12-22): print is written `BLATHER <expr>`, replacing `I'LL TELL YOU WHAT I'M BLATHERING ABOUT`. `BLATHER` is a reserved word. | §3 Lexical, Grammar |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -116,7 +117,7 @@
 | Constant declaration | `DRAWING A LINE IN THE SAND FOR <ident> AS <expr>` | Declares an immutable binding in the current scope. Same redeclaration rules. Only the **binding** is constant: a list held in a constant can still be changed with `SLIP` or index assignment. |
 | Reassignment | `NEW SHIT HAS COME TO LIGHT FOR <ident> IT'S <expr>` | Updates the nearest enclosing mutable binding. Fails if the name is undefined or constant. See the `IT'S YOUR ROLL` special case below. |
 | Index assignment | `NEW SHIT HAS COME TO LIGHT FOR <ident>[<index>] IT'S <expr>` | Mutates the list element at an integer index (one level of indexing only in v0.1). |
-| Print (`stdout`) | `I'LL TELL YOU WHAT I'M BLATHERING ABOUT <expr>` | Writes the display string of the value plus a newline. |
+| Print (`stdout`) | `BLATHER <expr>` | Writes the display string of the value plus a newline. |
 | Input (`stdin`, expression) | `WHERE'S THE FUCKING MONEY LEBOWSKI` | Reads one line from the input stream. Returns `NOSSING` at end of input. |
 | `if` | `AM I WRONG THAT <cond>` | Opens a conditional block. |
 | `else if` | `HAS IT EVER OCCURRED TO YOU MAN THAT <cond>` | Optional chained branch (zero or more). |
@@ -195,7 +196,7 @@ constDecl      = "DRAWING A LINE IN THE SAND FOR" , IDENT , "AS" , expression ;
 assignment     = "NEW SHIT HAS COME TO LIGHT FOR" , IDENT , [ index ] ,
                  ( "IT'S" , expression
                  | "IT'S YOUR ROLL" (* split: see the special case above *) ) ;
-print          = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT" , expression ;
+print          = "BLATHER" , expression ;
 ifStmt         = "AM I WRONG THAT" , expression , block ,
                  { "HAS IT EVER OCCURRED TO YOU MAN THAT" , expression , block } ,
                  [ "ALL RIGHT, PLAN B" , block ] ,
@@ -433,13 +434,13 @@ THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
 
     KEEP ROLLING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
         AM I WRONG THAT (n MODULO 15) IS 0
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT "THE DUDE ABIDES"
+            BLATHER "THE DUDE ABIDES"
         HAS IT EVER OCCURRED TO YOU MAN THAT (n MODULO 3) IS 0
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT "DUDE"
+            BLATHER "DUDE"
         HAS IT EVER OCCURRED TO YOU MAN THAT (n MODULO 5) IS 0
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT "ABIDES"
+            BLATHER "ABIDES"
         ALL RIGHT, PLAN B
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT n
+            BLATHER n
         SHUT THE FUCK UP DONNY
 
         NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
@@ -463,7 +464,7 @@ THIS IS WHAT HAPPENS WHEN YOU f(n)
 SHUT THE FUCK UP DONNY
 MARK x AS 0
 NEW SHIT HAS COME TO LIGHT FOR x IT'S YOUR ROLL f(1) PLUS 2
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT x
+BLATHER x
 ```
 
 **C2: redeclaration is caught at runtime.** Prints `That's just, like, your opinion, man. 'x' is already declared in this scope.`
@@ -473,26 +474,26 @@ NOTHING IS FUCKED HERE
     MARK x AS 1
     MARK x AS 2
 THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
+    BLATHER err
 SHUT THE FUCK UP DONNY
 ```
 
 **C3: logic, display, and constant lists.** Prints `FAR OUT`, `0`, `[1, "two", BUMMER]`, and `[1, "two", BUMMER, 4]` on four lines.
 
 ```text
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 42 AND ALSO DUDE "Hello"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT -0.0
+BLATHER 42 AND ALSO DUDE "Hello"
+BLATHER -0.0
 DRAWING A LINE IN THE SAND FOR stuff AS [1, "two", NOT FAR OUT]
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT stuff
+BLATHER stuff
 SLIP 4 UNDER MY stuff
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT stuff
+BLATHER stuff
 ```
 
 **C4: rejected before running.** Prints nothing to stdout. The CLI reports the general syntax error (chained comparison) at line 2 and exits with code `1`; the first line never runs.
 
 ```text
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "never printed"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 IS 1 IS 1
+BLATHER "never printed"
+BLATHER 1 IS 1 IS 1
 ```
 
 ## 4. Architecture & Design Decisions

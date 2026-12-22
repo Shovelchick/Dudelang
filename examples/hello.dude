@@ -4,10 +4,10 @@ REM The smallest Dudelang program: names, text and a little arithmetic.
 DRAWING A LINE IN THE SAND FOR greeting AS "Hello, World!"
 MARK bowlers AS 3
 
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT greeting
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "The Dude abides."
+BLATHER greeting
+BLATHER "The Dude abides."
 
 NEW SHIT HAS COME TO LIGHT FOR bowlers IT'S bowlers PLUS 1
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Bowlers on the lane: " PLUS bowlers
+BLATHER "Bowlers on the lane: " PLUS bowlers
 
 WELP, THAT ABOUT DOES HER

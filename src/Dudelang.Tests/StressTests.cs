@@ -13,7 +13,7 @@ namespace Dudelang.Tests;
 /// <remarks>Expected messages are typed out from plan §3, not read from <see cref="Messages"/>.</remarks>
 public sealed partial class StressTests
 {
-    private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
+    private const string Print = "BLATHER ";
     private const string ReadLine = "WHERE'S THE FUCKING MONEY LEBOWSKI";
     private const string If = "AM I WRONG THAT ";
     private const string While = "KEEP ROLLING WHILE ";

@@ -7,7 +7,7 @@ namespace Dudelang.Tests;
 /// </summary>
 public sealed class ConsoleEncodingTests : IDisposable
 {
-    private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
+    private const string Print = "BLATHER ";
     private const string Text = "The Dude\u2019s rug \u2014 \u00A1\u00FCber! \U0001F3B3";
 
     private readonly string _directory = Directory.CreateTempSubdirectory("dudelang-encoding-").FullName;

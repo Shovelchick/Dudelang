@@ -137,7 +137,7 @@ Dudelang is a dynamically typed, interpreted programming language with deliberat
 For example, a Dudelang program that displays a message uses:
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Hello, Dude!"
+BLATHER "Hello, Dude!"
 ```
 
 Expected output:
@@ -204,8 +204,8 @@ Create a UTF-8 text file called `hello.dude` and enter:
 THIS STORY I'M ABOUT TO UNFOLD
 
 REM This is my first Dudelang program.
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Hello, world!"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 PLUS 3
+BLATHER "Hello, world!"
+BLATHER 2 PLUS 3
 
 WELP, THAT ABOUT DOES HER
 ```
@@ -270,7 +270,7 @@ Examples of invalid names: `2player`, `player-score`, `café`, and a reserved si
 ```dudelang
 MARK score AS 10
 MARK Score AS 20
-i'll tell you what i'm blathering about [score, Score]
+blather [score, Score]
 ```
 
 Expected output:
@@ -286,11 +286,12 @@ Commas shown inside keyword phrases are optional. For instance, `ALL RIGHT, PLAN
 The same phrase can be written in any letter case, with any run of spaces or tabs between its words, and with straight (`'`) or curly (`’`) apostrophes:
 
 ```dudelang
-i’ll tell you what i’m blathering about "curly apostrophes"
+this story i’m about to unfold
+blather "curly apostrophes"
 AM I WRONG THAT   BUMMER
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "never"
+    BLATHER "never"
 ALL RIGHT ,  PLAN B
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "extra spaces and a comma"
+    BLATHER "extra spaces and a comma"
 SHUT THE FUCK UP DONNY
 ```
 
@@ -311,7 +312,7 @@ A line that starts with `REM` is a comment. Spaces and tabs may come before it, 
 REM A comment takes the whole line.
 REM A longer note is a block of lines,
     REM and each one starts with REM.
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Still here"
+BLATHER "Still here"
 ```
 
 Expected output:
@@ -323,13 +324,13 @@ Still here
 There are no multi-line comment markers, and there are no comments at the end of a line. `REM` after code is a syntax error:
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Still here" REM not allowed
+BLATHER "Still here" REM not allowed
 ```
 
 Error:
 
 ```error
-1:54: Smokey, this is not 'Nam. This is Dudelang. There are rules. (REM only starts a comment at the beginning of a line)
+1:22: Smokey, this is not 'Nam. This is Dudelang. There are rules. (REM only starts a comment at the beginning of a line)
 ```
 
 `REM` is therefore not available as a name. It is matched as a whole word, so `REMARK` and `rem_2` are ordinary names. Inside a quoted string it is just text.
@@ -342,7 +343,7 @@ Any line that starts a statement may open with `DUDE,`. It changes nothing. That
 DUDE, MARK pins AS [10]
 DUDE, SLIP 7 UNDER MY pins
 AM I WRONG THAT pins[0] IS 10
-    dude, I'LL TELL YOU WHAT I'M BLATHERING ABOUT pins
+    dude, BLATHER pins
 DUDE, SHUT THE FUCK UP DONNY
 ```
 
@@ -362,7 +363,7 @@ MARK scores AS [
     20,
     30,
 ]
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT (
+BLATHER (
     scores[0] PLUS
     scores[2]
 )
@@ -383,6 +384,7 @@ These single words are keywords in every letter case, so none of them can be a n
 | Word | Used for |
 | --- | --- |
 | `AS` | Declarations: `MARK <name> AS <value>` and `DRAWING A LINE IN THE SAND FOR <name> AS <value>` |
+| `BLATHER` | Print: `BLATHER <value>` |
 | `BUMMER` | The Boolean false |
 | `IN` | `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER <name> IN <collection>` |
 | `IS` | Equality |
@@ -399,7 +401,7 @@ These single words are keywords in every letter case, so none of them can be a n
 MARK far AS 1
 MARK DUDE AS 2
 MARK out AS 3
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [far, DUDE, out]
+BLATHER [far, DUDE, out]
 ```
 
 Output:
@@ -441,9 +443,9 @@ Printing a function or a built-in shows its kind and name. A function body may b
 ```dudelang
 THIS IS WHAT HAPPENS WHEN YOU nothingMuch()
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT nothingMuch
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT nothingMuch()
+BLATHER nothingMuch
+BLATHER STRANDS
+BLATHER nothingMuch()
 ```
 
 Output:
@@ -466,10 +468,10 @@ All numbers are 64-bit IEEE 754 floating-point values (.NET `double`). There are
 - Whole numbers through ±9,007,199,254,740,992 (2^53) are exactly representable; beyond this, not every consecutive integer is representable.
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 7 DIVIDED BY 2
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT -7 MODULO 3
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 0.1 PLUS 0.2
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT -0.0
+BLATHER 7 DIVIDED BY 2
+BLATHER -7 MODULO 3
+BLATHER 0.1 PLUS 0.2
+BLATHER -0.0
 ```
 
 Expected output:
@@ -494,12 +496,12 @@ KEEP ROLLING WHILE n DRAWS LESS WATER THAN 400
     NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
 SHUT THE FUCK UP DONNY
 MARK nan AS big MINUS big
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT big
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT -big
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT nan
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT big IS big
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT nan IS nan
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [nan] IS [nan]
+BLATHER big
+BLATHER -big
+BLATHER nan
+BLATHER big IS big
+BLATHER nan IS nan
+BLATHER [nan] IS [nan]
 ```
 
 Output:
@@ -531,10 +533,10 @@ Strings are immutable sequences of UTF-16 code units. Use double quotes, includi
 Unknown escapes such as `\q` and `\u0041` are invalid.
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT “Hello, Dude”
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "He said \"Far out!\""
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "First\nSecond"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "C:\\Games"
+BLATHER “Hello, Dude”
+BLATHER "He said \"Far out!\""
+BLATHER "First\nSecond"
+BLATHER "C:\\Games"
 ```
 
 Expected output:
@@ -550,8 +552,8 @@ C:\Games
 A string may open with any of the three double-quote characters and close with any of them, so mixed pairs work. Escape a quote of any kind to put it inside the string:
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Hello World”
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT “Say \“cheese\””
+BLATHER "Hello World”
+BLATHER “Say \“cheese\””
 ```
 
 Output:
@@ -580,10 +582,10 @@ Conditions and logical operators also accept non-Boolean values by applying trut
 | — | Functions and built-ins |
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT NOT ""
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT NOT [0]
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT NOT NOSSING
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 42 AND ALSO DUDE "Hello"
+BLATHER NOT ""
+BLATHER NOT [0]
+BLATHER NOT NOSSING
+BLATHER 42 AND ALSO DUDE "Hello"
 ```
 
 Expected output:
@@ -606,7 +608,7 @@ KEEP ROLLING WHILE n DRAWS LESS WATER THAN 400
 SHUT THE FUCK UP DONNY
 MARK values AS [BUMMER, NOSSING, 0, -0.0, big MINUS big, "", [], FAR OUT, 42, -1, big, -big, "0", " ", "BUMMER", [NOSSING], [0], STRANDS]
 FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER v IN values
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT NOT NOT v
+    BLATHER NOT NOT v
 SHUT THE FUCK UP DONNY
 ```
 
@@ -651,9 +653,9 @@ Every variable declaration includes an initializer. Reassignment changes an exis
 ```dudelang
 MARK score AS 10
 NEW SHIT HAS COME TO LIGHT FOR score IT'S score PLUS 5
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT score
+BLATHER score
 NEW SHIT HAS COME TO LIGHT FOR score IT'S "Game over"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT score
+BLATHER score
 ```
 
 Expected output:
@@ -670,8 +672,8 @@ DRAWING A LINE IN THE SAND FOR maxFrames AS 10
 DRAWING A LINE IN THE SAND FOR roster AS ["Dude"]
 SLIP "Walter" UNDER MY roster
 NEW SHIT HAS COME TO LIGHT FOR roster[0] IT'S "Maude"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT maxFrames
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT roster
+BLATHER maxFrames
+BLATHER roster
 ```
 
 Expected output:
@@ -696,13 +698,13 @@ Scopes determine which names are visible. The global scope is the parent of top-
 MARK label AS "outer"
 AM I WRONG THAT FAR OUT
     MARK label AS "inner"
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT label
+    BLATHER label
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT label
+BLATHER label
 AM I WRONG THAT FAR OUT
     NEW SHIT HAS COME TO LIGHT FOR label IT'S "updated"
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT label
+BLATHER label
 ```
 
 Expected output:
@@ -733,11 +735,11 @@ An expression produces a value. It can consist of a literal, variable name, call
 | `MODULO` | `%` | Remainder (sign follows the dividend) |
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 PLUS 3 TIMES 4
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT (2 PLUS 3) TIMES 4
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 20 - 5 - 2
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Frames: " PLUS 10
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "List: " PLUS [1, 2]
+BLATHER 2 PLUS 3 TIMES 4
+BLATHER (2 PLUS 3) TIMES 4
+BLATHER 20 - 5 - 2
+BLATHER "Frames: " PLUS 10
+BLATHER "List: " PLUS [1, 2]
 ```
 
 Expected output:
@@ -753,11 +755,11 @@ List: [1, 2]
 Every operator has a symbol that does the same thing:
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 + 3 * 4
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT (10 - 4) / 4
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 10 % 4
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT -(2 + 1)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT - 5 MINUS - 5
+BLATHER 2 + 3 * 4
+BLATHER (10 - 4) / 4
+BLATHER 10 % 4
+BLATHER -(2 + 1)
+BLATHER - 5 MINUS - 5
 ```
 
 Output:
@@ -788,11 +790,11 @@ Equality works on any values without conversion. Different types are unequal; pr
 Ordering is defined only for two numbers or two strings. String comparison uses ordinal UTF-16 ordering, not dictionary order or the current locale. Ordering comparisons involving NaN are false.
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 IS "1"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [1, [2]] IS [1, [2]]
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Dude" IS "dude"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 10 AT LEAST DRAWS AS MUCH WATER AS 10
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "A" DRAWS LESS WATER THAN "a"
+BLATHER 1 IS "1"
+BLATHER [1, [2]] IS [1, [2]]
+BLATHER "Dude" IS "dude"
+BLATHER 10 AT LEAST DRAWS AS MUCH WATER AS 10
+BLATHER "A" DRAWS LESS WATER THAN "a"
 ```
 
 Expected output:
@@ -808,17 +810,17 @@ FAR OUT
 All four orderings, each as a phrase and as a symbol, and the symbol spellings of equality:
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 DRAWS MORE WATER THAN 1
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 > 1
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 DRAWS LESS WATER THAN 1
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 < 1
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 AT LEAST DRAWS AS MUCH WATER AS 2
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 >= 3
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 AT MOST DRAWS AS MUCH WATER AS 2
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 <= 1
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 == 1
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 != 1
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 IS NOT 2
+BLATHER 2 DRAWS MORE WATER THAN 1
+BLATHER 2 > 1
+BLATHER 2 DRAWS LESS WATER THAN 1
+BLATHER 2 < 1
+BLATHER 2 AT LEAST DRAWS AS MUCH WATER AS 2
+BLATHER 2 >= 3
+BLATHER 2 AT MOST DRAWS AS MUCH WATER AS 2
+BLATHER 2 <= 1
+BLATHER 1 == 1
+BLATHER 1 != 1
+BLATHER 1 IS NOT 2
 ```
 
 Output:
@@ -844,10 +846,10 @@ THIS IS WHAT HAPPENS WHEN YOU f()
 SHUT THE FUCK UP DONNY
 THIS IS WHAT HAPPENS WHEN YOU g()
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT f IS f
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [f] IS [f]
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT f IS g
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS IS STRANDS
+BLATHER f IS f
+BLATHER [f] IS [f]
+BLATHER f IS g
+BLATHER STRANDS IS STRANDS
 ```
 
 Output:
@@ -871,9 +873,9 @@ FAR OUT
 Logical operators return a **Boolean**, not one of the original operand values.
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT BUMMER AND ALSO DUDE (1 / 0)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT FAR OUT OR MAYBE missing
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT NOT 1 IS 0
+BLATHER BUMMER AND ALSO DUDE (1 / 0)
+BLATHER FAR OUT OR MAYBE missing
+BLATHER NOT 1 IS 0
 ```
 
 Expected output:
@@ -889,14 +891,14 @@ The deliberately unsafe right operands are never evaluated in these examples.
 The symbols `!`, `&&`, and `||` do the same as `NOT`, `AND ALSO DUDE`, and `OR MAYBE`. `NOT` can repeat, and `NOT n IS 0` means `NOT (n IS 0)`:
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT !FAR OUT
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 && 0
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 0 || "yes"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT NOT NOT 5
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 0 OR MAYBE ""
+BLATHER !FAR OUT
+BLATHER 1 && 0
+BLATHER 0 || "yes"
+BLATHER NOT NOT 5
+BLATHER 0 OR MAYBE ""
 MARK n AS 3
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT NOT n IS 0
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT (NOT n) IS 0
+BLATHER NOT n IS 0
+BLATHER (NOT n) IS 0
 ```
 
 Output:
@@ -944,11 +946,11 @@ Evaluation is left-to-right: operators evaluate both operands before checking ty
 
 ### 7.1 Print
 
-`I'LL TELL YOU WHAT I'M BLATHERING ABOUT <expression>` writes the value's display string followed by the host writer's newline. Print accepts one expression. Use concatenation or a list when combining multiple values.
+`BLATHER <expression>` writes the value's display string followed by the host writer's newline. Print accepts one expression. Use concatenation or a list when combining multiple values.
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Player: " PLUS "Maude"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [10, "pins", FAR OUT, NOSSING]
+BLATHER "Player: " PLUS "Maude"
+BLATHER [10, "pins", FAR OUT, NOSSING]
 ```
 
 Expected output:
@@ -961,9 +963,9 @@ Player: Maude
 Numbers display plainly, strings inside lists are quoted and escaped, and curly quotes inside a string are escaped when it is shown in a list:
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1000000 TIMES 1000000
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 0.000001
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT ["a\"b", "tab\there", "back\\slash"]
+BLATHER 1000000 TIMES 1000000
+BLATHER 0.000001
+BLATHER ["a\"b", "tab\there", "back\\slash"]
 ```
 
 Output:
@@ -984,14 +986,14 @@ Numbers display independently of locale using plain decimal digits (no exponent)
 Example with input lines `Maude` and `7`:
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Enter your name:"
+BLATHER "Enter your name:"
 MARK player AS WHERE'S THE FUCKING MONEY LEBOWSKI
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Enter your score:"
+BLATHER "Enter your score:"
 MARK entry AS WHERE'S THE FUCKING MONEY LEBOWSKI
 AM I WRONG THAT player IS NOSSING OR MAYBE entry IS NOSSING
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Input ended."
+    BLATHER "Input ended."
 ALL RIGHT, PLAN B
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT player PLUS ": " PLUS BONES_OR_CLAMS(entry)
+    BLATHER player PLUS ": " PLUS BONES_OR_CLAMS(entry)
 SHUT THE FUCK UP DONNY
 ```
 
@@ -1014,7 +1016,7 @@ Without any input, both reads give `NOSSING`:
 
 ```dudelang
 MARK line AS WHERE'S THE FUCKING MONEY LEBOWSKI
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT line IS NOSSING
+BLATHER line IS NOSSING
 ```
 
 Output:
@@ -1027,8 +1029,8 @@ A blank input line is an empty string, not `NOSSING`:
 
 ```dudelang
 MARK line AS WHERE'S THE FUCKING MONEY LEBOWSKI
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(line)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT WHERE'S THE FUCKING MONEY LEBOWSKI
+BLATHER STRANDS(line)
+BLATHER WHERE'S THE FUCKING MONEY LEBOWSKI
 ```
 
 Input:
@@ -1055,10 +1057,10 @@ Lists are ordered, mutable collections that can hold mixed types, including othe
 
 ```dudelang
 MARK items AS OUR MOST MODESTLY PRICED RECEPTACLE [1, "two", [3, 4]]
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT items
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT items[0]
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT items[2][1]
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(items)
+BLATHER items
+BLATHER items[0]
+BLATHER items[2][1]
+BLATHER STRANDS(items)
 ```
 
 Expected output:
@@ -1078,7 +1080,7 @@ Indexes start at zero and must be finite whole numbers satisfying `0 <= index < 
 MARK pins AS [3, 7]
 NEW SHIT HAS COME TO LIGHT FOR pins[0] IT'S 5
 SLIP 10 UNDER MY pins
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT pins
+BLATHER pins
 ```
 
 Expected output:
@@ -1095,7 +1097,7 @@ Nested indexing is supported for reads but not direct nested assignment. Use an 
 MARK rows AS [[1, 2], [3, 4]]
 MARK row AS rows[1]
 NEW SHIT HAS COME TO LIGHT FOR row[0] IT'S 99
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT rows
+BLATHER rows
 ```
 
 Expected output:
@@ -1112,9 +1114,9 @@ Assigning one list to another variable shares the same list. Passing it to a fun
 MARK original AS [1]
 MARK alias AS original
 SLIP 2 UNDER MY alias
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT original
+BLATHER original
 SLIP original UNDER MY original
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT original
+BLATHER original
 ```
 
 Expected output:
@@ -1135,9 +1137,9 @@ Strings support indexed reads and iteration but not mutation through index assig
 
 ```dudelang
 MARK word AS "Dude"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT word[0]
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT word[STRANDS(word) - 1]
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS("😀")
+BLATHER word[0]
+BLATHER word[STRANDS(word) - 1]
+BLATHER STRANDS("😀")
 ```
 
 Expected output:
@@ -1157,11 +1159,11 @@ An if-chain evaluates conditions in order. The first truthy branch runs; all lat
 ```dudelang
 MARK score AS 8
 AM I WRONG THAT score IS 10
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Strike!"
+    BLATHER "Strike!"
 HAS IT EVER OCCURRED TO YOU MAN THAT score >= 7
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Nice roll."
+    BLATHER "Nice roll."
 ALL RIGHT, PLAN B
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Try again."
+    BLATHER "Try again."
 SHUT THE FUCK UP DONNY
 ```
 
@@ -1176,9 +1178,9 @@ Zero or more else-if branches may follow the opening if, followed by at most one
 ```dudelang
 AM I WRONG THAT [1]
     AM I WRONG THAT BUMMER
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT "unreachable"
+        BLATHER "unreachable"
     ALL RIGHT, PLAN B
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT "nested"
+        BLATHER "nested"
     SHUT THE FUCK UP DONNY
 SHUT THE FUCK UP DONNY
 ```
@@ -1198,7 +1200,7 @@ nested
 ```dudelang
 MARK frame AS 1
 KEEP ROLLING WHILE frame <= 3
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Frame " PLUS frame
+    BLATHER "Frame " PLUS frame
     NEW SHIT HAS COME TO LIGHT FOR frame IT'S frame PLUS 1
 SHUT THE FUCK UP DONNY
 ```
@@ -1217,10 +1219,10 @@ Frame 3
 
 ```dudelang
 FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER pin IN [3, 7, 10]
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT pin
+    BLATHER pin
 SHUT THE FUCK UP DONNY
 FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER letter IN "Dude"
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT letter
+    BLATHER letter
 SHUT THE FUCK UP DONNY
 ```
 
@@ -1242,9 +1244,9 @@ Lists are iterated using a shallow snapshot of their elements. Appending or repl
 MARK rolls AS [1, 2]
 FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER roll IN rolls
     SLIP roll TIMES 10 UNDER MY rolls
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT roll
+    BLATHER roll
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT rolls
+BLATHER rolls
 ```
 
 Expected output:
@@ -1269,7 +1271,7 @@ FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER n IN [1, 2, 3, 4, 5]
     AM I WRONG THAT n IS 4
         OVER THE LINE
     SHUT THE FUCK UP DONNY
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT n
+    BLATHER n
 SHUT THE FUCK UP DONNY
 ```
 
@@ -1293,8 +1295,8 @@ A function packages reusable code. Declaring one creates a constant function bin
 THIS IS WHAT HAPPENS WHEN YOU add(a, b)
     THROWING ROCKS TONIGHT a PLUS b
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT add(3, 4)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT IT'S YOUR ROLL add(10, 2)
+BLATHER add(3, 4)
+BLATHER IT'S YOUR ROLL add(10, 2)
 ```
 
 Expected output:
@@ -1313,10 +1315,10 @@ THIS IS WHAT HAPPENS WHEN YOU greet(name)
     AM I WRONG THAT name IS NOSSING
         FUCK IT, LET'S GO BOWLING
     SHUT THE FUCK UP DONNY
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Hello, " PLUS name
+    BLATHER "Hello, " PLUS name
 SHUT THE FUCK UP DONNY
 IT'S YOUR ROLL greet("Maude")
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT greet(NOSSING)
+BLATHER greet(NOSSING)
 ```
 
 Expected output:
@@ -1337,8 +1339,8 @@ THIS IS WHAT HAPPENS WHEN YOU firstEven(values)
     SHUT THE FUCK UP DONNY
     FUCK IT, LET'S GO BOWLING
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT firstEven([1, 3, 4, 6])
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT firstEven([1, 3])
+BLATHER firstEven([1, 3, 4, 6])
+BLATHER firstEven([1, 3])
 ```
 
 Output:
@@ -1360,9 +1362,9 @@ THIS IS WHAT HAPPENS WHEN YOU timesTen(n)
 SHUT THE FUCK UP DONNY
 MARK result AS 0
 NEW SHIT HAS COME TO LIGHT FOR result IT'S YOUR ROLL timesTen(1) PLUS 2
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT result
+BLATHER result
 NEW SHIT HAS COME TO LIGHT FOR result IT'S timesTen(2)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT result
+BLATHER result
 ```
 
 Expected output:
@@ -1381,7 +1383,7 @@ SHUT THE FUCK UP DONNY
 MARK xs AS [0, 0]
 NEW SHIT HAS COME TO LIGHT FOR xs[1] IT'S YOUR ROLL timesTen(1) PLUS 2
 NEW SHIT HAS COME TO LIGHT FOR xs[0] IT'S IT'S YOUR ROLL timesTen(5)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT xs
+BLATHER xs
 ```
 
 Output:
@@ -1403,7 +1405,7 @@ THIS IS WHAT HAPPENS WHEN YOU factorial(n)
     SHUT THE FUCK UP DONNY
     THROWING ROCKS TONIGHT n TIMES factorial(n - 1)
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT factorial(5)
+BLATHER factorial(5)
 ```
 
 Expected output:
@@ -1429,9 +1431,9 @@ THIS IS WHAT HAPPENS WHEN YOU isOdd(n)
     SHUT THE FUCK UP DONNY
     THROWING ROCKS TONIGHT isEven(n - 1)
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT isEven(10)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT isOdd(7)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT isEven(7)
+BLATHER isEven(10)
+BLATHER isOdd(7)
+BLATHER isEven(7)
 ```
 
 Output:
@@ -1459,7 +1461,7 @@ THIS IS WHAT HAPPENS WHEN YOU makeCounter(start)
 SHUT THE FUCK UP DONNY
 MARK first AS makeCounter(0)
 MARK second AS makeCounter(100)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [first(), first(), second(), first()]
+BLATHER [first(), first(), second(), first()]
 ```
 
 Expected output:
@@ -1478,8 +1480,8 @@ THIS IS WHAT HAPPENS WHEN YOU apply(fn, value)
     THROWING ROCKS TONIGHT fn(value)
 SHUT THE FUCK UP DONNY
 MARK functions AS [doubleIt]
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT apply(functions[0], 6)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT functions[0](7)
+BLATHER apply(functions[0], 6)
+BLATHER functions[0](7)
 ```
 
 Expected output:
@@ -1510,7 +1512,7 @@ FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER n IN [1, 2, 3]
     SHUT THE FUCK UP DONNY
     SLIP show UNDER MY makers
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [makers[0](), makers[1](), makers[2]()]
+BLATHER [makers[0](), makers[1](), makers[2]()]
 THIS IS WHAT HAPPENS WHEN YOU bump(n, found)
     NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
     SLIP n UNDER MY found
@@ -1518,7 +1520,7 @@ SHUT THE FUCK UP DONNY
 MARK n AS 5
 MARK seen AS []
 bump(n, seen)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [n, seen]
+BLATHER [n, seen]
 ```
 
 Output:
@@ -1536,9 +1538,9 @@ All five built-ins are available from the start of an interpreter session. Their
 
 ```dudelang
 MARK STRANDS AS "mine now"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS
+BLATHER STRANDS
 AM I WRONG THAT FAR OUT
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS
+    BLATHER STRANDS
 SHUT THE FUCK UP DONNY
 ```
 
@@ -1564,9 +1566,9 @@ Each built-in is also a value, so it can be stored, passed, and compared like a 
 Returns the same display string used by print and string concatenation, including quotes around strings within lists, special Boolean/null names, cycle handling, and display limits.
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT WHITE_RUSSIAN([1, "two", FAR OUT])
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT WHITE_RUSSIAN(NOSSING)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT WHITE_RUSSIAN(42) IS "42"
+BLATHER WHITE_RUSSIAN([1, "two", FAR OUT])
+BLATHER WHITE_RUSSIAN(NOSSING)
+BLATHER WHITE_RUSSIAN(42) IS "42"
 ```
 
 Expected output:
@@ -1582,10 +1584,10 @@ FAR OUT
 Converts a number unchanged, `FAR OUT` to 1, `BUMMER` to 0, or a numeric string to a finite number. Numeric strings may include an optional leading sign; surrounding spaces, tabs, CR or LF are accepted. A decimal point requires digits on both sides. Exponents, commas, special strings such as `"NaN"`, and out-of-range numbers are rejected.
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT BONES_OR_CLAMS("  +12.5 ")
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT BONES_OR_CLAMS(FAR OUT)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT BONES_OR_CLAMS(BUMMER)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT BONES_OR_CLAMS("-3") PLUS 5
+BLATHER BONES_OR_CLAMS("  +12.5 ")
+BLATHER BONES_OR_CLAMS(FAR OUT)
+BLATHER BONES_OR_CLAMS(BUMMER)
+BLATHER BONES_OR_CLAMS("-3") PLUS 5
 ```
 
 Expected output:
@@ -1604,9 +1606,9 @@ Passing a list, null, function, built-in, or a nonnumeric string raises a type-m
 Returns the number of elements in a list or number of UTF-16 code units in a string. It is not recursive; the length of a nested list counts each top-level element once.
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS([])
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS([1, [2, 3]])
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS("Dude")
+BLATHER STRANDS([])
+BLATHER STRANDS([1, [2, 3]])
+BLATHER STRANDS("Dude")
 ```
 
 Expected output:
@@ -1625,8 +1627,8 @@ Returns a random whole number between `min` and `max`, inclusive. Both arguments
 
 ```dudelang
 MARK roll AS SOMETIMES_YOU_EAT_THE_BAR(1, 6)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT roll >= 1 AND ALSO DUDE roll <= 6
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT SOMETIMES_YOU_EAT_THE_BAR(10, 10)
+BLATHER roll >= 1 AND ALSO DUDE roll <= 6
+BLATHER SOMETIMES_YOU_EAT_THE_BAR(10, 10)
 ```
 
 Expected output:
@@ -1643,9 +1645,9 @@ The result comes from the host-provided .NET random generator. A seeded generato
 Requests a synchronous wait of `ms` milliseconds through the host's sleep callback. The argument must be a whole number from 0 to 2147483647 inclusive; it returns `NOSSING`.
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Before"
+BLATHER "Before"
 SHOMER_SHABBAS(0)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "After"
+BLATHER "After"
 ```
 
 Expected output:
@@ -1680,22 +1682,22 @@ Dudelang diagnostics contain a message and, when available, a source span: line 
 This **invalid** program prints nothing, because parsing fails before anything runs. The second `IS` is the reported token:
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "This will not print"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 IS 1 IS 1
+BLATHER "This will not print"
+BLATHER 1 IS 1 IS 1
 ```
 
 Error:
 
 ```error
-2:48: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Comparisons can't be chained)
+2:16: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Comparisons can't be chained)
 ```
 
 In contrast, this program fails while running, so it prints `First` before the error. Completed side effects stay:
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "First"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 10 / 0
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Never reached"
+BLATHER "First"
+BLATHER 10 / 0
+BLATHER "Never reached"
 ```
 
 Output:
@@ -1707,7 +1709,7 @@ First
 Error:
 
 ```error
-2:44: Mark it zero! Division by zero—you're entering a world of pain.
+2:12: Mark it zero! Division by zero—you're entering a world of pain.
 ```
 
 The span tells you what to inspect even when it is not the precise source of the underlying logical mistake.
@@ -1779,39 +1781,39 @@ Each example below is a complete program. None of them runs, because every one i
 **An unexpected character**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 5 @ 3
+BLATHER 5 @ 3
 ```
 
 Error:
 
 ```error
-1:43: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected character '@')
+1:11: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected character '@')
 ```
 
 **A string that never closes (a string cannot span lines, so a second error follows when the next quote opens a new string)**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "line one
+BLATHER "line one
 line two"
 ```
 
 Error:
 
 ```error
-1:41: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Missing closing quote for this string)
+1:9: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Missing closing quote for this string)
 2:9: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Missing closing quote for this string)
 ```
 
 **An unknown escape**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "a\qb"
+BLATHER "a\qb"
 ```
 
 Error:
 
 ```error
-1:43: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unknown escape '\q')
+1:11: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unknown escape '\q')
 ```
 
 **A comment after code**
@@ -1829,61 +1831,61 @@ Error:
 **A bracket that never closes**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [1, 2
+BLATHER [1, 2
 ```
 
 Error:
 
 ```error
-1:41: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Missing ']' for the '[' opened at line 1)
+1:9: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Missing ']' for the '[' opened at line 1)
 ```
 
 **A closing bracket of the wrong kind**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [1, 2)
+BLATHER [1, 2)
 ```
 
 Error:
 
 ```error
-1:46: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected ']' to close the '[' opened at line 1, but found ')')
+1:14: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected ']' to close the '[' opened at line 1, but found ')')
 ```
 
 **A closing bracket with nothing to close**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1)
+BLATHER 1)
 ```
 
 Error:
 
 ```error
-1:42: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Found ')' with no '(' to close)
+1:10: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Found ')' with no '(' to close)
 ```
 
 **A word touching a number**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2PLUS 3
+BLATHER 2PLUS 3
 ```
 
 Error:
 
 ```error
-1:42: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected 'PLUS' right after a number)
+1:10: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected 'PLUS' right after a number)
 ```
 
 **A value is missing**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT PLUS 3
+BLATHER PLUS 3
 ```
 
 Error:
 
 ```error
-1:41: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a value, but found 'PLUS')
+1:9: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a value, but found 'PLUS')
 ```
 
 **A line that does not start with a statement**
@@ -1902,9 +1904,9 @@ Error:
 
 ```dudelang
 AM I WRONG THAT FAR OUT
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1
+    BLATHER 1
 ALL RIGHT,, PLAN B
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2
+    BLATHER 2
 SHUT THE FUCK UP DONNY
 ```
 
@@ -1929,13 +1931,13 @@ Error:
 **A chained comparison**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 IS 1 IS 1
+BLATHER 1 IS 1 IS 1
 ```
 
 Error:
 
 ```error
-1:48: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Comparisons can't be chained)
+1:16: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Comparisons can't be chained)
 ```
 
 **A bare expression**
@@ -1980,7 +1982,7 @@ Error:
 
 ```dudelang
 WELP, THAT ABOUT DOES HER
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1
+BLATHER 1
 ```
 
 Error:
@@ -2029,7 +2031,7 @@ Error:
 
 ```dudelang
 NOTHING IS FUCKED HERE
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1
+    BLATHER 1
 SHUT THE FUCK UP DONNY
 ```
 
@@ -2043,7 +2045,7 @@ Error:
 
 ```dudelang
 KEEP ROLLING WHILE FAR OUT
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1
+    BLATHER 1
 ```
 
 Error:
@@ -2168,13 +2170,13 @@ Each example runs up to the failing line. Anything printed before it stays print
 **An undefined name**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT missing
+BLATHER missing
 ```
 
 Error:
 
 ```error
-1:41: Were you listening to the Dude's story, Donny? 'missing' has no frame of reference.
+1:9: Were you listening to the Dude's story, Donny? 'missing' has no frame of reference.
 ```
 
 **A name declared twice in one scope**
@@ -2206,133 +2208,133 @@ Error:
 **Division by zero**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 10 / 0
+BLATHER 10 / 0
 ```
 
 Error:
 
 ```error
-1:44: Mark it zero! Division by zero—you're entering a world of pain.
+1:12: Mark it zero! Division by zero—you're entering a world of pain.
 ```
 
 **Remainder by zero**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 10 MODULO 0
+BLATHER 10 MODULO 0
 ```
 
 Error:
 
 ```error
-1:44: Mark it zero! Division by zero—you're entering a world of pain.
+1:12: Mark it zero! Division by zero—you're entering a world of pain.
 ```
 
 **Multiplication of the wrong types (the message names the phrase, `TIMES`, though the symbol was typed)**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "a" * 3
+BLATHER "a" * 3
 ```
 
 Error:
 
 ```error
-1:45: Obviously you're not a golfer. 'TIMES' needs two numbers, but got a string and a number.
+1:13: Obviously you're not a golfer. 'TIMES' needs two numbers, but got a string and a number.
 ```
 
 **Subtraction of the wrong types**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 MINUS BUMMER
+BLATHER 1 MINUS BUMMER
 ```
 
 Error:
 
 ```error
-1:43: Obviously you're not a golfer. 'MINUS' needs two numbers, but got a number and a Boolean.
+1:11: Obviously you're not a golfer. 'MINUS' needs two numbers, but got a number and a Boolean.
 ```
 
 **Division of the wrong types**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 DIVIDED BY NOSSING
+BLATHER 1 DIVIDED BY NOSSING
 ```
 
 Error:
 
 ```error
-1:43: Obviously you're not a golfer. 'DIVIDED BY' needs two numbers, but got a number and NOSSING.
+1:11: Obviously you're not a golfer. 'DIVIDED BY' needs two numbers, but got a number and NOSSING.
 ```
 
 **Remainder of the wrong types**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [1] MODULO 2
+BLATHER [1] MODULO 2
 ```
 
 Error:
 
 ```error
-1:45: Obviously you're not a golfer. 'MODULO' needs two numbers, but got a list and a number.
+1:13: Obviously you're not a golfer. 'MODULO' needs two numbers, but got a list and a number.
 ```
 
 **Addition with neither two numbers nor a string**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT FAR OUT PLUS NOSSING
+BLATHER FAR OUT PLUS NOSSING
 ```
 
 Error:
 
 ```error
-1:49: Obviously you're not a golfer. 'PLUS' needs two numbers or at least one string, but got a Boolean and NOSSING.
+1:17: Obviously you're not a golfer. 'PLUS' needs two numbers or at least one string, but got a Boolean and NOSSING.
 ```
 
 **Comparing a number with a string**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 DRAWS LESS WATER THAN "a"
+BLATHER 1 DRAWS LESS WATER THAN "a"
 ```
 
 Error:
 
 ```error
-1:43: Obviously you're not a golfer. 'DRAWS LESS WATER THAN' needs two numbers or two strings, but got a number and a string.
+1:11: Obviously you're not a golfer. 'DRAWS LESS WATER THAN' needs two numbers or two strings, but got a number and a string.
 ```
 
 **Negating a non-number**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT -"a"
+BLATHER -"a"
 ```
 
 Error:
 
 ```error
-1:41: Obviously you're not a golfer. 'MINUS' needs a number, but got a string.
+1:9: Obviously you're not a golfer. 'MINUS' needs a number, but got a string.
 ```
 
 **An index that is not a whole number**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [1, 2][1.5]
+BLATHER [1, 2][1.5]
 ```
 
 Error:
 
 ```error
-1:48: Obviously you're not a golfer. An index must be a whole number, but got 1.5.
+1:16: Obviously you're not a golfer. An index must be a whole number, but got 1.5.
 ```
 
 **Indexing something that is not a list or string**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 5[0]
+BLATHER 5[0]
 ```
 
 Error:
 
 ```error
-1:41: Obviously you're not a golfer. Only a list or a string can be indexed, but got a number.
+1:9: Obviously you're not a golfer. Only a list or a string can be indexed, but got a number.
 ```
 
 **Index assignment to something that is not a list**
@@ -2352,7 +2354,7 @@ Error:
 
 ```dudelang
 FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER x IN 5
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT x
+    BLATHER x
 SHUT THE FUCK UP DONNY
 ```
 
@@ -2378,97 +2380,97 @@ Error:
 **STRANDS of the wrong type**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(5)
+BLATHER STRANDS(5)
 ```
 
 Error:
 
 ```error
-1:49: Obviously you're not a golfer. 'STRANDS' needs a list or a string, but got a number.
+1:17: Obviously you're not a golfer. 'STRANDS' needs a list or a string, but got a number.
 ```
 
 **BONES_OR_CLAMS of the wrong type**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT BONES_OR_CLAMS([1])
+BLATHER BONES_OR_CLAMS([1])
 ```
 
 Error:
 
 ```error
-1:56: Obviously you're not a golfer. 'BONES_OR_CLAMS' needs a number, a string, or a Boolean, but got a list.
+1:24: Obviously you're not a golfer. 'BONES_OR_CLAMS' needs a number, a string, or a Boolean, but got a list.
 ```
 
 **BONES_OR_CLAMS of a string that is not a number**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT BONES_OR_CLAMS("1e3")
+BLATHER BONES_OR_CLAMS("1e3")
 ```
 
 Error:
 
 ```error
-1:56: Obviously you're not a golfer. 'BONES_OR_CLAMS' can't read "1e3" as a number.
+1:24: Obviously you're not a golfer. 'BONES_OR_CLAMS' can't read "1e3" as a number.
 ```
 
 **SOMETIMES_YOU_EAT_THE_BAR with a bound that is not a whole number**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT SOMETIMES_YOU_EAT_THE_BAR(1.5, 6)
+BLATHER SOMETIMES_YOU_EAT_THE_BAR(1.5, 6)
 ```
 
 Error:
 
 ```error
-1:67: Obviously you're not a golfer. 'SOMETIMES_YOU_EAT_THE_BAR' needs whole numbers from -9007199254740992 to 9007199254740992, but got 1.5.
+1:35: Obviously you're not a golfer. 'SOMETIMES_YOU_EAT_THE_BAR' needs whole numbers from -9007199254740992 to 9007199254740992, but got 1.5.
 ```
 
 **SOMETIMES_YOU_EAT_THE_BAR with the bounds the wrong way round**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT SOMETIMES_YOU_EAT_THE_BAR(6, 1)
+BLATHER SOMETIMES_YOU_EAT_THE_BAR(6, 1)
 ```
 
 Error:
 
 ```error
-1:41: Obviously you're not a golfer. 'SOMETIMES_YOU_EAT_THE_BAR' needs the lower number first, but got 6 and 1.
+1:9: Obviously you're not a golfer. 'SOMETIMES_YOU_EAT_THE_BAR' needs the lower number first, but got 6 and 1.
 ```
 
 **SHOMER_SHABBAS with a time out of range**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT SHOMER_SHABBAS(-1)
+BLATHER SHOMER_SHABBAS(-1)
 ```
 
 Error:
 
 ```error
-1:56: Obviously you're not a golfer. 'SHOMER_SHABBAS' needs a whole number from 0 to 2147483647, but got -1.
+1:24: Obviously you're not a golfer. 'SHOMER_SHABBAS' needs a whole number from 0 to 2147483647, but got -1.
 ```
 
 **An index past the end**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [1, 2][2]
+BLATHER [1, 2][2]
 ```
 
 Error:
 
 ```error
-1:48: Over the line, Smokey! Index 2 is out of bounds.
+1:16: Over the line, Smokey! Index 2 is out of bounds.
 ```
 
 **A negative index**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT [1, 2][-1]
+BLATHER [1, 2][-1]
 ```
 
 Error:
 
 ```error
-1:48: Over the line, Smokey! Index -1 is out of bounds.
+1:16: Over the line, Smokey! Index -1 is out of bounds.
 ```
 
 **The wrong number of arguments**
@@ -2477,38 +2479,38 @@ Error:
 THIS IS WHAT HAPPENS WHEN YOU add(a, b)
     THROWING ROCKS TONIGHT a PLUS b
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT add(1)
+BLATHER add(1)
 ```
 
 Error:
 
 ```error
-4:41: What in God's holy name are you blathering about? 'add' expects 2 arguments, got 1.
+4:9: What in God's holy name are you blathering about? 'add' expects 2 arguments, got 1.
 ```
 
 **Calling a variable that holds a non-function**
 
 ```dudelang
 MARK n AS 5
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT n(1)
+BLATHER n(1)
 ```
 
 Error:
 
 ```error
-2:41: Forget it, Donny. You're out of your element—'n' is not callable.
+2:9: Forget it, Donny. You're out of your element—'n' is not callable.
 ```
 
 **Calling a value that has no name**
 
 ```dudelang
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 5(1)
+BLATHER 5(1)
 ```
 
 Error:
 
 ```error
-1:41: Forget it, Donny. You're out of your element—a number is not callable.
+1:9: Forget it, Donny. You're out of your element—a number is not callable.
 ```
 
 **A failed assert**
@@ -2541,7 +2543,7 @@ Error:
 THIS IS WHAT HAPPENS WHEN YOU forever(n)
     THROWING ROCKS TONIGHT forever(n PLUS 1)
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT forever(0)
+BLATHER forever(0)
 ```
 
 Error:
@@ -2559,13 +2561,13 @@ KEEP ROLLING WHILE i < 130
     NEW SHIT HAS COME TO LIGHT FOR deep IT'S [deep]
     NEW SHIT HAS COME TO LIGHT FOR i IT'S i PLUS 1
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT deep
+BLATHER deep
 ```
 
 Error:
 
 ```error
-7:41: Nothing is fucked?! Maximum nesting depth (128) exceeded.
+7:9: Nothing is fucked?! Maximum nesting depth (128) exceeded.
 ```
 
 **A string that keeps doubling (the error points at the `PLUS`)**
@@ -2590,7 +2592,7 @@ An assertion checks an expected condition at runtime. A truthy condition does no
 ```dudelang
 MARK roll AS 7
 THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES roll >= 0 AND ALSO DUDE roll <= 10
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Valid roll"
+BLATHER "Valid roll"
 ```
 
 Output:
@@ -2604,7 +2606,7 @@ A failing assertion stops the program (or is caught by a `try`/`catch`):
 ```dudelang
 MARK roll AS 11
 THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES roll >= 0 AND ALSO DUDE roll <= 10
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Valid roll"
+BLATHER "Valid roll"
 ```
 
 Error:
@@ -2641,13 +2643,13 @@ A `try` has exactly one catch clause, and one `SHUT THE FUCK UP DONNY` closes th
 
 ```dudelang
 NOTHING IS FUCKED HERE
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "start"
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 / 0
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "never"
+    BLATHER "start"
+    BLATHER 1 / 0
+    BLATHER "never"
 THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
+    BLATHER err
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "after"
+BLATHER "after"
 ```
 
 Output:
@@ -2664,13 +2666,13 @@ A thrown value reaches the catch as its display string, whatever it was:
 NOTHING IS FUCKED HERE
     YOU'RE ENTERING A WORLD OF PAIN [1, "two"]
 THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(err)
+    BLATHER err
+    BLATHER STRANDS(err)
 SHUT THE FUCK UP DONNY
 NOTHING IS FUCKED HERE
     YOU'RE ENTERING A WORLD OF PAIN 42
 THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT err PLUS 1
+    BLATHER err PLUS 1
 SHUT THE FUCK UP DONNY
 ```
 
@@ -2692,10 +2694,10 @@ THIS IS WHAT HAPPENS WHEN YOU risky(n)
     THROWING ROCKS TONIGHT n
 SHUT THE FUCK UP DONNY
 NOTHING IS FUCKED HERE
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT risky(1)
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT risky(-5)
+    BLATHER risky(1)
+    BLATHER risky(-5)
 THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS problem
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Caught: " PLUS problem
+    BLATHER "Caught: " PLUS problem
 SHUT THE FUCK UP DONNY
 ```
 
@@ -2711,12 +2713,12 @@ Try blocks nest. An error raised inside a catch body goes to the next catch out:
 ```dudelang
 NOTHING IS FUCKED HERE
     NOTHING IS FUCKED HERE
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT missing
+        BLATHER missing
     THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS inner
         YOU'RE ENTERING A WORLD OF PAIN "again"
     SHUT THE FUCK UP DONNY
 THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS outer
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT outer
+    BLATHER outer
 SHUT THE FUCK UP DONNY
 ```
 
@@ -2732,15 +2734,15 @@ The catch variable and anything declared in the try body are local to their bodi
 NOTHING IS FUCKED HERE
     MARK inside AS 1
 THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
+    BLATHER err
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT inside
+BLATHER inside
 ```
 
 Error:
 
 ```error
-6:41: Were you listening to the Dude's story, Donny? 'inside' has no frame of reference.
+6:9: Were you listening to the Dude's story, Donny? 'inside' has no frame of reference.
 ```
 
 Errors from the call-depth guard can be caught, and the program keeps running afterwards, with every call available again:
@@ -2750,11 +2752,11 @@ THIS IS WHAT HAPPENS WHEN YOU forever(n)
     THROWING ROCKS TONIGHT forever(n PLUS 1)
 SHUT THE FUCK UP DONNY
 NOTHING IS FUCKED HERE
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT forever(0)
+    BLATHER forever(0)
 THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
+    BLATHER err
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Still running"
+BLATHER "Still running"
 ```
 
 Output:
@@ -2772,7 +2774,7 @@ THIS IS WHAT HAPPENS WHEN YOU first(values)
         NOTHING IS FUCKED HERE
             THROWING ROCKS TONIGHT v
         THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
+            BLATHER err
         SHUT THE FUCK UP DONNY
     SHUT THE FUCK UP DONNY
 SHUT THE FUCK UP DONNY
@@ -2780,11 +2782,11 @@ KEEP ROLLING WHILE FAR OUT
     NOTHING IS FUCKED HERE
         OVER THE LINE
     THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
+        BLATHER err
     SHUT THE FUCK UP DONNY
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT first([10, 20])
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Out of the loop"
+BLATHER first([10, 20])
+BLATHER "Out of the loop"
 ```
 
 Output:
@@ -2811,13 +2813,13 @@ THIS IS WHAT HAPPENS WHEN YOU summarize(rolls)
     SHUT THE FUCK UP DONNY
 
     AM I WRONG THAT STRANDS(rolls) IS 0
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT "No rolls."
+        BLATHER "No rolls."
         FUCK IT, LET'S GO BOWLING
     SHUT THE FUCK UP DONNY
 
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Rolls: " PLUS STRANDS(rolls)
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Total pins: " PLUS total
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Average: " PLUS (total / STRANDS(rolls))
+    BLATHER "Rolls: " PLUS STRANDS(rolls)
+    BLATHER "Total pins: " PLUS total
+    BLATHER "Average: " PLUS (total / STRANDS(rolls))
 SHUT THE FUCK UP DONNY
 
 IT'S YOUR ROLL summarize([10, 7, 3, 8])
@@ -2843,13 +2845,13 @@ THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
 
     KEEP ROLLING WHILE n <= limit
         AM I WRONG THAT n MODULO 15 IS 0
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT "THE DUDE ABIDES"
+            BLATHER "THE DUDE ABIDES"
         HAS IT EVER OCCURRED TO YOU MAN THAT n MODULO 3 IS 0
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT "DUDE"
+            BLATHER "DUDE"
         HAS IT EVER OCCURRED TO YOU MAN THAT n MODULO 5 IS 0
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT "ABIDES"
+            BLATHER "ABIDES"
         ALL RIGHT, PLAN B
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT n
+            BLATHER n
         SHUT THE FUCK UP DONNY
 
         NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
@@ -2898,8 +2900,8 @@ SHUT THE FUCK UP DONNY
 
 MARK scores AS [2, 10, 5, 8]
 MARK high AS selectAtLeast(scores, 7)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT high
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT scores
+BLATHER high
+BLATHER scores
 ```
 
 Expected output:
@@ -2930,9 +2932,9 @@ SHUT THE FUCK UP DONNY
 MARK names AS ["Dude", "Maude", "Walter"]
 MARK found AS findIndex(names, "Dude")
 AM I WRONG THAT found IS NOT NOSSING
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT names[found]
+    BLATHER names[found]
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT findIndex(names, "Donny")
+BLATHER findIndex(names, "Donny")
 ```
 
 Expected output:
@@ -2992,7 +2994,7 @@ var runner = new DudeRunner(new InterpreterOptions
 
 try
 {
-    var parsed = runner.Run("I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 PLUS 3");
+    var parsed = runner.Run("BLATHER 2 PLUS 3");
     if (!parsed.Succeeded)
     {
         // Nothing ran. Every syntax error is in parsed.Errors.
@@ -3038,7 +3040,7 @@ A token contains its `Type`, original `Text`, `Span`, and an optional number or 
 using Dudelang.Core.Lexing;
 using Dudelang.Core.Parsing;
 
-var source = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 PLUS 3 TIMES 4";
+var source = "BLATHER 2 PLUS 3 TIMES 4";
 var lexed = Lexer.Tokenize(source);
 
 foreach (var token in lexed.Tokens)
@@ -3091,10 +3093,10 @@ KEEP ROLLING WHILE i DRAWS LESS WATER THAN 10000
     SLIP 0 UNDER MY big
     NEW SHIT HAS COME TO LIGHT FOR i IT'S i PLUS 1
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(WHITE_RUSSIAN(big))
+BLATHER STRANDS(WHITE_RUSSIAN(big))
 SLIP 0 UNDER MY big
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(WHITE_RUSSIAN(big))
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(big)
+BLATHER STRANDS(WHITE_RUSSIAN(big))
+BLATHER STRANDS(big)
 ```
 
 Output:
@@ -3114,9 +3116,9 @@ NOTHING IS FUCKED HERE
         NEW SHIT HAS COME TO LIGHT FOR s IT'S s PLUS s
     SHUT THE FUCK UP DONNY
 THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS e
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT e
+    BLATHER e
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(s)
+BLATHER STRANDS(s)
 ```
 
 Output:
@@ -3168,14 +3170,14 @@ Every diagnostic is written to standard error as `file:line:column: message`, or
 Given `bad.dude`:
 
 ```text
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "This will not print"
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 IS 1 IS 1
+BLATHER "This will not print"
+BLATHER 1 IS 1 IS 1
 ```
 
 `dudelang run bad.dude` prints nothing on standard output, writes this to standard error, and exits with 1:
 
 ```text
-bad.dude:2:48: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Comparisons can't be chained)
+bad.dude:2:16: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Comparisons can't be chained)
 ```
 
 A missing file prints `dudelang: can't find file 'nope.dude'` and exits with 2.
@@ -3188,7 +3190,7 @@ For a file `small.dude` holding
 
 ```text
 MARK x AS 2 PLUS 3
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT x
+BLATHER x
 ```
 
 `dudelang --tokens small.dude` prints
@@ -3201,9 +3203,9 @@ I'LL TELL YOU WHAT I'M BLATHERING ABOUT x
 1:13  Plus  PLUS
 1:18  NumberLiteral  3
 1:19  Newline  \n
-2:1  Print  I'LL TELL YOU WHAT I'M BLATHERING ABOUT
-2:41  Identifier  x
-2:42  Newline  \n
+2:1  Print  BLATHER
+2:9  Identifier  x
+2:10  Newline  \n
 3:1  EndOfInput  
 ```
 
@@ -3241,16 +3243,16 @@ The session always exits with 0. A short session, as it appears in a terminal (e
 ```text
 > MARK score AS 7
 > AM I WRONG THAT score IS 7
-... >     I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Strike!"
+... >     BLATHER "Strike!"
 ... > SHUT THE FUCK UP DONNY
 Strike!
-> I'LL TELL YOU WHAT I'M BLATHERING ABOUT score TIMES 2
+> BLATHER score TIMES 2
 14
-> I'LL TELL YOU WHAT I'M BLATHERING ABOUT missing
-<repl>:1:41: Were you listening to the Dude's story, Donny? 'missing' has no frame of reference.
+> BLATHER missing
+<repl>:1:9: Were you listening to the Dude's story, Donny? 'missing' has no frame of reference.
 > AM I WRONG THAT FAR OUT
 ... > .cancel
-> I'LL TELL YOU WHAT I'M BLATHERING ABOUT score
+> BLATHER score
 7
 > .exit
 ```
@@ -3272,7 +3274,7 @@ Syntax templates use angle brackets for placeholders, which you must replace (do
 | Reassign | `NEW SHIT HAS COME TO LIGHT FOR <name> IT'S <value>` |
 | Replace list item | `NEW SHIT HAS COME TO LIGHT FOR <name>[<index>] IT'S <value>` |
 | Append | `SLIP <value> UNDER MY <name>` |
-| Print | `I'LL TELL YOU WHAT I'M BLATHERING ABOUT <value>` |
+| Print | `BLATHER <value>` |
 | Read line | `WHERE'S THE FUCKING MONEY LEBOWSKI` |
 | If | `AM I WRONG THAT <condition>` |
 | Else-if | `HAS IT EVER OCCURRED TO YOU MAN THAT <condition>` |
@@ -3293,7 +3295,7 @@ Syntax templates use angle brackets for placeholders, which you must replace (do
 | Catch | `THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS <name>` |
 | Throw | `YOU'RE ENTERING A WORLD OF PAIN <value>` |
 
-The complete operator aliases and their precedence are in [section 6](#6-expressions-and-operators). The reserved single words are `AS`, `BUMMER`, `IN`, `IS`, `MARK`, `MINUS`, `MODULO`, `NOSSING`, `NOT`, `PLUS`, `SLIP`, and `TIMES` ([section 3.6](#36-reserved-words)). Multi-word phrases are recognized as units; individual component words are not reserved.
+The complete operator aliases and their precedence are in [section 6](#6-expressions-and-operators). The reserved single words are `AS`, `BLATHER`, `BUMMER`, `IN`, `IS`, `MARK`, `MINUS`, `MODULO`, `NOSSING`, `NOT`, `PLUS`, `SLIP`, and `TIMES` ([section 3.6](#36-reserved-words)). Multi-word phrases are recognized as units; individual component words are not reserved.
 
 ## 19. Syntax grammar
 
@@ -3317,7 +3319,7 @@ varDecl        = "MARK", IDENT, "AS", expression ;
 constDecl      = "DRAWING A LINE IN THE SAND FOR", IDENT, "AS", expression ;
 assignment     = "NEW SHIT HAS COME TO LIGHT FOR", IDENT, [ index ],
                  ( "IT'S", expression | prefixedExpression ) ;
-print          = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT", expression ;
+print          = "BLATHER", expression ;
 ifStmt         = "AM I WRONG THAT", expression, block,
                  { "HAS IT EVER OCCURRED TO YOU MAN THAT", expression, block },
                  [ "ALL RIGHT, PLAN B", block ], close ;
@@ -3555,8 +3557,8 @@ THIS IS WHAT HAPPENS WHEN YOU describe(n)
     SHUT THE FUCK UP DONNY
     THROWING ROCKS TONIGHT "zero or more"
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT describe(-3)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT describe(4)
+BLATHER describe(-3)
+BLATHER describe(4)
 ```
 
 Output:
@@ -3576,8 +3578,8 @@ THIS IS WHAT HAPPENS WHEN YOU parseOr(text, fallback)
         THROWING ROCKS TONIGHT fallback
     SHUT THE FUCK UP DONNY
 SHUT THE FUCK UP DONNY
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT parseOr("42", 0)
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT parseOr("forty-two", 0)
+BLATHER parseOr("42", 0)
+BLATHER parseOr("forty-two", 0)
 ```
 
 Output:

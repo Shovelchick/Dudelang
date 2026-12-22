@@ -6,7 +6,7 @@ namespace Dudelang.Tests;
 /// <summary>What <see cref="DudeRunner"/> adds to parsing and running: the big stack, and how results come back.</summary>
 public class DudeRunnerTests
 {
-    private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
+    private const string Print = "BLATHER ";
     private const string Try = "NOTHING IS FUCKED HERE\n";
     private const string Catch = "\nTHE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS e\n";
     private const string End = "\nSHUT THE FUCK UP DONNY\n";
@@ -146,7 +146,7 @@ public class DudeRunnerTests
                 SHUT THE FUCK UP DONNY
                 THROWING ROCKS TONIGHT down(n MINUS 1)
             SHUT THE FUCK UP DONNY
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT down(512)
+            BLATHER down(512)
             """;
 
         SmallStack.RunWithAlmostNoneLeft(() => runner.Run(source));

@@ -5,7 +5,7 @@ namespace Dudelang.Tests;
 /// <summary>Each command, flag and exit code of <see cref="CliApp"/>, and the stderr format (plan §4 Detail 6).</summary>
 public sealed class CliTests : IDisposable
 {
-    private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
+    private const string Print = "BLATHER ";
     private const string End = "SHUT THE FUCK UP DONNY";
     private const string UsageText =
         "Usage: dudelang [run] <file.dude> | dudelang --tokens <file.dude> | dudelang --ast <file.dude> | dudelang";

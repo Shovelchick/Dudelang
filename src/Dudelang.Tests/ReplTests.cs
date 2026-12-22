@@ -5,7 +5,7 @@ namespace Dudelang.Tests;
 /// <summary>The REPL driven through readers and writers (plan §4 Detail 6).</summary>
 public class ReplTests
 {
-    private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
+    private const string Print = "BLATHER ";
     private const string If = "AM I WRONG THAT ";
     private const string End = "SHUT THE FUCK UP DONNY";
     private const string Quit = "WELP, THAT ABOUT DOES HER";
@@ -151,8 +151,8 @@ public class ReplTests
     }
 
     [Theory]
-    [InlineData(Print + "(1 PLUS @", "<repl>:1:49: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected character '@')\n")]
-    [InlineData(Print + "[1, @", "<repl>:1:45: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected character '@')\n")]
+    [InlineData(Print + "(1 PLUS @", "<repl>:1:17: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected character '@')\n")]
+    [InlineData(Print + "[1, @", "<repl>:1:13: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected character '@')\n")]
     public void LexicalError_InsideAnOpenBracket_IsReportedWithoutTheMissingCloser(string line, string expected)
     {
         var (_, _, error) = Session(line, ".exit");

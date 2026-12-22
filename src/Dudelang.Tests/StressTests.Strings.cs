@@ -59,9 +59,9 @@ public sealed partial class StressTests
     // The error points where the nesting-depth error would: the printed or thrown value, the built-in's argument,
     // or the operator.
     [Theory]
-    [InlineData(Print + "[s]", 41)]
-    [InlineData(Print + "WHITE_RUSSIAN([s])", 55)]
-    [InlineData(Print + "\"\" PLUS [s]", 44)]
+    [InlineData(Print + "[s]", 9)]
+    [InlineData(Print + "WHITE_RUSSIAN([s])", 23)]
+    [InlineData(Print + "\"\" PLUS [s]", 12)]
     [InlineData(Throw + "[s]", 33)]
     public void ListDisplay_OnePastTheMaximum_FailsWhereTheNestingLimitWould(string statement, int column) =>
         Assert.Equal(At(2, column, TooLong), Run(Lines(ReadS, statement), Text(MaxLength - 3)));

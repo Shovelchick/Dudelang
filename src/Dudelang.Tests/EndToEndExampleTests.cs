@@ -9,7 +9,7 @@ namespace Dudelang.Tests;
 /// </summary>
 public sealed class EndToEndExampleTests : IDisposable
 {
-    private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
+    private const string Print = "BLATHER ";
 
     private readonly string _directory = Directory.CreateTempSubdirectory("dudelang-e2e-").FullName;
 

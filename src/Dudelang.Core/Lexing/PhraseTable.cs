@@ -113,7 +113,7 @@ public static class PhraseTable
         new(new("NEW SHIT HAS COME TO LIGHT FOR"), TokenType.Reassign),
         new(new("IT'S"), TokenType.ItsSeparator),
 
-        new(new("I'LL TELL YOU WHAT I'M BLATHERING ABOUT"), TokenType.Print),
+        new(new("BLATHER"), TokenType.Print),
         new(new("WHERE'S THE FUCKING MONEY LEBOWSKI"), TokenType.ReadLine),
 
         new(new("AM I WRONG THAT"), TokenType.If),

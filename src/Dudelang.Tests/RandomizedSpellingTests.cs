@@ -58,13 +58,13 @@ public sealed class RandomizedSpellingTests
             THROWING ROCKS TONIGHT add
         SHUT THE FUCK UP DONNY
         THIS IS WHAT HAPPENS WHEN YOU shout(text)
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT text + "!"
+            BLATHER text + "!"
             FUCK IT, LET'S GO BOWLING
         SHUT THE FUCK UP DONNY
         MARK plus2 AS adder(2)
         NEW SHIT HAS COME TO LIGHT FOR n IT'S YOUR ROLL plus2(n)
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT IT'S YOUR ROLL (adder(10))(n) TIMES 3 MINUS - 4 DIVIDED BY 2 MODULO 3
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT 7 * 3 / 2 % 4 - -1
+        BLATHER IT'S YOUR ROLL (adder(10))(n) TIMES 3 MINUS - 4 DIVIDED BY 2 MODULO 3
+        BLATHER 7 * 3 / 2 % 4 - -1
         KEEP ROLLING WHILE n DRAWS LESS WATER THAN limit TIMES 2
             NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
             AM I WRONG THAT n MODULO 2 IS 0 AND ALSO DUDE NOT n IS 6
@@ -79,35 +79,35 @@ public sealed class RandomizedSpellingTests
             AM I WRONG THAT item IS FAR OUT OR MAYBE item IS NOSSING
                 shout(WHITE_RUSSIAN(item))
             HAS IT EVER OCCURRED TO YOU MAN THAT STRANDS(WHITE_RUSSIAN(item)) DRAWS MORE WATER THAN 2 AND ALSO DUDE STRANDS(WHITE_RUSSIAN(item)) AT MOST DRAWS AS MUCH WATER AS 7
-                I'LL TELL YOU WHAT I'M BLATHERING ABOUT "mid " PLUS item
+                BLATHER "mid " PLUS item
             SHUT THE FUCK UP DONNY
         SHUT THE FUCK UP DONNY
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT n > 1 && n < 100 || !(n >= 3) && n <= 4 && n == n && n != 0
+        BLATHER n > 1 && n < 100 || !(n >= 3) && n <= 4 && n == n && n != 0
         NEW SHIT HAS COME TO LIGHT FOR items[0] IT'S BONES_OR_CLAMS("41") PLUS 1
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT items
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(items) PLUS STRANDS(name) PLUS STRANDS(WHERE'S THE FUCKING MONEY LEBOWSKI)
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT SOMETIMES_YOU_EAT_THE_BAR(1, 6)
+        BLATHER items
+        BLATHER STRANDS(items) PLUS STRANDS(name) PLUS STRANDS(WHERE'S THE FUCKING MONEY LEBOWSKI)
+        BLATHER SOMETIMES_YOU_EAT_THE_BAR(1, 6)
         SHOMER_SHABBAS(1)
         NOTHING IS FUCKED HERE
             THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES n IS 9
             YOU'RE ENTERING A WORLD OF PAIN [name, n]
         THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS e
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT "caught " PLUS e
+            BLATHER "caught " PLUS e
         SHUT THE FUCK UP DONNY
         NOTHING IS FUCKED HERE
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 DIVIDED BY 0
+            BLATHER 1 DIVIDED BY 0
         THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS e
-            I'LL TELL YOU WHAT I'M BLATHERING ABOUT e
+            BLATHER e
         SHUT THE FUCK UP DONNY
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT name[0] PLUS [NOT FAR OUT, -n, (1 PLUS 2) TIMES 3]
+        BLATHER name[0] PLUS [NOT FAR OUT, -n, (1 PLUS 2) TIMES 3]
         WELP, THAT ABOUT DOES HER
         """;
 
     // A program that stops with a runtime error: the message must not change either.
     private const string EndsInAnError = """
         MARK xs AS [1, 2]
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT xs[0] IS NOT xs[1]
-        I'LL TELL YOU WHAT I'M BLATHERING ABOUT xs PLUS 1
+        BLATHER xs[0] IS NOT xs[1]
+        BLATHER xs PLUS 1
         """;
 
     public static TheoryData<string> Programs()
