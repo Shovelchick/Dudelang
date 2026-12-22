@@ -35,19 +35,19 @@ THIS IS WHAT HAPPENS WHEN YOU repeat(pins, n)
     THROWING ROCKS TONIGHT rolls
 SHUT THE FUCK UP DONNY
 
-DRAWING A LINE IN THE SAND FOR names AS [
+DRAW A LINE IN THE SAND FOR names AS [
     "Gutter balls",
     "Spares all the way",
     "The Dude's league night",
     "Perfect game",
 ]
-DRAWING A LINE IN THE SAND FOR games AS [
+DRAW A LINE IN THE SAND FOR games AS [
     repeat(0, 20),
     repeat(5, 21),
     [10, 7, 3, 9, 0, 10, 0, 8, 8, 2, 0, 6, 10, 10, 10, 8, 1],
     repeat(10, 12),
 ]
-DRAWING A LINE IN THE SAND FOR expected AS [0, 150, 167, 300]
+DRAW A LINE IN THE SAND FOR expected AS [0, 150, 167, 300]
 
 MARK game AS 0
 FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER name IN names

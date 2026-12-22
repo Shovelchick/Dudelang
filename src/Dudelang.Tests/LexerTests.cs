@@ -21,7 +21,7 @@ public class LexerTests
         { "THIS STORY I'M ABOUT TO UNFOLD", TokenType.ProgramStart },
         { "WELP, THAT ABOUT DOES HER", TokenType.ProgramEnd },
         { "MARK", TokenType.DeclareVariable },
-        { "DRAWING A LINE IN THE SAND FOR", TokenType.DeclareConstant },
+        { "DRAW A LINE IN THE SAND FOR", TokenType.DeclareConstant },
         { "AS", TokenType.As },
         { "NEW SHIT HAS COME TO LIGHT FOR", TokenType.Reassign },
         { "IT'S", TokenType.ItsSeparator },

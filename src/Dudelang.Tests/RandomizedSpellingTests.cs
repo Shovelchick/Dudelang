@@ -48,7 +48,7 @@ public sealed class RandomizedSpellingTests
     private const string EveryPhrase = """
         THIS STORY I'M ABOUT TO UNFOLD
         MARK n AS 0
-        DRAWING A LINE IN THE SAND FOR limit AS 5
+        DRAW A LINE IN THE SAND FOR limit AS 5
         MARK items AS OUR MOST MODESTLY PRICED RECEPTACLE [1, 2.5, "three", FAR OUT, NOSSING,]
         MARK name AS WHERE'S THE FUCKING MONEY LEBOWSKI
         THIS IS WHAT HAPPENS WHEN YOU adder(by,)

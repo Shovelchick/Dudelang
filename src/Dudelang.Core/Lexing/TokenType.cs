@@ -47,7 +47,7 @@ public enum TokenType
     // Declarations and assignment
     /// <summary><c>MARK</c></summary>
     DeclareVariable,
-    /// <summary><c>DRAWING A LINE IN THE SAND FOR</c></summary>
+    /// <summary><c>DRAW A LINE IN THE SAND FOR</c></summary>
     DeclareConstant,
     /// <summary><c>AS</c></summary>
     As,

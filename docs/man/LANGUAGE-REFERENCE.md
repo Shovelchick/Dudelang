@@ -383,7 +383,7 @@ These single words are keywords in every letter case, so none of them can be a n
 
 | Word | Used for |
 | --- | --- |
-| `AS` | Declarations: `MARK <name> AS <value>` and `DRAWING A LINE IN THE SAND FOR <name> AS <value>` |
+| `AS` | Declarations: `MARK <name> AS <value>` and `DRAW A LINE IN THE SAND FOR <name> AS <value>` |
 | `BLATHER` | Print: `BLATHER <value>` |
 | `BUMMER` | The Boolean false |
 | `IN` | `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER <name> IN <collection>` |
@@ -668,8 +668,8 @@ Game over
 ### 5.2 Constants
 
 ```dudelang
-DRAWING A LINE IN THE SAND FOR maxFrames AS 10
-DRAWING A LINE IN THE SAND FOR roster AS ["Dude"]
+DRAW A LINE IN THE SAND FOR maxFrames AS 10
+DRAW A LINE IN THE SAND FOR roster AS ["Dude"]
 SLIP "Walter" UNDER MY roster
 NEW SHIT HAS COME TO LIGHT FOR roster[0] IT'S "Maude"
 BLATHER maxFrames
@@ -2195,7 +2195,7 @@ Error:
 **A constant that is reassigned**
 
 ```dudelang
-DRAWING A LINE IN THE SAND FOR x AS 1
+DRAW A LINE IN THE SAND FOR x AS 1
 NEW SHIT HAS COME TO LIGHT FOR x IT'S 2
 ```
 
@@ -3270,7 +3270,7 @@ Syntax templates use angle brackets for placeholders, which you must replace (do
 | Comment (whole line) | `REM <comment>` |
 | Optional statement prefix | `DUDE, <statement>` |
 | Variable | `MARK <name> AS <value>` |
-| Constant | `DRAWING A LINE IN THE SAND FOR <name> AS <value>` |
+| Constant | `DRAW A LINE IN THE SAND FOR <name> AS <value>` |
 | Reassign | `NEW SHIT HAS COME TO LIGHT FOR <name> IT'S <value>` |
 | Replace list item | `NEW SHIT HAS COME TO LIGHT FOR <name>[<index>] IT'S <value>` |
 | Append | `SLIP <value> UNDER MY <name>` |
@@ -3316,7 +3316,7 @@ statement      = varDecl | constDecl | assignment | print
                | appendStmt | "OVER THE LINE" | "NEXT FRAME"
                | callStmt ;
 varDecl        = "MARK", IDENT, "AS", expression ;
-constDecl      = "DRAWING A LINE IN THE SAND FOR", IDENT, "AS", expression ;
+constDecl      = "DRAW A LINE IN THE SAND FOR", IDENT, "AS", expression ;
 assignment     = "NEW SHIT HAS COME TO LIGHT FOR", IDENT, [ index ],
                  ( "IT'S", expression | prefixedExpression ) ;
 print          = "BLATHER", expression ;
@@ -3487,7 +3487,7 @@ Each term is defined as this book uses it. The last column points to the section
 | Built-in | One of the five standard functions the interpreter provides | [12](#12-built-in-standard-library) |
 | Canonical spelling | The uppercase form of a keyword phrase, used in messages and in this book | [3.2](#32-case-identifiers-and-phrases) |
 | Closure | A function that keeps the variables of the scope where it was declared | [11.4](#114-first-class-functions-and-lexical-closures) |
-| Constant | A name declared with `DRAWING A LINE IN THE SAND`. Its binding cannot change | [5.2](#52-constants) |
+| Constant | A name declared with `DRAW A LINE IN THE SAND`. Its binding cannot change | [5.2](#52-constants) |
 | Diagnostic | A message with a location, reported for a syntax or runtime error | [13.2](#132-understanding-locations) |
 | Display string | The text that printing shows for a value | [7.1](#71-print) |
 | Expression | Code that produces a value | [6](#6-expressions-and-operators) |

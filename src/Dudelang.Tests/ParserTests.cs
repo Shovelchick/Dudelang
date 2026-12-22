@@ -182,7 +182,7 @@ public class ParserTests
 
     [Theory]
     [InlineData("MARK x AS 1", "(var x 1)")]
-    [InlineData("DRAWING A LINE IN THE SAND FOR x AS 1", "(const x 1)")]
+    [InlineData("DRAW A LINE IN THE SAND FOR x AS 1", "(const x 1)")]
     [InlineData(Assign + "x IT'S 2", "(assign x 2)")]
     [InlineData(Assign + "x[i PLUS 1] IT'S 2", "(assign-index x (+ i 1) 2)")]
     [InlineData(Print + "x", "(print x)")]
@@ -555,7 +555,7 @@ public class ParserTests
         AssertError("MARK 1", "Expected a name, but found '1'", 1, 6, 1);
         AssertError("MARK in", "Expected a name, but found 'IN'", 1, 6, 2);
         AssertError("MARK x 1", "Expected 'AS', but found '1'", 1, 8, 1);
-        AssertError("DRAWING A LINE IN THE SAND FOR x 1", "Expected 'AS', but found '1'", 1, 34, 1);
+        AssertError("DRAW A LINE IN THE SAND FOR x 1", "Expected 'AS', but found '1'", 1, 31, 1);
         AssertError(Assign + "x 1", "Expected 'IT'S', but found '1'", 1, 34, 1);
         AssertError("SLIP 1", "Expected 'UNDER MY', but found the end of the input", 1, 7, 0);
         AssertError("SLIP 1 UNDER MY xs[0]", "Expected the end of the line, but found '['", 1, 19, 1);

@@ -21,7 +21,7 @@ public class ErrorMessageTests
         { Print + "rug", "Were you listening to the Dude's story, Donny? 'rug' has no frame of reference.", 1, 9 },
         { Var("x", "1") + Var("x", "2"), "That's just, like, your opinion, man. 'x' is already declared in this scope.", 2, 6 },
         {
-            "DRAWING A LINE IN THE SAND FOR x AS 1\nNEW SHIT HAS COME TO LIGHT FOR x IT'S 2",
+            "DRAW A LINE IN THE SAND FOR x AS 1\nNEW SHIT HAS COME TO LIGHT FOR x IT'S 2",
             "Across this line you do not cross, Dude! 'x' was drawn in the sand.",
             2,
             32

@@ -140,7 +140,7 @@ public sealed class EndToEndExampleTests : IDisposable
         const string source =
             Print + "42 AND ALSO DUDE \"Hello\"\n"
             + Print + "-0.0\n"
-            + "DRAWING A LINE IN THE SAND FOR stuff AS [1, \"two\", NOT FAR OUT]\n"
+            + "DRAW A LINE IN THE SAND FOR stuff AS [1, \"two\", NOT FAR OUT]\n"
             + Print + "stuff\n"
             + "SLIP 4 UNDER MY stuff\n"
             + Print + "stuff\n";

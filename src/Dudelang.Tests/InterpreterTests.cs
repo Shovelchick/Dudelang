@@ -31,7 +31,7 @@ public partial class InterpreterTests
 
     private static string Var(string name, string value) => $"MARK {name} AS {value}";
 
-    private static string Const(string name, string value) => $"DRAWING A LINE IN THE SAND FOR {name} AS {value}";
+    private static string Const(string name, string value) => $"DRAW A LINE IN THE SAND FOR {name} AS {value}";
 
     private static string Set(string target, string value) => $"{Assign}{target} IT'S {value}";
 
@@ -240,7 +240,7 @@ public partial class InterpreterTests
         foreach (var first in new[] { Var("x", "1"), Const("x", "1") })
         {
             AssertFails([first, Var("x", "2")], Redeclared("x"), (2, 6));
-            AssertFails([first, Const("x", "2")], Redeclared("x"), (2, 32));
+            AssertFails([first, Const("x", "2")], Redeclared("x"), (2, 29));
             AssertFails([If + "FAR OUT", first, Var("x", "2"), End], Redeclared("x"), (3, 6));
         }
     }

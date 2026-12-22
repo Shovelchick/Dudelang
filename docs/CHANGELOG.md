@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Breaking:** append is written `SLIP <value> UNDER MY <name>` instead of `SLIP <value> UNDER MY DOOR <name>`.
 - **Breaking:** print is written `BLATHER <value>` instead of `I'LL TELL YOU WHAT I'M BLATHERING ABOUT <value>`. `BLATHER` is now a reserved word.
 - **Breaking:** else-if is written `HAS IT EVER OCCURRED TO YOU THAT <condition>`, without `MAN`.
+- **Breaking:** a constant is declared with `DRAW A LINE IN THE SAND FOR <name> AS <value>`, not `DRAWING`.
 
 ### Removed
 

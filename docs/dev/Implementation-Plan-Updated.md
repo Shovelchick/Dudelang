@@ -60,6 +60,7 @@
 | 45 | 0.1.0.1 (owner decision, 2026-12-22): any line that starts a statement may open with an optional `DUDE,`, which changes nothing. The comma is required, so `DUDE` stays a valid name. | §3 Lexical |
 | 46 | 0.1.0.1 (owner decision, 2026-12-22): print is written `BLATHER <expr>`, replacing `I'LL TELL YOU WHAT I'M BLATHERING ABOUT`. `BLATHER` is a reserved word. | §3 Lexical, Grammar |
 | 47 | 0.1.0.1 (owner decision, 2026-12-22): else-if is written `HAS IT EVER OCCURRED TO YOU THAT <expr>`, dropping `MAN`. | §3 Grammar |
+| 48 | 0.1.0.1 (owner decision, 2026-12-22): a constant is declared with `DRAW A LINE IN THE SAND FOR <name> AS <value>`, replacing `DRAWING`. | §3 Grammar |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -115,7 +116,7 @@
 | Program start *(optional)* | `THIS STORY I'M ABOUT TO UNFOLD` | Optional bookend. If present, it must be the first statement; only blank lines and comments may come before it. It has no runtime effect. |
 | Program end *(optional)* | `WELP, THAT ABOUT DOES HER` | Optional bookend. If present, it must be the last statement; only blank lines and comments may come after it. It has no runtime effect. (The REPL also treats it as a quit command; see §4.) |
 | Variable declaration | `MARK <ident> AS <expr>` | Declares a mutable variable in the current scope. Redeclaring a name **in the same scope** is a runtime error, checked when the declaration runs (a duplicate that never runs never fails). Shadowing in an inner scope is allowed. In the REPL, every submission shares one global scope, so redeclaring a name from an earlier submission is the same error. |
-| Constant declaration | `DRAWING A LINE IN THE SAND FOR <ident> AS <expr>` | Declares an immutable binding in the current scope. Same redeclaration rules. Only the **binding** is constant: a list held in a constant can still be changed with `SLIP` or index assignment. |
+| Constant declaration | `DRAW A LINE IN THE SAND FOR <ident> AS <expr>` | Declares an immutable binding in the current scope. Same redeclaration rules. Only the **binding** is constant: a list held in a constant can still be changed with `SLIP` or index assignment. |
 | Reassignment | `NEW SHIT HAS COME TO LIGHT FOR <ident> IT'S <expr>` | Updates the nearest enclosing mutable binding. Fails if the name is undefined or constant. See the `IT'S YOUR ROLL` special case below. |
 | Index assignment | `NEW SHIT HAS COME TO LIGHT FOR <ident>[<index>] IT'S <expr>` | Mutates the list element at an integer index (one level of indexing only in v0.1). |
 | Print (`stdout`) | `BLATHER <expr>` | Writes the display string of the value plus a newline. |
@@ -193,7 +194,7 @@ statement      = varDecl | constDecl | assignment | print | ifStmt | whileStmt
                | "OVER THE LINE" | "NEXT FRAME" | callStmt ;
 
 varDecl        = "MARK" , IDENT , "AS" , expression ;
-constDecl      = "DRAWING A LINE IN THE SAND FOR" , IDENT , "AS" , expression ;
+constDecl      = "DRAW A LINE IN THE SAND FOR" , IDENT , "AS" , expression ;
 assignment     = "NEW SHIT HAS COME TO LIGHT FOR" , IDENT , [ index ] ,
                  ( "IT'S" , expression
                  | "IT'S YOUR ROLL" (* split: see the special case above *) ) ;
@@ -484,7 +485,7 @@ SHUT THE FUCK UP DONNY
 ```text
 BLATHER 42 AND ALSO DUDE "Hello"
 BLATHER -0.0
-DRAWING A LINE IN THE SAND FOR stuff AS [1, "two", NOT FAR OUT]
+DRAW A LINE IN THE SAND FOR stuff AS [1, "two", NOT FAR OUT]
 BLATHER stuff
 SLIP 4 UNDER MY stuff
 BLATHER stuff

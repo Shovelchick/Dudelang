@@ -108,7 +108,7 @@ public static class PhraseTable
         new(new("WELP, THAT ABOUT DOES HER"), TokenType.ProgramEnd),
 
         new(new("MARK"), TokenType.DeclareVariable),
-        new(new("DRAWING A LINE IN THE SAND FOR"), TokenType.DeclareConstant),
+        new(new("DRAW A LINE IN THE SAND FOR"), TokenType.DeclareConstant),
         new(new("AS"), TokenType.As),
         new(new("NEW SHIT HAS COME TO LIGHT FOR"), TokenType.Reassign),
         new(new("IT'S"), TokenType.ItsSeparator),
