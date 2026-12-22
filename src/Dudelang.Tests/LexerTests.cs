@@ -29,7 +29,7 @@ public class LexerTests
         { "WHERE'S THE FUCKING MONEY LEBOWSKI", TokenType.ReadLine },
         { "AM I WRONG THAT", TokenType.If },
         { "HAS IT EVER OCCURRED TO YOU THAT", TokenType.ElseIf },
-        { "ALL RIGHT, PLAN B", TokenType.Else },
+        { "PLAN B", TokenType.Else },
         { "I'M STAYING WHILE", TokenType.While },
         { "FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER", TokenType.ForEach },
         { "IN", TokenType.In },
@@ -296,15 +296,15 @@ public class LexerTests
     // -------------------------------------------------------------------- commas
 
     [Theory]
-    [InlineData("ALL RIGHT, PLAN B")]
-    [InlineData("ALL RIGHT PLAN B")]
-    [InlineData("ALL RIGHT , PLAN B")]
-    [InlineData("ALL RIGHT,PLAN B")]
-    [InlineData("ALL RIGHT \t,\t PLAN B")]
-    [InlineData("all right ,plan b")]
+    [InlineData("WELP, THAT ABOUT DOES HER")]
+    [InlineData("WELP THAT ABOUT DOES HER")]
+    [InlineData("WELP , THAT ABOUT DOES HER")]
+    [InlineData("WELP,THAT ABOUT DOES HER")]
+    [InlineData("WELP \t,\t THAT ABOUT DOES HER")]
+    [InlineData("welp ,that about does her")]
     public void OptionalComma_MatchesWithAnySpacing(string source)
     {
-        Assert.Equal([TokenType.Else], Types(source));
+        Assert.Equal([TokenType.ProgramEnd], Types(source));
     }
 
     [Theory]
@@ -321,12 +321,12 @@ public class LexerTests
     }
 
     [Theory]
-    [InlineData("ALL RIGHT,, PLAN B", "ALL RIGHT <Comma> <Comma> PLAN B")]
-    [InlineData("ALL RIGHT, , PLAN B", "ALL RIGHT <Comma> <Comma> PLAN B")]
-    [InlineData("ALL, RIGHT PLAN B", "ALL <Comma> RIGHT PLAN B")]
-    [InlineData("ALLRIGHT, PLAN B", "ALLRIGHT <Comma> PLAN B")]
+    [InlineData("WELP,, THAT ABOUT DOES HER", "WELP <Comma> <Comma> THAT ABOUT DOES HER")]
+    [InlineData("WELP, , THAT ABOUT DOES HER", "WELP <Comma> <Comma> THAT ABOUT DOES HER")]
+    [InlineData("WELP THAT, ABOUT DOES HER", "WELP THAT <Comma> ABOUT DOES HER")]
+    [InlineData("WELPTHAT, ABOUT DOES HER", "WELPTHAT <Comma> ABOUT DOES HER")]
     [InlineData("NEXT, FRAME", "NEXT <Comma> FRAME")]
-    [InlineData("ALL RIGHT,\nPLAN B", "ALL RIGHT <Comma> <Newline> PLAN B")]
+    [InlineData("WELP,\nTHAT ABOUT DOES HER", "WELP <Comma> <Newline> THAT ABOUT DOES HER")]
     public void Comma_AnywhereElseOrTwice_BreaksThePhrase(string source, string expected)
     {
         Assert.Equal(expected, Outline(source));
@@ -772,7 +772,7 @@ public class LexerTests
                 I'M STAYING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
                     AM I WRONG THAT (n MODULO 15) IS 0
                         BLATHER "THE DUDE ABIDES"
-                    ALL RIGHT, PLAN B
+                    PLAN B
                         BLATHER n
                     SHUT THE FUCK UP DONNY
 

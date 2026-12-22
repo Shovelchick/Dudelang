@@ -71,7 +71,7 @@ public sealed class RandomizedSpellingTests
                 NEXT FRAME
             HAS IT EVER OCCURRED TO YOU THAT n AT LEAST DRAWS AS MUCH WATER AS 9 OR MAYBE n IS NOT n
                 OVER THE LINE
-            ALL RIGHT, PLAN B
+            PLAN B
                 SLIP n UNDER MY items
             SHUT THE FUCK UP DONNY
         SHUT THE FUCK UP DONNY
@@ -163,8 +163,8 @@ public sealed class RandomizedSpellingTests
         Assert.Contains(rewrites, rewrite => rewrite.Contains('\u2018', StringComparison.Ordinal));
         Assert.Contains(rewrites, rewrite => rewrite.Contains('\t', StringComparison.Ordinal));
         Assert.All(rewrites, rewrite => Assert.DoesNotContain("SHUT THE FUCK UP DONNY", rewrite, StringComparison.Ordinal));
-        Assert.Contains(rewrites, rewrite => Regex.IsMatch(rewrite, @"(?i)ALL[ \t]*,[ \t]*RIGHT|RIGHT[ \t]*,[ \t]*PLAN"));
-        Assert.Contains(rewrites, rewrite => Regex.IsMatch(rewrite, @"(?i)RIGHT[ \t]+PLAN"));
+        Assert.Contains(rewrites, rewrite => Regex.IsMatch(rewrite, @"(?i)IT[ \t]*,[ \t]*LET"));
+        Assert.Contains(rewrites, rewrite => Regex.IsMatch(rewrite, @"(?i)IT[ \t]+LET"));
         Assert.Contains(rewrites, rewrite => Regex.IsMatch(rewrite, @"(?i)\bPLUS\b"));
         Assert.Contains(rewrites, rewrite => rewrite.Contains(" + ", StringComparison.Ordinal) && rewrite.Contains(" - ", StringComparison.Ordinal));
     }

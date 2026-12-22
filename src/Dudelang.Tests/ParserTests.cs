@@ -13,7 +13,7 @@ public class ParserTests
     private const string Print = "BLATHER ";
     private const string If = "AM I WRONG THAT ";
     private const string ElseIf = "HAS IT EVER OCCURRED TO YOU THAT ";
-    private const string Else = "ALL RIGHT, PLAN B";
+    private const string Else = "PLAN B";
     private const string While = "I'M STAYING WHILE ";
     private const string ForEach = "FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER ";
     private const string Function = "THIS IS WHAT HAPPENS WHEN YOU ";
@@ -385,7 +385,7 @@ public class ParserTests
                         BLATHER "DUDE"
                     HAS IT EVER OCCURRED TO YOU THAT (n MODULO 5) IS 0
                         BLATHER "ABIDES"
-                    ALL RIGHT, PLAN B
+                    PLAN B
                         BLATHER n
                     SHUT THE FUCK UP DONNY
 
@@ -439,7 +439,7 @@ public class ParserTests
             "f()",
             "HAS IT EVER OCCURRED TO YOU THAT x",
             "x(1)",
-            "ALL RIGHT, PLAN B",
+            "PLAN B",
             "SLIP 1 UNDER MY x",
             End,
             Try,
@@ -506,7 +506,7 @@ public class ParserTests
         AssertError(Assign + "x[0][1] IT'S 2", "Expected 'IT'S', but found '['", 1, 36, 1);
         AssertError(Lines(Function + "f(a, a)", End), "Duplicate parameter 'a'", 1, 36, 1);
         AssertError(
-            Lines(If + "x", "ALL RIGHT,, PLAN B", End), "Expected a statement, but found 'ALL'", 2, 1, 3);
+            Lines(If + "x", "WELP,, THAT ABOUT DOES HER", End), "Expected a statement, but found 'WELP'", 2, 1, 4);
     }
 
     [Theory]
@@ -609,17 +609,17 @@ public class ParserTests
     [Fact]
     public void StrayBlockKeywords()
     {
-        const string strayElse = "Found 'ALL RIGHT, PLAN B' with no 'AM I WRONG THAT' waiting for it";
+        const string strayElse = "Found 'PLAN B' with no 'AM I WRONG THAT' waiting for it";
         const string strayElseIf = "Found 'HAS IT EVER OCCURRED TO YOU THAT' with no 'AM I WRONG THAT' waiting for it";
         const string strayCatch =
             "Found 'THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS' with no 'NOTHING IS FUCKED HERE' waiting for it";
 
         AssertError(End, "Found 'SHUT THE FUCK UP DONNY' with no block to close", 1, 1, 22);
         AssertError(Lines(If + "x", End, End), "Found 'SHUT THE FUCK UP DONNY' with no block to close", 3, 1, 22);
-        AssertError(Else, strayElse, 1, 1, 17);
-        AssertError(Lines(If + "x", Else, Else, End), strayElse, 3, 1, 17);
+        AssertError(Else, strayElse, 1, 1, 6);
+        AssertError(Lines(If + "x", Else, Else, End), strayElse, 3, 1, 6);
         AssertError(Lines(If + "x", Else, ElseIf + "y", End), strayElseIf, 3, 1, 32);
-        AssertError(Lines(While + "x", Else, End), strayElse, 2, 1, 17);
+        AssertError(Lines(While + "x", Else, End), strayElse, 2, 1, 6);
         AssertError(Catch + "e", strayCatch, 1, 1, 50);
         AssertError(Lines(Try, Catch + "a", Catch + "b", End), strayCatch, 3, 1, 50);
     }

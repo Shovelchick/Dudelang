@@ -30,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Breaking:** else-if is written `HAS IT EVER OCCURRED TO YOU THAT <condition>`, without `MAN`.
 - **Breaking:** a constant is declared with `DRAW A LINE IN THE SAND FOR <name> AS <value>`, not `DRAWING`.
 - **Breaking:** a while loop is written `I'M STAYING WHILE <condition>` instead of `KEEP ROLLING WHILE <condition>`.
+- **Breaking:** else is written `PLAN B` instead of `ALL RIGHT, PLAN B`.
 
 ### Removed
 

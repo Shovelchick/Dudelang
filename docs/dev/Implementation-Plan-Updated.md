@@ -62,6 +62,7 @@
 | 47 | 0.1.0.1 (owner decision, 2026-12-22): else-if is written `HAS IT EVER OCCURRED TO YOU THAT <expr>`, dropping `MAN`. | §3 Grammar |
 | 48 | 0.1.0.1 (owner decision, 2026-12-22): a constant is declared with `DRAW A LINE IN THE SAND FOR <name> AS <value>`, replacing `DRAWING`. | §3 Grammar |
 | 49 | 0.1.0.1 (owner decision, 2026-12-22): a while loop is written `I'M STAYING WHILE <expr>`, replacing `KEEP ROLLING WHILE`. | §3 Grammar |
+| 50 | 0.1.0.1 (owner decision, 2026-12-22): else is written `PLAN B`, replacing `ALL RIGHT, PLAN B`. | §3 Grammar |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -97,7 +98,7 @@
 * **Case sensitivity:** Keywords and multi-word phrases are **case-insensitive** (canonical style is `UPPERCASE`). Identifiers (`[A-Za-z_][A-Za-z0-9_]*`) are **case-sensitive**.
 * **Quote normalization:** Before matching, the lexer treats `’` (U+2019) and `‘` (U+2018) as `'`. It accepts `“` (U+201C) and `”` (U+201D) as string delimiters, just like `"`. Characters *inside* string literals are never changed.
 * **Mixed string delimiters:** A string opens with `"`, `“`, or `”` and closes at the first unescaped `"`, `“`, or `”`, whichever kind it is. So `"Hello World”`, `“Hello World"`, and `“Hello World”` are all the string `Hello World`. To put a literal double quote of any kind inside a string, escape it: `\"`, `\“`, or `\”`.
-* **Optional commas in phrases:** Where a phrase contains a comma (`ALL RIGHT, PLAN B`, `WELP, THAT ABOUT DOES HER`, `FUCK IT, LET'S GO BOWLING`, `THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES`), that comma is optional. At most **one** comma may appear there, with any spaces or tabs before or after it. `ALL RIGHT, PLAN B`, `ALL RIGHT PLAN B`, `ALL RIGHT , PLAN B`, and `ALL RIGHT,PLAN B` all match. `ALL RIGHT,, PLAN B` does not match the phrase, which leads to a syntax error.
+* **Optional commas in phrases:** Where a phrase contains a comma (`WELP, THAT ABOUT DOES HER`, `FUCK IT, LET'S GO BOWLING`, `THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES`), that comma is optional. At most **one** comma may appear there, with any spaces or tabs before or after it. `PLAN B`, `ALL RIGHT PLAN B`, `ALL RIGHT , PLAN B`, and `ALL RIGHT,PLAN B` all match. `ALL RIGHT,, PLAN B` does not match the phrase, which leads to a syntax error.
 * **Statement separation:** Newlines end statements. A line ends with LF, CRLF, or a lone CR. Blank lines and leading/trailing horizontal whitespace are ignored. Only spaces and tabs are horizontal whitespace; any other space character, such as a non-breaking space (U+00A0), is an unexpected character. Assignment is a statement, not an expression, so assignments never nest.
 * **Line continuation inside brackets:** While the lexer is inside `(` … `)` or `[` … `]`, newlines are whitespace and produce no `Newline` token. The lexer keeps a **stack** of open brackets (type and position), not just a count. A closing bracket that doesn't match the innermost open one (`[1, 2)`) is a syntax error at the closer, and so is a closer with nothing open.
 * **Comments:**
@@ -124,7 +125,7 @@
 | Input (`stdin`, expression) | `WHERE'S THE FUCKING MONEY LEBOWSKI` | Reads one line from the input stream. Returns `NOSSING` at end of input. |
 | `if` | `AM I WRONG THAT <cond>` | Opens a conditional block. |
 | `else if` | `HAS IT EVER OCCURRED TO YOU THAT <cond>` | Optional chained branch (zero or more). |
-| `else` | `ALL RIGHT, PLAN B` | Optional fallback branch. |
+| `else` | `PLAN B` | Optional fallback branch. |
 | `while` loop | `I'M STAYING WHILE <cond>` | Repeats the body while `<cond>` is truthy. |
 | `for-each` loop | `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER <ident> IN <expr>` | Iterates over list elements or string characters (UTF-16 code units, see §3 Values). The loop takes a **shallow snapshot** of the list when it starts, so adding, removing, or replacing elements inside the body doesn't affect the iteration. Nested lists in the snapshot are the same references, so changes made *inside* them are visible. Each iteration creates a **fresh mutable binding** for `<ident>` in a new scope, so closures capture that iteration's value. The body runs in that same scope, so declaring `<ident>` again directly in the body is the redeclaration error. |
 | `break` / `continue` | `OVER THE LINE` / `NEXT FRAME` | Valid only inside a loop body, checked at parse time. A function body inside a loop does not count as inside the loop. |
@@ -202,7 +203,7 @@ assignment     = "NEW SHIT HAS COME TO LIGHT FOR" , IDENT , [ index ] ,
 print          = "BLATHER" , expression ;
 ifStmt         = "AM I WRONG THAT" , expression , block ,
                  { "HAS IT EVER OCCURRED TO YOU THAT" , expression , block } ,
-                 [ "ALL RIGHT, PLAN B" , block ] ,
+                 [ "PLAN B" , block ] ,
                  "SHUT THE FUCK UP DONNY" ;
 whileStmt      = "I'M STAYING WHILE" , expression , block , "SHUT THE FUCK UP DONNY" ;
 forEach        = "FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER" , IDENT , "IN" , expression ,
@@ -275,7 +276,7 @@ Notes: binary operators are left-associative and parsed with loops, not recursio
 | `[1, 2)` | Mismatched closing bracket |
 | `NEW SHIT HAS COME TO LIGHT FOR x[0][1] IT'S 2` | Index assignment is one level deep |
 | `THIS IS WHAT HAPPENS WHEN YOU f(a, a)` | Duplicate parameter |
-| `ALL RIGHT,, PLAN B` | Two commas don't match the phrase |
+| `WELP,, THAT ABOUT DOES HER` | Two commas don't match the phrase |
 
 ### Values, Truthiness, and Equality
 
@@ -442,7 +443,7 @@ THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
             BLATHER "DUDE"
         HAS IT EVER OCCURRED TO YOU THAT (n MODULO 5) IS 0
             BLATHER "ABIDES"
-        ALL RIGHT, PLAN B
+        PLAN B
             BLATHER n
         SHUT THE FUCK UP DONNY
 
@@ -570,7 +571,7 @@ docs/man/
    * Check for a `REM` comment **before** phrase matching.
    * Sort all keywords in `PhraseTable` by **descending word count, then descending character length** (longest match first).
    * Match phrases **case-insensitively**, collapsing runs of spaces and tabs between words (never across newlines). Require a **word boundary** at the end of a phrase, so `IS` never matches the start of `ISLAND`.
-   * Keep apostrophes and commas inside keyword phrases (`I'M`, `I'LL`, `IT'S`, `WHERE'S`, `LET'S`, `YOU'RE`, `WELP,`, `ALL RIGHT,`, `FUCK IT,`, `THIS IS NOT NAM,`). Commas inside phrases are **optional** when matching, following the one-comma rule in §3.
+   * Keep apostrophes and commas inside keyword phrases (`I'M`, `I'LL`, `IT'S`, `WHERE'S`, `LET'S`, `YOU'RE`, `WELP,`, `FUCK IT,`, `THIS IS NOT NAM,`). Commas inside phrases are **optional** when matching, following the one-comma rule in §3.
    * A comment between two words stops phrase matching; never skip a comment to continue a phrase.
    * Keep a stack of open `(`/`[` with their spans. Suppress `Newline` tokens while it isn't empty, and report a mismatched or unopened closer as a syntax error.
    * Compare keywords with `StringComparison.OrdinalIgnoreCase` (never the current culture), so Turkish casing can't break `IS` or `IN`.

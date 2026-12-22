@@ -118,7 +118,7 @@ public static class PhraseTable
 
         new(new("AM I WRONG THAT"), TokenType.If),
         new(new("HAS IT EVER OCCURRED TO YOU THAT"), TokenType.ElseIf),
-        new(new("ALL RIGHT, PLAN B"), TokenType.Else),
+        new(new("PLAN B"), TokenType.Else),
         new(new("I'M STAYING WHILE"), TokenType.While),
         new(new("FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER"), TokenType.ForEach),
         new(new("IN"), TokenType.In),

@@ -281,7 +281,7 @@ Expected output:
 
 Keyword matching uses the longest phrase first, so `IS NOT` is a comparison token rather than an `IS` token followed by `NOT`. Words in a phrase can be separated by runs of spaces or tabs, but not by a newline or comment. Curly apostrophes inside keyword phrases match straight apostrophes. The canonical style used throughout this manual is uppercase phrases with straight punctuation.
 
-Commas shown inside keyword phrases are optional. For instance, `ALL RIGHT, PLAN B`, `ALL RIGHT PLAN B`, `ALL RIGHT , PLAN B` and `ALL RIGHT,PLAN B` all match. At most one comma may appear at that position: `ALL RIGHT,, PLAN B` is a syntax error ([section 13.3](#133-syntax-errors)). Commas separating arguments or list elements are **not** optional.
+Commas shown inside keyword phrases are optional. For instance, `WELP, THAT ABOUT DOES HER`, `WELP THAT ABOUT DOES HER`, `WELP , THAT ABOUT DOES HER` and `WELP,THAT ABOUT DOES HER` all match. At most one comma may appear at that position: `WELP,, THAT ABOUT DOES HER` is a syntax error ([section 13.3](#133-syntax-errors)). Commas separating arguments or list elements are **not** optional.
 
 The same phrase can be written in any letter case, with any run of spaces or tabs between its words, and with straight (`'`) or curly (`’`) apostrophes:
 
@@ -290,9 +290,10 @@ this story i’m about to unfold
 blather "curly apostrophes"
 AM I WRONG THAT   BUMMER
     BLATHER "never"
-ALL RIGHT ,  PLAN B
+PLAN   B
     BLATHER "extra spaces and a comma"
 SHUT THE FUCK UP DONNY
+WELP ,  THAT ABOUT DOES HER
 ```
 
 Output:
@@ -302,7 +303,7 @@ curly apostrophes
 extra spaces and a comma
 ```
 
-The optional comma also covers the other phrases that contain one: `WELP, THAT ABOUT DOES HER`, `FUCK IT, LET'S GO BOWLING`, and `THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES`.
+The optional comma also covers the other phrases that contain one: `FUCK IT, LET'S GO BOWLING`, and `THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES`.
 
 ### 3.3 Comments
 
@@ -337,7 +338,7 @@ Error:
 
 ### 3.4 The optional `DUDE,`
 
-Any line that starts a statement may open with `DUDE,`. It changes nothing. That includes the lines that continue or close a block, such as `ALL RIGHT, PLAN B` and `SHUT THE FUCK UP DONNY`, and the program bookends.
+Any line that starts a statement may open with `DUDE,`. It changes nothing. That includes the lines that continue or close a block, such as `PLAN B` and `SHUT THE FUCK UP DONNY`, and the program bookends.
 
 ```dudelang
 DUDE, MARK pins AS [10]
@@ -992,7 +993,7 @@ BLATHER "Enter your score:"
 MARK entry AS WHERE'S THE FUCKING MONEY LEBOWSKI
 AM I WRONG THAT player IS NOSSING OR MAYBE entry IS NOSSING
     BLATHER "Input ended."
-ALL RIGHT, PLAN B
+PLAN B
     BLATHER player PLUS ": " PLUS BONES_OR_CLAMS(entry)
 SHUT THE FUCK UP DONNY
 ```
@@ -1162,7 +1163,7 @@ AM I WRONG THAT score IS 10
     BLATHER "Strike!"
 HAS IT EVER OCCURRED TO YOU THAT score >= 7
     BLATHER "Nice roll."
-ALL RIGHT, PLAN B
+PLAN B
     BLATHER "Try again."
 SHUT THE FUCK UP DONNY
 ```
@@ -1179,7 +1180,7 @@ Zero or more else-if branches may follow the opening if, followed by at most one
 AM I WRONG THAT [1]
     AM I WRONG THAT BUMMER
         BLATHER "unreachable"
-    ALL RIGHT, PLAN B
+    PLAN B
         BLATHER "nested"
     SHUT THE FUCK UP DONNY
 SHUT THE FUCK UP DONNY
@@ -1751,7 +1752,7 @@ The details are listed below. Keyword phrases in a detail always use their canon
 | Misplaced start bookend | `'THIS STORY I'M ABOUT TO UNFOLD' must be the first statement` | The bookend |
 | Misplaced end bookend | `'WELP, THAT ABOUT DOES HER' must be the last statement` | The bookend |
 | Terminator with nothing open | `Found 'SHUT THE FUCK UP DONNY' with no block to close` | The terminator |
-| Stray `ALL RIGHT, PLAN B`, `HAS IT EVER OCCURRED TO YOU THAT`, or catch phrase | `Found '{keyword}' with no '{opener}' waiting for it` | The stray phrase |
+| Stray `PLAN B`, `HAS IT EVER OCCURRED TO YOU THAT`, or catch phrase | `Found '{keyword}' with no '{opener}' waiting for it` | The stray phrase |
 | Block never closed | `Missing SHUT THE FUCK UP DONNY for the block opened at line {line}` | The block's opening phrase |
 | Source nested too deeply | `Nested deeper than {max} levels` | The token that goes too deep |
 | The host stack runs low while parsing | `Nested too deeply` | Where parsing stopped |
@@ -1905,7 +1906,7 @@ Error:
 ```dudelang
 AM I WRONG THAT FAR OUT
     BLATHER 1
-ALL RIGHT,, PLAN B
+WELP,, THAT ABOUT DOES HER
     BLATHER 2
 SHUT THE FUCK UP DONNY
 ```
@@ -1913,7 +1914,7 @@ SHUT THE FUCK UP DONNY
 Error:
 
 ```error
-3:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a statement, but found 'ALL')
+3:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a statement, but found 'WELP')
 ```
 
 **A reserved word used as a name**
@@ -2006,13 +2007,13 @@ Error:
 **An else with no if**
 
 ```dudelang
-ALL RIGHT, PLAN B
+PLAN B
 ```
 
 Error:
 
 ```error
-1:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Found 'ALL RIGHT, PLAN B' with no 'AM I WRONG THAT' waiting for it)
+1:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Found 'PLAN B' with no 'AM I WRONG THAT' waiting for it)
 ```
 
 **A catch with no try**
@@ -2850,7 +2851,7 @@ THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
             BLATHER "DUDE"
         HAS IT EVER OCCURRED TO YOU THAT n MODULO 5 IS 0
             BLATHER "ABIDES"
-        ALL RIGHT, PLAN B
+        PLAN B
             BLATHER n
         SHUT THE FUCK UP DONNY
 
@@ -3278,7 +3279,7 @@ Syntax templates use angle brackets for placeholders, which you must replace (do
 | Read line | `WHERE'S THE FUCKING MONEY LEBOWSKI` |
 | If | `AM I WRONG THAT <condition>` |
 | Else-if | `HAS IT EVER OCCURRED TO YOU THAT <condition>` |
-| Else | `ALL RIGHT, PLAN B` |
+| Else | `PLAN B` |
 | While | `I'M STAYING WHILE <condition>` |
 | For-each | `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER <name> IN <collection>` |
 | Break | `OVER THE LINE` |
@@ -3322,7 +3323,7 @@ assignment     = "NEW SHIT HAS COME TO LIGHT FOR", IDENT, [ index ],
 print          = "BLATHER", expression ;
 ifStmt         = "AM I WRONG THAT", expression, block,
                  { "HAS IT EVER OCCURRED TO YOU THAT", expression, block },
-                 [ "ALL RIGHT, PLAN B", block ], close ;
+                 [ "PLAN B", block ], close ;
 whileStmt      = "I'M STAYING WHILE", expression, block, close ;
 forEach        = "FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER",
                  IDENT, "IN", expression, block, close ;

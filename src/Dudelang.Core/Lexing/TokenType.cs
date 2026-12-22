@@ -67,7 +67,7 @@ public enum TokenType
     If,
     /// <summary><c>HAS IT EVER OCCURRED TO YOU THAT</c></summary>
     ElseIf,
-    /// <summary><c>ALL RIGHT, PLAN B</c></summary>
+    /// <summary><c>PLAN B</c></summary>
     Else,
     /// <summary><c>I'M STAYING WHILE</c></summary>
     While,
