@@ -314,9 +314,7 @@ public sealed partial class LanguageReferenceTests
     {
         var manual = ManualText;
         var phrases = PhraseTable.Keywords.Select(keyword => keyword.Phrase.Text)
-            .Append(PhraseTable.LineComment.Text)
-            .Append(PhraseTable.BlockCommentStart.Text)
-            .Append(PhraseTable.BlockCommentEnd.Text);
+            .Append(PhraseTable.LineComment.Text);
 
         var missing = phrases.Where(phrase => !manual.Contains(phrase, StringComparison.Ordinal)).ToArray();
         Assert.True(missing.Length == 0, "Missing from the manual: " + string.Join("; ", missing));

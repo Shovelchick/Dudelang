@@ -24,7 +24,7 @@ public sealed class ParseResult
     public bool Succeeded => Program is not null;
 
     /// <summary>
-    /// True when the only problem is that the input ended inside an open block, bracket, or block comment.
+    /// True when the only problem is that the input ended inside an open block or bracket.
     /// <see cref="Errors"/> then holds just that problem: a REPL should ask for another line, while a file
     /// has reached its end and should report it.
     /// </summary>

@@ -19,7 +19,7 @@ public sealed class LexResult
     public IReadOnlyList<DudeError> Errors { get; }
 
     /// <summary>
-    /// True when the only problem is that the input ended inside a block comment or open brackets.
+    /// True when the only problem is that the input ended inside open brackets.
     /// <see cref="Errors"/> then holds just that problem: a REPL should ask for another line, while a
     /// file has reached its end and should report it.
     /// </summary>

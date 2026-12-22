@@ -14,7 +14,7 @@ public sealed class Parser
 {
     private readonly IReadOnlyList<Token> _tokens;
 
-    // The lexer already reported that the input stops inside a bracket or comment, so running out of tokens
+    // The lexer already reported that the input stops inside a bracket, so running out of tokens
     // is not another error.
     private readonly bool _endIsReported;
 

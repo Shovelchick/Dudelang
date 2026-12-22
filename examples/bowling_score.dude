@@ -1,8 +1,8 @@
 THIS STORY I'M ABOUT TO UNFOLD
 
-DONNY: Scores a ten-pin bowling game from the list of pins knocked down by each roll.
-DONNY: A strike (10 on the first roll of a frame) counts the next two rolls as a bonus,
-DONNY: a spare counts the next roll, and the tenth frame simply uses the extra rolls.
+REM Scores a ten-pin bowling game from the list of pins knocked down by each roll.
+REM A strike (10 on the first roll of a frame) counts the next two rolls as a bonus,
+REM a spare counts the next roll, and the tenth frame simply uses the extra rolls.
 THIS IS WHAT HAPPENS WHEN YOU score(rolls)
     THIS WAS A VALUED total IT REALLY TIED THE ROOM TOGETHER AS 0
     THIS WAS A VALUED at IT REALLY TIED THE ROOM TOGETHER AS 0
@@ -25,7 +25,7 @@ THIS IS WHAT HAPPENS WHEN YOU score(rolls)
     THROWING ROCKS TONIGHT total
 SHUT THE FUCK UP DONNY
 
-DONNY: A list of n identical rolls: recurse for n MINUS 1 of them, then SLIP in one more.
+REM A list of n identical rolls: recurse for n MINUS 1 of them, then SLIP in one more.
 THIS IS WHAT HAPPENS WHEN YOU repeat(pins, n)
     AM I WRONG THAT n IS 0
         THROWING ROCKS TONIGHT []

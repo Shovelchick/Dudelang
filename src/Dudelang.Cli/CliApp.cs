@@ -126,7 +126,7 @@ public static class CliApp
                 return Success;
             }
 
-            // A file that ends inside a block or comment has simply reached its end: it is an error here.
+            // A file that ends inside a block or bracket has simply reached its end: it is an error here.
             ReportAll(file, parsed.Errors, stderr);
             return DudelangError;
         }

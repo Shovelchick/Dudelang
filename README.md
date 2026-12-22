@@ -92,7 +92,7 @@ What exists today:
   Booleans, lists) with display, truthiness, and cycle-safe equality.
 * A lexer that turns source text into tokens: case-insensitive multi-word
   phrases matched longest-first (with optional commas and curly apostrophes),
-  both comment styles, strings with straight or curly quotes, numbers, symbols,
+  `REM` comments, strings with straight or curly quotes, numbers, symbols,
   and bracket tracking. Bad source never throws; every lexical error is
   collected with its exact location.
 * A recursive-descent parser that turns tokens into an immutable syntax tree,

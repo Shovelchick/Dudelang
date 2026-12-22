@@ -154,18 +154,6 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
-    public void UnfinishedBlockComment_AtTheEndOfAFile_IsAnError()
-    {
-        var file = Write("I AM THE WALRUS never closed");
-
-        var (code, _, error) = Invoke("", file);
-
-        Assert.Equal(1, code);
-        Assert.StartsWith($"{file}:1:1: ", error);
-        Assert.Contains("Missing V.I. LENIN for the comment opened at line 1", error);
-    }
-
-    [Fact]
     public void ErrorWithoutALocation_PrintsFileAndMessage()
     {
         var error = new Dudelang.Core.Diagnostics.DudeError("boom");

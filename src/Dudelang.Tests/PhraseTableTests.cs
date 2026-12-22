@@ -22,8 +22,6 @@ public class PhraseTableTests
     [
         .. PhraseTable.Keywords.Select(keyword => keyword.Phrase.Text),
         PhraseTable.LineComment.Text,
-        PhraseTable.BlockCommentStart.Text,
-        PhraseTable.BlockCommentEnd.Text,
     ];
 
     /// <summary>

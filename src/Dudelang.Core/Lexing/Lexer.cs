@@ -30,8 +30,8 @@ public sealed class Lexer
     private int _line = 1;
     private int _lineStart;
 
-    // An unterminated string runs to the end of its line and may have taken closing brackets with it.
-    private bool _bracketsLostInString;
+    // An unterminated string or a misplaced comment takes the rest of its line, closing brackets included.
+    private bool _bracketsLost;
 
     private Lexer(string source)
     {
@@ -60,20 +60,15 @@ public sealed class Lexer
             _lineStart = 1;
         }
 
-        SourceSpan? openComment = null;
-        while (openComment is null && _position < _source.Length)
+        while (_position < _source.Length)
         {
-            openComment = LexNext();
+            LexNext();
         }
 
-        // Must be decided before the open comment or bracket itself is recorded as an error.
-        var isIncomplete = _errors.Count == 0 && (openComment is not null || _openBrackets.Count > 0);
+        // Must be decided before the open bracket itself is recorded as an error.
+        var isIncomplete = _errors.Count == 0 && _openBrackets.Count > 0;
 
-        if (openComment is { } comment)
-        {
-            AddError(Messages.UnterminatedComment(comment.Line), comment);
-        }
-        else if (_openBrackets.TryPeek(out var opener) && !_bracketsLostInString)
+        if (_openBrackets.TryPeek(out var opener) && !_bracketsLost)
         {
             AddError(Messages.UnclosedBracket(opener.Text, CloserFor(opener), opener.Span.Line), opener.Span);
         }
@@ -84,8 +79,8 @@ public sealed class Lexer
         return new LexResult(_tokens, errors, isIncomplete);
     }
 
-    /// <summary>Handles whatever is at the current position. Returns the opener of a block comment that never ends.</summary>
-    private SourceSpan? LexNext()
+    /// <summary>Handles whatever is at the current position.</summary>
+    private void LexNext()
     {
         var c = _source[_position];
 
@@ -97,13 +92,9 @@ public sealed class Lexer
         {
             LexLineBreak();
         }
-        else if (PhraseTable.LineComment.TryMatch(_phraseText, _position, out _))
+        else if (PhraseTable.LineComment.TryMatch(_phraseText, _position, out var markerLength))
         {
-            SkipToEndOfLine();
-        }
-        else if (PhraseTable.BlockCommentStart.TryMatch(_phraseText, _position, out var markerLength))
-        {
-            return SkipBlockComment(markerLength);
+            LexComment(markerLength);
         }
         else if (IsIdentifierStart(c))
         {
@@ -122,8 +113,6 @@ public sealed class Lexer
         {
             LexUnexpectedCharacter();
         }
-
-        return null;
     }
 
     private void LexLineBreak()
@@ -139,31 +128,19 @@ public sealed class Lexer
         }
     }
 
-    private SourceSpan? SkipBlockComment(int markerLength)
-    {
-        var start = _position;
-        var opener = new SourceSpan(_line, ColumnOf(start), markerLength);
-        _position += markerLength;
+    // Only spaces and tabs may come before a comment on its line.
+    private bool IsAtLineStart() => _source.AsSpan(_lineStart, _position - _lineStart).IndexOfAnyExcept(' ', '\t') < 0;
 
-        while (_position < _source.Length)
+    // A REM after code is not a comment. The rest of the line is skipped so that one mistake gives one error.
+    private void LexComment(int markerLength)
+    {
+        if (!IsAtLineStart())
         {
-            if (IsLineBreak(_source[_position]))
-            {
-                SkipLineBreak();
-            }
-            else if (!PhraseTable.IsWordCharacter(_source[_position - 1])
-                && PhraseTable.BlockCommentEnd.TryMatch(_phraseText, _position, out var endLength))
-            {
-                _position += endLength;
-                return null;
-            }
-            else
-            {
-                _position++;
-            }
+            AddError(Messages.CommentNotAtLineStart(), SpanFrom(_position, markerLength));
+            _bracketsLost |= _openBrackets.Count > 0;
         }
 
-        return opener;
+        SkipToEndOfLine();
     }
 
     private void LexWord()
@@ -250,7 +227,7 @@ public sealed class Lexer
 
         var token = AddToken(TokenType.StringLiteral, current - start, text: value.ToString());
         AddError(Messages.UnterminatedString(), token.Span);
-        _bracketsLostInString |= _openBrackets.Count > 0;
+        _bracketsLost |= _openBrackets.Count > 0;
     }
 
     private bool TryLexSymbol()

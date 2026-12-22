@@ -17,7 +17,7 @@ public class MessagesTests
         Assert.Equal("Unexpected character {character}", Messages.UnexpectedCharacterDetailTemplate);
         Assert.Equal("Missing closing quote for this string", Messages.UnterminatedStringDetail);
         Assert.Equal("Unknown escape '\\{character}'", Messages.UnknownEscapeDetailTemplate);
-        Assert.Equal("Missing V.I. LENIN for the comment opened at line {line}", Messages.UnterminatedCommentDetailTemplate);
+        Assert.Equal("REM only starts a comment at the beginning of a line", Messages.CommentNotAtLineStartDetail);
         Assert.Equal("Missing '{closer}' for the '{opener}' opened at line {line}", Messages.UnclosedBracketDetailTemplate);
         Assert.Equal("Expected '{closer}' to close the '{opener}' opened at line {line}, but found '{found}'", Messages.MismatchedBracketDetailTemplate);
         Assert.Equal("Found '{closer}' with no '{opener}' to close", Messages.UnopenedBracketDetailTemplate);

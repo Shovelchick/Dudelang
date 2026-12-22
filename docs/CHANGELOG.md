@@ -17,6 +17,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** comments now start with `REM` instead of `DONNY:`, and `REM` must be the first thing on its line. A comment after code is a syntax error.
+
+### Removed
+
+- **Breaking:** the `I AM THE WALRUS` … `V.I. LENIN` block comment. Start every line of a longer comment with `REM`.
+
 ## [0.1.0.0] - 2026-12-21
 
 > Please see the [release notes](rn/rn0.1.0.0.md) for more details.

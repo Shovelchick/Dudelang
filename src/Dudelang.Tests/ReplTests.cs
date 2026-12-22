@@ -72,18 +72,9 @@ public class ReplTests
     [Fact]
     public void KeywordsInsideALineComment_AreNotBlockOpeners()
     {
-        var (_, output, error) = Session("DONNY: " + If + "1 IS 1", Print + "1", ".exit");
+        var (_, output, error) = Session("REM " + If + "1 IS 1", Print + "1", ".exit");
 
         Assert.Equal($"{P}{P}1\n{P}", output);
-        Assert.Equal("", error);
-    }
-
-    [Fact]
-    public void BlockComment_AcrossLines_KeepsAsking()
-    {
-        var (_, output, error) = Session("I AM THE WALRUS " + If, "still a comment", "V.I. LENIN " + Print + "7", ".exit");
-
-        Assert.Equal($"{P}{C}{C}7\n{P}", output);
         Assert.Equal("", error);
     }
 
@@ -336,8 +327,6 @@ public class ReplTests
     [InlineData("WELP THAT ABOUT DOES HER")]
     [InlineData("WELP ,THAT ABOUT DOES HER")]
     [InlineData("  WELP,   THAT \t ABOUT DOES HER  ")]
-    [InlineData("WELP, THAT ABOUT DOES HER DONNY: see you")]
-    [InlineData("I AM THE WALRUS bye V.I. LENIN WELP, THAT ABOUT DOES HER")]
     public void QuitPhrase_InAnyAcceptedSpelling_EndsTheSession(string line)
     {
         var (code, output, error) = Session(If + "1 IS 1", line, Print + "1");
@@ -350,6 +339,7 @@ public class ReplTests
     [Theory]
     [InlineData("WELP,, THAT ABOUT DOES HER")]
     [InlineData("WELP, THAT ABOUT DOES HER NOW")]
+    [InlineData("WELP, THAT ABOUT DOES HER REM see you")]
     [InlineData(Print + "1 " + Quit)]
     public void QuitPhrase_WithAnythingElseOnTheLine_IsNotACommand(string line)
     {
@@ -389,14 +379,5 @@ public class ReplTests
         Assert.Equal($"{P}{C}{C}\n", output);
         Assert.StartsWith("<repl>:1:1: ", error);
         Assert.Contains("Missing SHUT THE FUCK UP DONNY for the block opened at line 1", error);
-    }
-
-    [Fact]
-    public void EndOfInput_InsideABlockComment_IsReported()
-    {
-        var (code, _, error) = Session("I AM THE WALRUS never closed");
-
-        Assert.Equal(0, code);
-        Assert.Contains("Missing V.I. LENIN for the comment opened at line 1", error);
     }
 }

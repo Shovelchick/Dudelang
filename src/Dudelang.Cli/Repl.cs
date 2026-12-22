@@ -91,7 +91,7 @@ public sealed class Repl
     }
 
     // True when the line is only WELP, THAT ABOUT DOES HER, in any spelling the lexer accepts for it
-    // (case, comma, spacing) and with any comments around it.
+    // (case, comma, spacing).
     private static bool IsQuitPhrase(string line)
     {
         var lexed = Lexer.Tokenize(line);
@@ -127,7 +127,7 @@ public sealed class Repl
         return true;
     }
 
-    // An entry rejected while a block, bracket, or comment is still open wasn't finished yet, so saying that
+    // An entry rejected while a block or bracket is still open wasn't finished yet, so saying that
     // its terminator is missing would be a false error (plan §4 Detail 6). The end of input still reports it.
     private static IEnumerable<DudeError> WithoutUnfinished(IReadOnlyList<DudeError> errors)
     {
@@ -138,7 +138,6 @@ public sealed class Repl
     private static bool IsUnfinished(DudeError error) =>
         error.Span is { Line: var line }
         && (error.Message == Messages.UnterminatedBlock(line)
-            || error.Message == Messages.UnterminatedComment(line)
             || error.Message == Messages.UnclosedBracket("(", ")", line)
             || error.Message == Messages.UnclosedBracket("[", "]", line));
 

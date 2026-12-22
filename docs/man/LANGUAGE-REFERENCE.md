@@ -203,7 +203,7 @@ Create a UTF-8 text file called `hello.dude` and enter:
 ```dudelang
 THIS STORY I'M ABOUT TO UNFOLD
 
-DONNY: This is my first Dudelang program.
+REM This is my first Dudelang program.
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Hello, world!"
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT 2 PLUS 3
 
@@ -305,13 +305,13 @@ The optional comma also covers the other phrases that contain one: `WELP, THAT A
 
 ### 3.3 Comments
 
+A line that starts with `REM` is a comment. Spaces and tabs may come before it, and it can be written in any letter case.
+
 ```dudelang
-DONNY: A comment occupying an entire line.
-I AM THE WALRUS
-This text is ignored.
-So is this line.
-V.I. LENIN
-I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Still here" DONNY: Inline comment.
+REM A comment takes the whole line.
+REM A longer note is a block of lines,
+    REM and each one starts with REM.
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Still here"
 ```
 
 Expected output:
@@ -320,41 +320,19 @@ Expected output:
 Still here
 ```
 
-| Syntax | Meaning |
-| --- | --- |
-| `DONNY:` | Ignore the remainder of the current line |
-| `I AM THE WALRUS` … `V.I. LENIN` | Ignore text until the closing phrase |
-
-Block comments do not nest. They also consume their internal line breaks, so use a newline outside the comment when you intend to separate statements. A missing closing comment marker is a syntax error. Neither comment form is recognized inside quoted strings.
-
-> [!WARNING]
-> The block terminator `SHUT THE FUCK UP DONNY` already ends in `DONNY`, so `SHUT THE FUCK UP DONNY: end of loop` does not start a comment. The phrase takes the word, and the colon left over is a syntax error. Write `DONNY:` again after a space.
+There are no multi-line comment markers, and there are no comments at the end of a line. `REM` after code is a syntax error:
 
 ```dudelang
-AM I WRONG THAT FAR OUT
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Inside"
-SHUT THE FUCK UP DONNY: end of the if
+I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Still here" REM not allowed
 ```
 
 Error:
 
 ```error
-3:23: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unexpected character ':')
+1:54: Smokey, this is not 'Nam. This is Dudelang. There are rules. (REM only starts a comment at the beginning of a line)
 ```
 
-With the comment written after the terminator, the block closes as intended:
-
-```dudelang
-AM I WRONG THAT FAR OUT
-    I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Inside"
-SHUT THE FUCK UP DONNY DONNY: end of the if
-```
-
-Output:
-
-```output
-Inside
-```
+`REM` is therefore not available as a name. It is matched as a whole word, so `REMARK` and `rem_2` are ordinary names. Inside a quoted string it is just text.
 
 ### 3.4 Multiline formatting
 
@@ -1672,7 +1650,7 @@ After
 
 The lexer and parser collect diagnostics rather than throwing for ordinary invalid source. The parser returns no program when there are syntax errors. It normally recovers at the next statement line and reports errors in source order; hard lexical errors take precedence over parser diagnostics. Nesting limits can stop parsing early.
 
-An incomplete block, bracket, or block comment is distinguished from invalid input using `IsIncomplete` when no independent error exists. The REPL uses this to wait for more lines ([section 17](#17-command-line-and-repl)). A missing closing quote is a syntax error, not a request for a multiline string.
+An incomplete block or bracket is distinguished from invalid input using `IsIncomplete` when no independent error exists. The REPL uses this to wait for more lines ([section 17](#17-command-line-and-repl)). A missing closing quote is a syntax error, not a request for a multiline string.
 
 ### 13.2 Understanding locations
 
@@ -1730,7 +1708,7 @@ The details are listed below. Keyword phrases in a detail always use their canon
 | Unexpected character | `Unexpected character {character}` | The character |
 | Unterminated string | `Missing closing quote for this string` | The opening quote |
 | Unknown escape | `Unknown escape '\{character}'` | The backslash |
-| Unterminated block comment | `Missing V.I. LENIN for the comment opened at line {line}` | `I AM THE WALRUS` |
+| Comment after code on its line | `REM only starts a comment at the beginning of a line` | `REM` |
 | Bracket never closed | `Missing '{closer}' for the '{opener}' opened at line {line}` | The opening bracket |
 | Mismatched closing bracket | `Expected '{closer}' to close the '{opener}' opened at line {line}, but found '{found}'` | The closing bracket |
 | Closing bracket with nothing open | `Found '{closer}' with no '{opener}' to close` | The closing bracket |
@@ -1769,7 +1747,7 @@ Two more syntax errors do not use the general message:
 **How syntax errors are reported**
 
 - Every bad statement is reported, in source order. After an error the rest of that line is skipped, and the body of a block with a bad first line still belongs to that block.
-- If the lexer found errors, only those are reported, except that an unclosed bracket or block comment is reported together with any parser errors before the end of the input.
+- If the lexer found errors, only those are reported, except that an unclosed bracket is reported together with any parser errors before the end of the input.
 - When several blocks are open at the end of the input, only the innermost is reported. A branch or catch that belongs to a block further out also ends the blocks inside it, which are then unterminated. A `WELP, THAT ABOUT DOES HER` on the last line is in its place, so only the missing terminator is reported.
 - Nesting past 256 levels stops parsing.
 
@@ -1815,17 +1793,16 @@ Error:
 1:43: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Unknown escape '\q')
 ```
 
-**A block comment that never closes**
+**A comment after code**
 
 ```dudelang
-I AM THE WALRUS
-This comment never ends.
+THIS WAS A VALUED pins IT REALLY TIED THE ROOM TOGETHER AS 10 REM a full rack
 ```
 
 Error:
 
 ```error
-1:1: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Missing V.I. LENIN for the comment opened at line 1)
+1:63: Smokey, this is not 'Nam. This is Dudelang. There are rules. (REM only starts a comment at the beginning of a line)
 ```
 
 **A bracket that never closes**
@@ -3226,15 +3203,15 @@ Running `dudelang` with no arguments starts a read-evaluate-print loop. It promp
 *Figure 5. How the REPL handles each line. Every path that does not end the session returns to the prompt.*
 
 - **State persists.** Every entry shares one global scope and one input stream, so variables, constants, and functions carry over. Declaring a name from an earlier entry again is the usual redeclaration error.
-- **Unfinished input waits.** An open block, bracket, or block comment is not an error yet: the prompt becomes `... > ` until the entry is complete. Keywords inside strings and comments do not count.
-- **Errors do not end the session.** A syntax or runtime error is written to standard error as `<repl>:line:column: message`, the entry is dropped, and the prompt returns. Side effects that finished before a runtime error stay. A mistake made while a block, bracket, or block comment is still open is reported on its own, without an error for the missing `SHUT THE FUCK UP DONNY`, closing bracket, or `V.I. LENIN`, because you hadn't finished typing.
+- **Unfinished input waits.** An open block or bracket is not an error yet: the prompt becomes `... > ` until the entry is complete. Keywords inside strings and comments do not count.
+- **Errors do not end the session.** A syntax or runtime error is written to standard error as `<repl>:line:column: message`, the entry is dropped, and the prompt returns. Side effects that finished before a runtime error stay. A mistake made while a block or bracket is still open is reported on its own, without an error for the missing `SHUT THE FUCK UP DONNY` or closing bracket, because you hadn't finished typing.
 - **A program that reads input reads the next line you type.**
 - **Blank lines** between entries are ignored.
 
 | Input | Behavior |
 | --- | --- |
 | `.exit` | Ends the session |
-| `WELP, THAT ABOUT DOES HER` | Ends the session, in any spelling the language accepts for the phrase (any case, with or without the comma, any spaces or tabs, a trailing comment), when nothing else is on the line. It also ends the session in the middle of an unfinished entry |
+| `WELP, THAT ABOUT DOES HER` | Ends the session, in any spelling the language accepts for the phrase (any case, with or without the comma, any spaces or tabs), when nothing else is on the line. It also ends the session in the middle of an unfinished entry |
 | `.cancel` | Discards an unfinished entry; existing state stays |
 | End of input (Ctrl+D, or Ctrl+Z on Windows) | Ends the session. An entry still unfinished is reported as an error, as at the end of a file |
 
@@ -3267,8 +3244,7 @@ Syntax templates use angle brackets for placeholders, which you must replace (do
 | --- | --- |
 | Begin program | `THIS STORY I'M ABOUT TO UNFOLD` |
 | End program | `WELP, THAT ABOUT DOES HER` |
-| Line comment | `DONNY: <comment>` |
-| Block comment | `I AM THE WALRUS ... V.I. LENIN` |
+| Comment (whole line) | `REM <comment>` |
 | Variable | `THIS WAS A VALUED <name> IT REALLY TIED THE ROOM TOGETHER AS <value>` |
 | Constant | `DRAWING A LINE IN THE SAND FOR <name> AS <value>` |
 | Reassign | `NEW SHIT HAS COME TO LIGHT FOR <name> IT'S <value>` |
@@ -3521,7 +3497,7 @@ This appendix collects habits that make Dudelang programs easier to read and les
 ### B.1 Layout
 
 - Indent the body of each block by four spaces, as the examples do. Indentation has no meaning to the language, but it shows the structure to the next reader.
-- Close every block with `SHUT THE FUCK UP DONNY` on a line of its own. A comment after the terminator needs a space before `DONNY:` ([section 3.3](#33-comments)).
+- Close every block with `SHUT THE FUCK UP DONNY` on a line of its own. Put a comment about the block on its own line, starting with `REM` ([section 3.3](#33-comments)).
 - Keep one statement on each line. Split a long list or argument list across lines, with a trailing comma on the last item.
 
 ### B.2 Names

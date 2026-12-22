@@ -32,9 +32,8 @@ public static class Messages
     /// <summary>The syntax error detail for an unknown escape in a string.</summary>
     public const string UnknownEscapeDetailTemplate = @"Unknown escape '\{character}'";
 
-    /// <summary>The syntax error detail for a block comment that never ends.</summary>
-    public const string UnterminatedCommentDetailTemplate =
-        "Missing V.I. LENIN for the comment opened at line {line}";
+    /// <summary>The syntax error detail for a comment marker with code before it on its line.</summary>
+    public const string CommentNotAtLineStartDetail = "REM only starts a comment at the beginning of a line";
 
     /// <summary>The syntax error detail for a bracket still open at the end of input.</summary>
     public const string UnclosedBracketDetailTemplate =
@@ -234,11 +233,9 @@ public static class Messages
     public static string UnknownEscape(string character) =>
         GeneralSyntaxError(Fill(UnknownEscapeDetailTemplate, ("character", character)));
 
-    /// <summary>The unterminated-block-comment error, located at the opener.</summary>
-    /// <param name="openerLine">The line the opener is on.</param>
+    /// <summary>The error for a comment marker with code before it on its line.</summary>
     /// <returns>The message text.</returns>
-    public static string UnterminatedComment(int openerLine) =>
-        GeneralSyntaxError(Fill(UnterminatedCommentDetailTemplate, ("line", Number(openerLine))));
+    public static string CommentNotAtLineStart() => GeneralSyntaxError(CommentNotAtLineStartDetail);
 
     /// <summary>The error for a bracket still open at the end of input, located at the opener.</summary>
     /// <param name="opener">The opening bracket.</param>

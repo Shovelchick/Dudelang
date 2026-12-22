@@ -54,6 +54,7 @@
 | 39 | When a REPL entry has a real syntax error while a block, bracket, or block comment is still open, the REPL reports only the real error, not the missing terminator, closing bracket, or `V.I. LENIN`. The end of input still reports them, as at the end of a file (owner decision in the Step 10B review, 2026-12-21). | §4 Detail 6 |
 | 40 | On Windows the CLI reads and writes redirected streams as UTF-8 and a console window as Unicode (UTF-16), so the em-dash in two messages and non-ASCII program text survive whatever the console's code page. The console's code page is never changed (owner decision in the Step 10B review, 2026-12-21). | §4 Detail 6 |
 | 41 | `SHUT THE FUCK UP DONNY: note` is not a comment: the phrase takes `DONNY` and the colon is an unexpected character. The rule stays, and the language reference warns about it (owner decision in the Step 10B review, 2026-12-21). | §3 Lexical |
+| 42 | 0.1.0.1 (owner decision, 2026-12-22): comments start with `REM` as the first thing on the line, apart from spaces and tabs. `DONNY:` and the `I AM THE WALRUS` … `V.I. LENIN` block comment are removed, which replaces the comment rules of rows 39 and 41. A `REM` after code is a syntax error, so `REM` cannot be a name. |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -93,10 +94,8 @@
 * **Statement separation:** Newlines end statements. A line ends with LF, CRLF, or a lone CR. Blank lines and leading/trailing horizontal whitespace are ignored. Only spaces and tabs are horizontal whitespace; any other space character, such as a non-breaking space (U+00A0), is an unexpected character. Assignment is a statement, not an expression, so assignments never nest.
 * **Line continuation inside brackets:** While the lexer is inside `(` … `)` or `[` … `]`, newlines are whitespace and produce no `Newline` token. The lexer keeps a **stack** of open brackets (type and position), not just a count. A closing bracket that doesn't match the innermost open one (`[1, 2)`) is a syntax error at the closer, and so is a closer with nothing open.
 * **Comments:**
-  * Single-line: `DONNY:` ignores everything until the end of the line. It can start wherever a token can start.
-  * Multi-line: `I AM THE WALRUS` … `V.I. LENIN` ignores everything between and including the delimiters. Block comments **do not nest**. An unterminated block comment is a syntax error.
-  * A phrase that ends in `DONNY` takes that word before a comment can, so `SHUT THE FUCK UP DONNY: note` leaves an unexpected `:`. Write `SHUT THE FUCK UP DONNY DONNY: note` instead.
-  * A comment always **ends a phrase**. Words on opposite sides of a comment are never joined into one keyword, so `KEEP ROLLING I AM THE WALRUS x V.I. LENIN WHILE FAR OUT` is not a `while` loop.
+  * A line whose first word is `REM` (any case, after optional spaces or tabs) is a comment. A longer comment is a block of such lines.
+  * `REM` anywhere else outside a string is a syntax error: there are no comments after code and no multi-line markers.
 * **Literals:**
   * Numbers: 64-bit floating-point (`double`). Both integers (`42`) and decimals (`3.14`) are allowed. They are parsed with `CultureInfo.InvariantCulture` (`.` is always the decimal separator). A decimal point needs a digit on both sides, so `.5` and `5.` are syntax errors. There is no exponent syntax in v0.1. A letter or underscore can't directly follow a number (`1e3`, `5PLUS 3`, and `12abc` are syntax errors). A literal too large to represent as a finite `double` is a syntax error. (Arithmetic may still produce `Infinity` at runtime.)
   * Strings: Double-quoted (see mixed delimiters above) with escape sequences `\n`, `\r`, `\t`, `\"`, `\“`, `\”`, `\\`. An unknown escape or an unterminated string is a syntax error. Strings cannot span lines.
@@ -318,8 +317,8 @@ Every diagnostic has a `SourceSpan` (`Line`, `Column`, `Length`, all 1-based exc
   | --- | --- | --- |
   | Unexpected character | `Unexpected character '@'`, or its code point if it is invisible (`Unexpected character U+00A0`) | The character |
   | Unterminated string | `Missing closing quote for this string` | The opening quote |
+  | Comment after code on its line | `REM only starts a comment at the beginning of a line` | `REM` |
   | Unknown escape | `Unknown escape '\q'` | The backslash |
-  | Unterminated block comment | `Missing V.I. LENIN for the comment opened at line {line}` | `I AM THE WALRUS` |
   | Bracket never closed | `Missing ']' for the '[' opened at line {line}` | The opening bracket |
   | Mismatched closing bracket | `Expected ']' to close the '[' opened at line {line}, but found ')'` | The closing bracket |
   | Closing bracket with nothing open | `Found ')' with no '(' to close` | The closing bracket |
@@ -425,7 +424,7 @@ There is no separate evaluation counter: bracket, prefix-operator, and block nes
 ```text
 THIS STORY I'M ABOUT TO UNFOLD
 
-DONNY: A function to run FizzBuzz Lebowski-style
+REM A function to run FizzBuzz Lebowski-style
 THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
     THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 1
 
@@ -561,7 +560,7 @@ docs/man/
 1. **Multi-word keyword lexing (`PhraseTable` + `Lexer`):**
    * Normalize curly quotes while matching, as described in §3.
    * Try phrase matching **only at the start of a word**: the previous character is the start of the line, whitespace, or punctuation that isn't part of an identifier.
-   * Check comments (`DONNY:` and `I AM THE WALRUS` … `V.I. LENIN`) **before** phrase matching.
+   * Check for a `REM` comment **before** phrase matching.
    * Sort all keywords in `PhraseTable` by **descending word count, then descending character length** (longest match first).
    * Match phrases **case-insensitively**, collapsing runs of spaces and tabs between words (never across newlines). Require a **word boundary** at the end of a phrase, so `IS` never matches the start of `ISLAND`.
    * Keep apostrophes and commas inside keyword phrases (`I'M`, `I'LL`, `IT'S`, `WHERE'S`, `LET'S`, `YOU'RE`, `WELP,`, `ALL RIGHT,`, `FUCK IT,`, `THIS IS NOT NAM,`). Commas inside phrases are **optional** when matching, following the one-comma rule in §3.

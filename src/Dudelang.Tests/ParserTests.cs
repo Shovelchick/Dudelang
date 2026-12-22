@@ -374,7 +374,7 @@ public class ParserTests
         const string source = """
             THIS STORY I'M ABOUT TO UNFOLD
 
-            DONNY: A function to run FizzBuzz Lebowski-style
+            REM A function to run FizzBuzz Lebowski-style
             THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
                 THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 1
 
@@ -431,11 +431,11 @@ public class ParserTests
 
     [Theory]
     [InlineData("")]
-    [InlineData("\n\nDONNY: nothing here\n")]
+    [InlineData("\n\nREM nothing here\n")]
     [InlineData(Start)]
     [InlineData(Finish)]
     [InlineData(Start + "\n" + Finish)]
-    [InlineData("\nDONNY: note\nI AM THE WALRUS\nV.I. LENIN\n" + Start + "\n\n" + Finish + "\n\nDONNY: note\n")]
+    [InlineData("\nREM note\nREM more\n" + Start + "\n\n" + Finish + "\n\nREM note\n")]
     public void Bookends_AreOptionalAndLeaveNoNode(string source)
     {
         Assert.Equal("(program)", Ast(source));
@@ -675,11 +675,7 @@ public class ParserTests
     [InlineData(Print + "[1, 2")]
     [InlineData(Function + "f(a,")]
     [InlineData(If + "x\nf([")]
-    [InlineData("f()\nI AM THE WALRUS")]
-    [InlineData("x I AM THE WALRUS")]
-    [InlineData(If + "I AM THE WALRUS x")]
-    [InlineData(If + "x I AM THE WALRUS\n" + End)]
-    public void IsIncomplete_WhenABracketOrCommentIsOpen(string source)
+    public void IsIncomplete_WhenABracketIsOpen(string source)
     {
         var result = Parser.Parse(source);
 
@@ -695,7 +691,7 @@ public class ParserTests
     [InlineData("f(1 2")]
     [InlineData("f(,")]
     [InlineData(Function + "f(a, a")]
-    [InlineData("OVER THE LINE I AM THE WALRUS")]
+    [InlineData("OVER THE LINE REM no")]
     [InlineData(If + "x\nOVER THE LINE")]
     [InlineData(If + "x\n" + Finish)]
     [InlineData(If + "x\nf() @")]
@@ -896,7 +892,7 @@ public class ParserTests
         string[] pieces =
         [
             .. PhraseTable.Keywords.Select(keyword => keyword.Phrase.Text),
-            "\n", "\n", "\n", "\n", "\n", "(", ")", "[", "]", ",", "x", "f(1)", "1", "\"s\"", "I AM THE WALRUS", "V.I. LENIN",
+            "\n", "\n", "\n", "\n", "\n", "(", ")", "[", "]", ",", "x", "f(1)", "1", "\"s\"", "REM",
         ];
 
         for (var i = 0; i < 20_000; i++)

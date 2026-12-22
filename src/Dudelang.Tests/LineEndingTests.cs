@@ -15,11 +15,11 @@ public sealed class LineEndingTests : IDisposable
     private static readonly string[] ProgramLines =
     [
         "THIS STORY I\u2019M ABOUT TO UNFOLD",
-        "DONNY: a comment",
+        "REM a comment",
         "THIS WAS A VALUED greeting IT REALLY TIED THE ROOM TOGETHER AS \u201CEl Duderino \u00E9 \U0001F3B3\u201D",
-        "I AM THE WALRUS",
-        "a block comment",
-        "V.I. LENIN",
+        "REM a block",
+        "  rem of comments",
+        "REM",
         "AM I WRONG THAT STRANDS(greeting) IS 16",
         "    I\u2019LL TELL YOU WHAT I\u2019M BLATHERING ABOUT greeting",
         "SHUT THE FUCK UP DONNY",
@@ -78,7 +78,7 @@ public sealed class LineEndingTests : IDisposable
     [MemberData(nameof(Encodings))]
     public void SyntaxErrors_HaveTheSameLocations(string newline, bool byteOrderMark)
     {
-        var file = Write(newline, byteOrderMark, ["DONNY: first", "", Print + "1 PLUS", Print + "\u201Cunfinished"]);
+        var file = Write(newline, byteOrderMark, ["REM first", "", Print + "1 PLUS", Print + "\u201Cunfinished"]);
 
         var (code, _, error) = Invoke("run", file);
 

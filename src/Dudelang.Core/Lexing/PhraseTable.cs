@@ -69,7 +69,7 @@ public sealed class Phrase
             }
         }
 
-        // IS must not match the start of ISLAND. "DONNY:" already ends in punctuation, so anything may follow it.
+        // IS must not match the start of ISLAND.
         if (current < text.Length && PhraseTable.IsWordCharacter(text[current - 1]) && PhraseTable.IsWordCharacter(text[current]))
         {
             return false;
@@ -96,7 +96,7 @@ public sealed class Phrase
 public sealed record Keyword(Phrase Phrase, TokenType Type);
 
 /// <summary>
-/// Every keyword phrase in the language, longest first, plus the comment markers. A new phrase must not
+/// Every keyword phrase in the language, longest first, plus the comment marker. A new phrase must not
 /// begin with a keyword that can come directly before it in valid code (plan §7).
 /// </summary>
 public static class PhraseTable
@@ -165,13 +165,7 @@ public static class PhraseTable
         Keywords.ToDictionary(keyword => keyword.Type, keyword => keyword.Phrase.Text);
 
     /// <summary>Starts a comment that runs to the end of the line.</summary>
-    public static Phrase LineComment { get; } = new("DONNY:");
-
-    /// <summary>Starts a block comment.</summary>
-    public static Phrase BlockCommentStart { get; } = new("I AM THE WALRUS");
-
-    /// <summary>Ends a block comment.</summary>
-    public static Phrase BlockCommentEnd { get; } = new("V.I. LENIN");
+    public static Phrase LineComment { get; } = new("REM");
 
     /// <summary>The canonical spelling of a keyword, for error messages.</summary>
     internal static string SpellingOf(TokenType keyword) => Spellings[keyword];

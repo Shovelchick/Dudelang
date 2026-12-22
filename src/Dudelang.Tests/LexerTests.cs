@@ -336,52 +336,31 @@ public class LexerTests
     // ------------------------------------------------------------------ comments
 
     [Theory]
-    [InlineData("x DONNY: IS y \" [ I AM THE WALRUS", "x")]
-    [InlineData("donny:no space needed", "")]
-    [InlineData("a DONNY: one\nb", "a <Newline> b")]
-    [InlineData("SHUT THE FUCK UP DONNY DONNY: end", "<BlockEnd>")]
-    [InlineData("f(DONNY: first\n1)", "f <LeftParen> <NumberLiteral> <RightParen>")]
-    public void LineComment_RunsToTheEndOfTheLine(string source, string expected)
+    [InlineData("REM IS y \" [ anything", "")]
+    [InlineData("a\nREM one\nREM two\nb", "a <Newline> b")]
+    [InlineData("a\n \t rem\nb", "a <Newline> b")]
+    [InlineData("\uFEFFREM after a byte order mark\nx", "x")]
+    [InlineData("f(\nREM first\n1)", "f <LeftParen> <NumberLiteral> <RightParen>")]
+    [InlineData("REMARK REM_2 xrem", "REMARK REM_2 xrem")]
+    public void LineComment_TakesTheWholeLine(string source, string expected)
     {
         Assert.Equal(expected, Outline(source));
     }
 
     [Theory]
-    [InlineData("a I AM THE WALRUS IS \" [ DONNY: V.I. LENIN b", "a b")]
-    [InlineData("a i am  the walrus x\r\ny\nv.i. \t lenin b", "a b")]
-    [InlineData("a I AM THE WALRUS V.I. LENIN b", "a b")]
-    [InlineData("I AM THE WALRUS I AM THE WALRUS V.I. LENIN x", "x")]
-    [InlineData("I AM THE WALRUS V.I. LENINGRAD V.I.\nLENIN xV.I. LENIN V.I. LENIN x", "x")]
-    [InlineData("I AM THE WALRUSES", "I AM THE WALRUSES")]
-    public void BlockComment_IsIgnored(string source, string expected)
+    [InlineData("x REM note", 3)]
+    [InlineData("SHUT THE FUCK UP DONNY REM end", 24)]
+    [InlineData("[1, REM 2]", 5)]
+    public void LineComment_AfterCode_IsAnError(string source, int column)
     {
-        Assert.Equal(expected, Outline(source));
-    }
-
-    [Theory]
-    [InlineData("KEEP ROLLING I AM THE WALRUS x V.I. LENIN WHILE FAR OUT", "KEEP ROLLING WHILE <True>")]
-    [InlineData("x IS I AM THE WALRUS V.I. LENIN NOT y", "x <Equal> <Not> y")]
-    [InlineData("ALL RIGHT I AM THE WALRUS , V.I. LENIN PLAN B", "ALL RIGHT PLAN B")]
-    [InlineData("NEXT DONNY: x\nFRAME", "NEXT <Newline> FRAME")]
-    public void Comment_EndsAPhrase(string source, string expected)
-    {
-        Assert.Equal(expected, Outline(source));
+        AssertOnlyError(source, "REM only starts a comment at the beginning of a line", 1, column, 3);
     }
 
     [Fact]
     public void CommentMarkers_InsideStrings_AreText()
     {
-        Assert.Equal("DONNY: I AM THE WALRUS", StringValue("\"DONNY: I AM THE WALRUS\""));
+        Assert.Equal("REM not a comment", StringValue("\"REM not a comment\""));
         Assert.Equal("IS NOT", StringValue("\"IS NOT\""));
-    }
-
-    [Fact]
-    public void UnterminatedBlockComment_IsIncompleteAndReportedAtItsOpener()
-    {
-        var result = AssertOnlyError(
-            "x\n  I AM  THE WALRUS\nmore [", "Missing V.I. LENIN for the comment opened at line 2", 2, 3, 16);
-
-        Assert.True(result.IsIncomplete);
     }
 
     // ------------------------------------------------------------------- strings
@@ -545,7 +524,7 @@ public class LexerTests
     [InlineData("12abc", "abc", 3)]
     [InlineData("0x1F", "x1F", 2)]
     [InlineData("1.5_0", "_0", 4)]
-    [InlineData("5DONNY: hi", "DONNY", 2)]
+    [InlineData("5REM hi", "REM", 2)]
     public void Number_TouchingAWord_IsAnError(string source, string word, int column)
     {
         var error = Lexer.Tokenize(source).Errors[0];
@@ -632,7 +611,7 @@ public class LexerTests
     [InlineData("", "")]
     [InlineData("\n \t\n\r\n", "")]
     [InlineData("\n\n  a  \n\n\t\n  b\n\n", "a <Newline> b <Newline>")]
-    [InlineData("DONNY: one\n\nI AM THE WALRUS\n\nV.I. LENIN\na", "a")]
+    [InlineData("REM one\n\nREM two\n\na", "a")]
     public void BlankAndCommentOnlyLines_AreIgnored(string source, string expected)
     {
         Assert.Equal(expected, Outline(source));
@@ -685,19 +664,10 @@ public class LexerTests
     [InlineData("x\n f(1,\n\n", "Missing ')' for the '(' opened at line 2", 2, 3)]
     [InlineData("f([1]", "Missing ')' for the '(' opened at line 1", 1, 2)]
     [InlineData("f([1", "Missing ']' for the '[' opened at line 1", 1, 3)]
-    [InlineData("[ DONNY: ]", "Missing ']' for the '[' opened at line 1", 1, 1)]
+    [InlineData("[\nREM ]", "Missing ']' for the '[' opened at line 1", 1, 1)]
     public void OpenBracket_AtTheEnd_IsIncompleteAndReportedAtItsOpener(string source, string detail, int line, int column)
     {
         var result = AssertOnlyError(source, detail, line, column, 1);
-
-        Assert.True(result.IsIncomplete);
-    }
-
-    [Fact]
-    public void OpenCommentInsideOpenBracket_IsIncomplete()
-    {
-        var result = AssertOnlyError(
-            "[1, I AM THE WALRUS", "Missing V.I. LENIN for the comment opened at line 1", 1, 5, 15);
 
         Assert.True(result.IsIncomplete);
     }
@@ -706,7 +676,7 @@ public class LexerTests
     [InlineData("@ [1")]
     [InlineData("[1, 2) [")]
     [InlineData("[\"abc")]
-    [InlineData("1e3 I AM THE WALRUS")]
+    [InlineData("[1 REM ]")]
     public void IsIncomplete_IsFalse_WhenSomethingElseIsWrong(string source)
     {
         var result = Lexer.Tokenize(source);
@@ -718,8 +688,7 @@ public class LexerTests
     [Theory]
     [InlineData("")]
     [InlineData("KEEP ROLLING WHILE FAR OUT\n")]
-    [InlineData("\"[\" DONNY: [ I AM THE WALRUS")]
-    [InlineData("I AM THE WALRUS [ V.I. LENIN")]
+    [InlineData("\"[\"\nREM [")]
     public void IsIncomplete_IsFalse_WhenNothingIsOpen(string source)
     {
         Assert.Empty(Lexer.Tokenize(source).Errors);
@@ -733,10 +702,12 @@ public class LexerTests
     {
         const string source =
             "THIS WAS A VALUED x  IT REALLY TIED THE ROOM TOGETHER AS\t[1,\r\n" +
-            "  \"two\"] DONNY: note\r\n" +
+            "  \"two\"]\r\n" +
+            "REM note\r\n" +
             "\r\n" +
-            "\tx IS I AM THE WALRUS a\n" +
-            "b V.I. LENIN 3.5";
+            "\tx IS\n" +
+            "  rem another\n" +
+            "3.5";
 
         Assert.Equal(
             [
@@ -748,11 +719,12 @@ public class LexerTests
                 (TokenType.Comma, new SourceSpan(1, 60, 1)),
                 (TokenType.StringLiteral, new SourceSpan(2, 3, 5)),
                 (TokenType.RightBracket, new SourceSpan(2, 8, 1)),
-                (TokenType.Newline, new SourceSpan(2, 21, 2)),
-                (TokenType.Identifier, new SourceSpan(4, 2, 1)),
-                (TokenType.Equal, new SourceSpan(4, 4, 2)),
-                (TokenType.NumberLiteral, new SourceSpan(5, 14, 3)),
-                (TokenType.EndOfInput, new SourceSpan(5, 17, 0)),
+                (TokenType.Newline, new SourceSpan(2, 9, 2)),
+                (TokenType.Identifier, new SourceSpan(5, 2, 1)),
+                (TokenType.Equal, new SourceSpan(5, 4, 2)),
+                (TokenType.Newline, new SourceSpan(5, 6, 1)),
+                (TokenType.NumberLiteral, new SourceSpan(7, 1, 3)),
+                (TokenType.EndOfInput, new SourceSpan(7, 4, 0)),
             ],
             Lexer.Tokenize(source).Tokens.Select(token => (token.Type, token.Span)));
     }
@@ -777,7 +749,7 @@ public class LexerTests
         const string source = """
             THIS STORY I'M ABOUT TO UNFOLD
 
-            DONNY: A function to run FizzBuzz Lebowski-style
+            REM A function to run FizzBuzz Lebowski-style
             THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
                 THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 1
 
