@@ -363,8 +363,8 @@ public sealed partial class LanguageReferenceTests
     public void ReservedWordsSection_ListsExactlyTheSingleWordKeywords()
     {
         var manual = ManualText;
-        var start = manual.IndexOf("### 3.5 Reserved words", StringComparison.Ordinal);
-        Assert.True(start >= 0, "The manual has no '### 3.5 Reserved words' section.");
+        var start = manual.IndexOf("### 3.6 Reserved words", StringComparison.Ordinal);
+        Assert.True(start >= 0, "The manual has no '### 3.6 Reserved words' section.");
 
         var end = manual.IndexOf("\n#", start + 1, StringComparison.Ordinal);
         var section = manual[start..(end < 0 ? manual.Length : end)];

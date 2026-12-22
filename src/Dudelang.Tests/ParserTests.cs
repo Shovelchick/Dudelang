@@ -427,6 +427,32 @@ public class ParserTests
         Assert.Equal("(program\n  (var x 1)\n  (var x 1))", Ast(Lines(declaration, declaration)));
     }
 
+    // Every line that can start a statement, a branch, a terminator or a bookend takes the prefix.
+    [Fact]
+    public void StatementPrefix_ChangesNothing_OnAnyLine()
+    {
+        string[] lines =
+        [
+            Start,
+            "MARK x AS 1",
+            If + "x",
+            "f()",
+            "HAS IT EVER OCCURRED TO YOU MAN THAT x",
+            "x(1)",
+            "ALL RIGHT, PLAN B",
+            "SLIP 1 UNDER MY x",
+            End,
+            Try,
+            "YOU'RE ENTERING A WORLD OF PAIN x",
+            Catch + "e",
+            "(f)()",
+            End,
+            Finish,
+        ];
+
+        Assert.Equal(Ast(string.Join('\n', lines)), Ast(string.Join('\n', lines.Select(line => "DUDE, " + line))));
+    }
+
     // ------------------------------------------------------------------ bookends
 
     [Theory]

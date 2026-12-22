@@ -265,7 +265,7 @@ Keywords are case-insensitive; identifiers are case-sensitive. An identifier beg
 
 Examples of valid names: `score`, `Score`, `player_2`, `_total`, `true`. The last is a name, not a Boolean literal.
 
-Examples of invalid names: `2player`, `player-score`, `café`, and a reserved single-word keyword such as `PLUS` ([section 3.5](#35-reserved-words)).
+Examples of invalid names: `2player`, `player-score`, `café`, and a reserved single-word keyword such as `PLUS` ([section 3.6](#36-reserved-words)).
 
 ```dudelang
 MARK score AS 10
@@ -334,7 +334,27 @@ Error:
 
 `REM` is therefore not available as a name. It is matched as a whole word, so `REMARK` and `rem_2` are ordinary names. Inside a quoted string it is just text.
 
-### 3.4 Multiline formatting
+### 3.4 The optional `DUDE,`
+
+Any line that starts a statement may open with `DUDE,`. It changes nothing. That includes the lines that continue or close a block, such as `ALL RIGHT, PLAN B` and `SHUT THE FUCK UP DONNY`, and the program bookends.
+
+```dudelang
+DUDE, MARK pins AS [10]
+DUDE, SLIP 7 UNDER MY pins
+AM I WRONG THAT pins[0] IS 10
+    dude, I'LL TELL YOU WHAT I'M BLATHERING ABOUT pins
+DUDE, SHUT THE FUCK UP DONNY
+```
+
+Output:
+
+```output
+[10, 7]
+```
+
+The comma is required, so `DUDE` on its own is still an ordinary name. `DUDE,` is only dropped at the start of a line, outside brackets, and with something after it on the same line.
+
+### 3.5 Multiline formatting
 
 ```dudelang
 MARK scores AS [
@@ -356,7 +376,7 @@ Expected output:
 
 Trailing commas are allowed in lists, argument lists, and parameter lists. An expression cannot simply continue onto a new line after an operator outside brackets. Even inside brackets, a multi-word keyword itself must stay on one line.
 
-### 3.5 Reserved words
+### 3.6 Reserved words
 
 These single words are keywords in every letter case, so none of them can be a name. Multi-word phrases are recognized as units, and the individual words inside them are **not** reserved: `far`, `out`, and `DUDE` are fine names. `IT'S` cannot be a name either, because of its apostrophe.
 
@@ -3246,6 +3266,7 @@ Syntax templates use angle brackets for placeholders, which you must replace (do
 | Begin program | `THIS STORY I'M ABOUT TO UNFOLD` |
 | End program | `WELP, THAT ABOUT DOES HER` |
 | Comment (whole line) | `REM <comment>` |
+| Optional statement prefix | `DUDE, <statement>` |
 | Variable | `MARK <name> AS <value>` |
 | Constant | `DRAWING A LINE IN THE SAND FOR <name> AS <value>` |
 | Reassign | `NEW SHIT HAS COME TO LIGHT FOR <name> IT'S <value>` |
@@ -3272,7 +3293,7 @@ Syntax templates use angle brackets for placeholders, which you must replace (do
 | Catch | `THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS <name>` |
 | Throw | `YOU'RE ENTERING A WORLD OF PAIN <value>` |
 
-The complete operator aliases and their precedence are in [section 6](#6-expressions-and-operators). The reserved single words are `AS`, `BUMMER`, `IN`, `IS`, `MARK`, `MINUS`, `MODULO`, `NOSSING`, `NOT`, `PLUS`, `SLIP`, and `TIMES` ([section 3.5](#35-reserved-words)). Multi-word phrases are recognized as units; individual component words are not reserved.
+The complete operator aliases and their precedence are in [section 6](#6-expressions-and-operators). The reserved single words are `AS`, `BUMMER`, `IN`, `IS`, `MARK`, `MINUS`, `MODULO`, `NOSSING`, `NOT`, `PLUS`, `SLIP`, and `TIMES` ([section 3.6](#36-reserved-words)). Multi-word phrases are recognized as units; individual component words are not reserved.
 
 ## 19. Syntax grammar
 
@@ -3346,6 +3367,7 @@ Additional grammar constraints:
 - `prefixedExpression` is a full `expression` whose first token is `IT'S YOUR ROLL`; this models the merged reassignment separator. It can include further postfix and binary operators.
 - Program bookends must occur on separate statement lines, at the beginning and end respectively; the start bookend may also be the entire program, and a final bookend may be followed by a newline.
 - `callStmt` must have a call as its outermost AST node. Extra grouping parentheses are allowed.
+- A line outside brackets may begin with `DUDE,` ([section 3.4](#34-the-optional-dude)). The lexer drops it, so the grammar above does not mention it.
 - Break and continue must occur in a loop body belonging to the current function or top-level program; returns must occur within a function.
 - Function parameters must have unique names.
 - Only an identifier with at most one index may be assigned to; reads may have chained indexes.
@@ -3435,7 +3457,7 @@ This manual describes the repository after Step 10B of the implementation plan, 
 - Every `dudelang` code block runs. It must be followed by up to three blocks, in this order: `input` (the lines the program reads), `output` (what it prints), and `error` (the diagnostics, one `line:column: message` per line). At least one must follow. Anything printed before a runtime error belongs in `output`.
 - Every message template in `Messages.cs` must appear here word for word.
 - Every keyword phrase in the phrase table must appear here in its canonical spelling, and every token kind and every operator, in both its phrase and its symbol spelling, must be used by a runnable snippet.
-- The reserved-words table in [section 3.5](#35-reserved-words) must list exactly the single-word keywords.
+- The reserved-words table in [section 3.6](#36-reserved-words) must list exactly the single-word keywords.
 - The limits table, the usage line, the exit-code table, the REPL session, the `--tokens` and `--ast` output, and the AST example must match what the code produces.
 - Every link to a heading in this file must point at a heading that exists.
 
@@ -3476,7 +3498,7 @@ Each term is defined as this book uses it. The last column points to the section
 | Limit | A fixed bound, such as the call depth or the string length | [16](#16-limits-and-responsible-execution) |
 | List | An ordered, mutable collection that can hold any values | [8.1](#81-create-and-read-lists) |
 | Parser | The stage that checks syntax and builds the tree | [2](#how-programs-execute) |
-| Reserved word | A single-word keyword that cannot be used as a name | [3.5](#35-reserved-words) |
+| Reserved word | A single-word keyword that cannot be used as a name | [3.6](#36-reserved-words) |
 | REPL | The interactive read-evaluate-print loop | [17.5](#175-the-repl) |
 | Runtime error | An error raised while a valid program runs | [13.4](#134-runtime-errors) |
 | Scope | The set of names visible at a point in the program | [5.3](#53-lexical-scope-and-shadowing) |

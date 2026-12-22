@@ -166,6 +166,9 @@ public static class PhraseTable
     /// <summary>Starts a comment that runs to the end of the line.</summary>
     public static Phrase LineComment { get; } = new("REM");
 
+    /// <summary>The word that, with a comma, may open any line that starts a statement. It is not a keyword.</summary>
+    internal const string StatementPrefix = "DUDE";
+
     /// <summary>The canonical spelling of a keyword, for error messages.</summary>
     internal static string SpellingOf(TokenType keyword) => Spellings[keyword];
 

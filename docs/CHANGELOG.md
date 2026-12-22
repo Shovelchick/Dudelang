@@ -17,6 +17,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Any line that starts a statement can optionally open with `DUDE,`.
+
 ### Changed
 
 - **Breaking:** comments now start with `REM` instead of `DONNY:`, and `REM` must be the first thing on its line. A comment after code is a syntax error.

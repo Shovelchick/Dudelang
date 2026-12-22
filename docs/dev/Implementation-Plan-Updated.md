@@ -57,6 +57,7 @@
 | 42 | 0.1.0.1 (owner decision, 2026-12-22): comments start with `REM` as the first thing on the line, apart from spaces and tabs. `DONNY:` and the `I AM THE WALRUS` … `V.I. LENIN` block comment are removed, which replaces the comment rules of rows 39 and 41. A `REM` after code is a syntax error, so `REM` cannot be a name. |
 | 43 | 0.1.0.1 (owner decision, 2026-12-22): a variable is declared with `MARK <name> AS <value>`, which replaces `THIS WAS A VALUED … IT REALLY TIED THE ROOM TOGETHER AS`. The old phrases are removed, and `MARK` is a reserved word. | §3 Lexical, Grammar |
 | 44 | 0.1.0.1 (owner decision, 2026-12-22): append is written `SLIP <value> UNDER MY <name>`, replacing `UNDER MY DOOR`. | §3 Grammar |
+| 45 | 0.1.0.1 (owner decision, 2026-12-22): any line that starts a statement may open with an optional `DUDE,`, which changes nothing. The comma is required, so `DUDE` stays a valid name. | §3 Lexical |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -98,6 +99,7 @@
 * **Comments:**
   * A line whose first word is `REM` (any case, after optional spaces or tabs) is a comment. A longer comment is a block of such lines.
   * `REM` anywhere else outside a string is a syntax error: there are no comments after code and no multi-line markers.
+* **Statement prefix:** `DUDE,` (any case) at the start of a line, outside brackets and followed by something on the line, is dropped by the lexer. That covers statements, branch and catch lines, terminators, and bookends.
 * **Literals:**
   * Numbers: 64-bit floating-point (`double`). Both integers (`42`) and decimals (`3.14`) are allowed. They are parsed with `CultureInfo.InvariantCulture` (`.` is always the decimal separator). A decimal point needs a digit on both sides, so `.5` and `5.` are syntax errors. There is no exponent syntax in v0.1. A letter or underscore can't directly follow a number (`1e3`, `5PLUS 3`, and `12abc` are syntax errors). A literal too large to represent as a finite `double` is a syntax error. (Arithmetic may still produce `Infinity` at runtime.)
   * Strings: Double-quoted (see mixed delimiters above) with escape sequences `\n`, `\r`, `\t`, `\"`, `\“`, `\”`, `\\`. An unknown escape or an unterminated string is a syntax error. Strings cannot span lines.

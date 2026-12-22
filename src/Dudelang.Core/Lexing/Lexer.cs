@@ -96,6 +96,10 @@ public sealed class Lexer
         {
             LexComment(markerLength);
         }
+        else if (TryStatementPrefix(out var prefixLength))
+        {
+            _position += prefixLength;
+        }
         else if (IsIdentifierStart(c))
         {
             // Words are always consumed whole, so this is always the start of one.
@@ -128,7 +132,46 @@ public sealed class Lexer
         }
     }
 
-    // Only spaces and tabs may come before a comment on its line.
+    // "DUDE," may open a line and means nothing. It needs its comma, so DUDE stays usable as a name, and it
+    // needs something after it. Inside brackets a line doesn't start a statement, so there it is a name.
+    private bool TryStatementPrefix(out int length)
+    {
+        length = 0;
+        var word = PhraseTable.StatementPrefix;
+        if (_openBrackets.Count > 0
+            || !IsAtLineStart()
+            || string.Compare(_source, _position, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) != 0)
+        {
+            return false;
+        }
+
+        var comma = SkipSpacesAndTabs(_position + word.Length);
+        if (comma >= _source.Length || _source[comma] != ',')
+        {
+            return false;
+        }
+
+        var next = SkipSpacesAndTabs(comma + 1);
+        if (next >= _source.Length || IsLineBreak(_source[next]))
+        {
+            return false;
+        }
+
+        length = comma + 1 - _position;
+        return true;
+    }
+
+    private int SkipSpacesAndTabs(int position)
+    {
+        while (position < _source.Length && _source[position] is ' ' or '\t')
+        {
+            position++;
+        }
+
+        return position;
+    }
+
+    // Only spaces and tabs may come before a comment or a statement prefix on its line.
     private bool IsAtLineStart() => _source.AsSpan(_lineStart, _position - _lineStart).IndexOfAnyExcept(' ', '\t') < 0;
 
     // A REM after code is not a comment. The rest of the line is skipped so that one mistake gives one error.

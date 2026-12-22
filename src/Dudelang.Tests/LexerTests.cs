@@ -347,6 +347,23 @@ public class LexerTests
     }
 
     [Theory]
+    [InlineData("DUDE, x", "x")]
+    [InlineData("  dude ,x\nDude,\ty", "x <Newline> y")]
+    [InlineData("\uFEFFDUDE, x", "x")]
+    [InlineData("DUDE, SLIP 1 UNDER MY x", "<Append> <NumberLiteral> <AppendTarget> x")]
+    [InlineData("DUDE x", "DUDE x")]
+    [InlineData("DUDE(1)", "DUDE <LeftParen> <NumberLiteral> <RightParen>")]
+    [InlineData("x DUDE, y", "x DUDE <Comma> y")]
+    [InlineData("DUDE,", "DUDE <Comma>")]
+    [InlineData("DUDES, x", "DUDES <Comma> x")]
+    [InlineData("DUDE, DUDE, x", "DUDE <Comma> x")]
+    [InlineData("f(\nDUDE, 1)", "f <LeftParen> DUDE <Comma> <NumberLiteral> <RightParen>")]
+    public void StatementPrefix_IsDroppedOnlyAtTheStartOfAStatement(string source, string expected)
+    {
+        Assert.Equal(expected, Outline(source));
+    }
+
+    [Theory]
     [InlineData("x REM note", 3)]
     [InlineData("SHUT THE FUCK UP DONNY REM end", 24)]
     [InlineData("[1, REM 2]", 5)]

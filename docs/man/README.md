@@ -33,7 +33,7 @@ The language reference is one book in one file. It opens with a preface, runs th
 | Run your first program | [2. Getting started](LANGUAGE-REFERENCE.md#2-getting-started) |
 | Learn the syntax | [3. Source files and syntax](LANGUAGE-REFERENCE.md#3-source-files-and-syntax) and [5. Variables, constants, and scope](LANGUAGE-REFERENCE.md#5-variables-constants-and-scope) |
 | See every operator and its precedence | [6. Expressions and operators](LANGUAGE-REFERENCE.md#6-expressions-and-operators) |
-| Look up a keyword you cannot use as a name | [3.5 Reserved words](LANGUAGE-REFERENCE.md#35-reserved-words) |
+| Look up a keyword you cannot use as a name | [3.6 Reserved words](LANGUAGE-REFERENCE.md#36-reserved-words) |
 | Handle errors in a program | [13.6 Try, catch, and throw](LANGUAGE-REFERENCE.md#136-try-catch-and-throw) |
 | Understand an error message | [13. Diagnostics and error handling](LANGUAGE-REFERENCE.md#13-diagnostics-and-error-handling) |
 | Use the command line or the REPL | [17. Command line and REPL](LANGUAGE-REFERENCE.md#17-command-line-and-repl) |
