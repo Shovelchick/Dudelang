@@ -181,7 +181,7 @@ public class ParserTests
     // ----------------------------------------------------------------- statements
 
     [Theory]
-    [InlineData("THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 1", "(var x 1)")]
+    [InlineData("MARK x AS 1", "(var x 1)")]
     [InlineData("DRAWING A LINE IN THE SAND FOR x AS 1", "(const x 1)")]
     [InlineData(Assign + "x IT'S 2", "(assign x 2)")]
     [InlineData(Assign + "x[i PLUS 1] IT'S 2", "(assign-index x (+ i 1) 2)")]
@@ -376,7 +376,7 @@ public class ParserTests
 
             REM A function to run FizzBuzz Lebowski-style
             THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
-                THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 1
+                MARK n AS 1
 
                 KEEP ROLLING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
                     AM I WRONG THAT (n MODULO 15) IS 0
@@ -422,7 +422,7 @@ public class ParserTests
     [Fact]
     public void Redeclaration_IsNotASyntaxError()
     {
-        const string declaration = "THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 1";
+        const string declaration = "MARK x AS 1";
 
         Assert.Equal("(program\n  (var x 1)\n  (var x 1))", Ast(Lines(declaration, declaration)));
     }
@@ -526,9 +526,9 @@ public class ParserTests
         AssertError("f([1 2])", "Expected ',' or ']', but found '2'", 1, 6, 1);
         AssertError("f([1,,])", "Expected a value, but found ','", 1, 6, 1);
         AssertError(Print + "OUR MOST MODESTLY PRICED RECEPTACLE 1", "Expected '[', but found '1'", 1, 77, 1);
-        AssertError("THIS WAS A VALUED 1", "Expected a name, but found '1'", 1, 19, 1);
-        AssertError("THIS WAS A VALUED in", "Expected a name, but found 'IN'", 1, 19, 2);
-        AssertError("THIS WAS A VALUED x AS 1", "Expected 'IT REALLY TIED THE ROOM TOGETHER AS', but found 'AS'", 1, 21, 2);
+        AssertError("MARK 1", "Expected a name, but found '1'", 1, 6, 1);
+        AssertError("MARK in", "Expected a name, but found 'IN'", 1, 6, 2);
+        AssertError("MARK x 1", "Expected 'AS', but found '1'", 1, 8, 1);
         AssertError("DRAWING A LINE IN THE SAND FOR x 1", "Expected 'AS', but found '1'", 1, 34, 1);
         AssertError(Assign + "x 1", "Expected 'IT'S', but found '1'", 1, 34, 1);
         AssertError("SLIP 1", "Expected 'UNDER MY DOOR', but found the end of the input", 1, 7, 0);

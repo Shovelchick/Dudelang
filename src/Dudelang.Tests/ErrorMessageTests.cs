@@ -12,14 +12,14 @@ public class ErrorMessageTests
     private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
     private const string End = "SHUT THE FUCK UP DONNY";
 
-    private static string Var(string name, string value) => $"THIS WAS A VALUED {name} IT REALLY TIED THE ROOM TOGETHER AS {value}\n";
+    private static string Var(string name, string value) => $"MARK {name} AS {value}\n";
 
     /// <summary>The program, its message, and the line and column of the error.</summary>
     public static TheoryData<string, string, int, int> RuntimeErrors => new()
     {
         // Names
         { Print + "rug", "Were you listening to the Dude's story, Donny? 'rug' has no frame of reference.", 1, 41 },
-        { Var("x", "1") + Var("x", "2"), "That's just, like, your opinion, man. 'x' is already declared in this scope.", 2, 19 },
+        { Var("x", "1") + Var("x", "2"), "That's just, like, your opinion, man. 'x' is already declared in this scope.", 2, 6 },
         {
             "DRAWING A LINE IN THE SAND FOR x AS 1\nNEW SHIT HAS COME TO LIGHT FOR x IT'S 2",
             "Across this line you do not cross, Dude! 'x' was drawn in the sand.",

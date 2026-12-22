@@ -47,10 +47,10 @@ public sealed class RandomizedSpellingTests
     // Uses every keyword phrase and every operator at least once, in both spellings where there are two.
     private const string EveryPhrase = """
         THIS STORY I'M ABOUT TO UNFOLD
-        THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 0
+        MARK n AS 0
         DRAWING A LINE IN THE SAND FOR limit AS 5
-        THIS WAS A VALUED items IT REALLY TIED THE ROOM TOGETHER AS OUR MOST MODESTLY PRICED RECEPTACLE [1, 2.5, "three", FAR OUT, NOSSING,]
-        THIS WAS A VALUED name IT REALLY TIED THE ROOM TOGETHER AS WHERE'S THE FUCKING MONEY LEBOWSKI
+        MARK items AS OUR MOST MODESTLY PRICED RECEPTACLE [1, 2.5, "three", FAR OUT, NOSSING,]
+        MARK name AS WHERE'S THE FUCKING MONEY LEBOWSKI
         THIS IS WHAT HAPPENS WHEN YOU adder(by,)
             THIS IS WHAT HAPPENS WHEN YOU add(x)
                 THROWING ROCKS TONIGHT x PLUS by
@@ -61,7 +61,7 @@ public sealed class RandomizedSpellingTests
             I'LL TELL YOU WHAT I'M BLATHERING ABOUT text + "!"
             FUCK IT, LET'S GO BOWLING
         SHUT THE FUCK UP DONNY
-        THIS WAS A VALUED plus2 IT REALLY TIED THE ROOM TOGETHER AS adder(2)
+        MARK plus2 AS adder(2)
         NEW SHIT HAS COME TO LIGHT FOR n IT'S YOUR ROLL plus2(n)
         I'LL TELL YOU WHAT I'M BLATHERING ABOUT IT'S YOUR ROLL (adder(10))(n) TIMES 3 MINUS - 4 DIVIDED BY 2 MODULO 3
         I'LL TELL YOU WHAT I'M BLATHERING ABOUT 7 * 3 / 2 % 4 - -1
@@ -105,7 +105,7 @@ public sealed class RandomizedSpellingTests
 
     // A program that stops with a runtime error: the message must not change either.
     private const string EndsInAnError = """
-        THIS WAS A VALUED xs IT REALLY TIED THE ROOM TOGETHER AS [1, 2]
+        MARK xs AS [1, 2]
         I'LL TELL YOU WHAT I'M BLATHERING ABOUT xs[0] IS NOT xs[1]
         I'LL TELL YOU WHAT I'M BLATHERING ABOUT xs PLUS 1
         """;

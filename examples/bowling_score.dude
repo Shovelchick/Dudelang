@@ -4,9 +4,9 @@ REM Scores a ten-pin bowling game from the list of pins knocked down by each rol
 REM A strike (10 on the first roll of a frame) counts the next two rolls as a bonus,
 REM a spare counts the next roll, and the tenth frame simply uses the extra rolls.
 THIS IS WHAT HAPPENS WHEN YOU score(rolls)
-    THIS WAS A VALUED total IT REALLY TIED THE ROOM TOGETHER AS 0
-    THIS WAS A VALUED at IT REALLY TIED THE ROOM TOGETHER AS 0
-    THIS WAS A VALUED frame IT REALLY TIED THE ROOM TOGETHER AS 1
+    MARK total AS 0
+    MARK at AS 0
+    MARK frame AS 1
 
     KEEP ROLLING WHILE frame AT MOST DRAWS AS MUCH WATER AS 10
         AM I WRONG THAT rolls[at] IS 10
@@ -30,7 +30,7 @@ THIS IS WHAT HAPPENS WHEN YOU repeat(pins, n)
     AM I WRONG THAT n IS 0
         THROWING ROCKS TONIGHT []
     SHUT THE FUCK UP DONNY
-    THIS WAS A VALUED rolls IT REALLY TIED THE ROOM TOGETHER AS repeat(pins, n MINUS 1)
+    MARK rolls AS repeat(pins, n MINUS 1)
     SLIP pins UNDER MY DOOR rolls
     THROWING ROCKS TONIGHT rolls
 SHUT THE FUCK UP DONNY
@@ -49,9 +49,9 @@ DRAWING A LINE IN THE SAND FOR games AS [
 ]
 DRAWING A LINE IN THE SAND FOR expected AS [0, 150, 167, 300]
 
-THIS WAS A VALUED game IT REALLY TIED THE ROOM TOGETHER AS 0
+MARK game AS 0
 FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER name IN names
-    THIS WAS A VALUED result IT REALLY TIED THE ROOM TOGETHER AS IT'S YOUR ROLL score(games[game])
+    MARK result AS IT'S YOUR ROLL score(games[game])
     I'LL TELL YOU WHAT I'M BLATHERING ABOUT name PLUS ": " PLUS result
     THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES result IS expected[game]
     NEW SHIT HAS COME TO LIGHT FOR game IT'S game PLUS 1

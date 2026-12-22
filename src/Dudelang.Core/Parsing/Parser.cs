@@ -306,7 +306,7 @@ public sealed class Parser
     {
         var keyword = Advance();
         var name = ExpectName();
-        Expect(TokenType.VariableValue);
+        Expect(TokenType.As);
         return new VarDeclStmt(name, ParseExpression(), keyword.Span);
     }
 

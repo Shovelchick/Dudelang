@@ -27,7 +27,7 @@ public sealed partial class StressTests
     private const string Nesting = "Nothing is fucked?! Maximum nesting depth (128) exceeded.";
     private const string TooDeep = "Smokey, this is not 'Nam. This is Dudelang. There are rules. (Nested deeper than 256 levels)";
 
-    private static string Var(string name, string value) => $"THIS WAS A VALUED {name} IT REALLY TIED THE ROOM TOGETHER AS {value}";
+    private static string Var(string name, string value) => $"MARK {name} AS {value}";
 
     private static string Set(string name, string value) => $"NEW SHIT HAS COME TO LIGHT FOR {name} IT'S {value}";
 

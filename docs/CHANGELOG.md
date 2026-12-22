@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - **Breaking:** comments now start with `REM` instead of `DONNY:`, and `REM` must be the first thing on its line. A comment after code is a syntax error.
+- **Breaking:** variables are declared with `MARK <name> AS <value>` instead of `THIS WAS A VALUED <name> IT REALLY TIED THE ROOM TOGETHER AS <value>`. `MARK` is now a reserved word.
 
 ### Removed
 

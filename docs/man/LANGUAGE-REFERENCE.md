@@ -99,7 +99,7 @@ The book is meant to be read in order by someone who has never programmed, and t
 ### Conventions used in this book
 
 - `Monospace` marks code, keywords, file names, and commands.
-- Keyword phrases appear in uppercase, as in `THIS WAS A VALUED`. The language accepts any letter case, and [section 3.2](#32-case-identifiers-and-phrases) explains the rules.
+- Keyword phrases appear in uppercase, as in `MARK`. The language accepts any letter case, and [section 3.2](#32-case-identifiers-and-phrases) explains the rules.
 - A block tagged `dudelang` is a complete program. The blocks that follow it, tagged `input`, `output`, and `error`, show what the program reads, prints, and reports. The test suite runs every one of these programs ([section 21](#21-sources-and-maintenance)).
 - A block tagged `text` shows a template or a terminal session. It is not run.
 - A block tagged `csharp` shows host code. It is not run by the test suite, but it uses the API exactly as [section 15](#15-embedding-and-debugging-dudelang) describes it.
@@ -268,8 +268,8 @@ Examples of valid names: `score`, `Score`, `player_2`, `_total`, `true`. The las
 Examples of invalid names: `2player`, `player-score`, `café`, and a reserved single-word keyword such as `PLUS` ([section 3.5](#35-reserved-words)).
 
 ```dudelang
-this was a valued score it really tied the room together as 10
-THIS WAS A VALUED Score IT REALLY TIED THE ROOM TOGETHER AS 20
+MARK score AS 10
+MARK Score AS 20
 i'll tell you what i'm blathering about [score, Score]
 ```
 
@@ -337,7 +337,7 @@ Error:
 ### 3.4 Multiline formatting
 
 ```dudelang
-THIS WAS A VALUED scores IT REALLY TIED THE ROOM TOGETHER AS [
+MARK scores AS [
     10,
     20,
     30,
@@ -362,10 +362,11 @@ These single words are keywords in every letter case, so none of them can be a n
 
 | Word | Used for |
 | --- | --- |
-| `AS` | Constant declarations: `DRAWING A LINE IN THE SAND FOR <name> AS <value>` |
+| `AS` | Declarations: `MARK <name> AS <value>` and `DRAWING A LINE IN THE SAND FOR <name> AS <value>` |
 | `BUMMER` | The Boolean false |
 | `IN` | `FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER <name> IN <collection>` |
 | `IS` | Equality |
+| `MARK` | Variable declarations: `MARK <name> AS <value>` |
 | `MINUS` | Subtraction and negation |
 | `MODULO` | Remainder |
 | `NOSSING` | Null |
@@ -375,9 +376,9 @@ These single words are keywords in every letter case, so none of them can be a n
 | `TIMES` | Multiplication |
 
 ```dudelang
-THIS WAS A VALUED far IT REALLY TIED THE ROOM TOGETHER AS 1
-THIS WAS A VALUED DUDE IT REALLY TIED THE ROOM TOGETHER AS 2
-THIS WAS A VALUED out IT REALLY TIED THE ROOM TOGETHER AS 3
+MARK far AS 1
+MARK DUDE AS 2
+MARK out AS 3
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT [far, DUDE, out]
 ```
 
@@ -390,13 +391,13 @@ Output:
 A reserved word is rejected where a name is expected, in any letter case:
 
 ```dudelang
-THIS WAS A VALUED plus IT REALLY TIED THE ROOM TOGETHER AS 1
+MARK plus AS 1
 ```
 
 Error:
 
 ```error
-1:19: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a name, but found 'PLUS')
+1:6: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a name, but found 'PLUS')
 ```
 
 Built-in function names such as `STRANDS` are ordinary names, not reserved words ([section 12](#12-built-in-standard-library)).
@@ -466,13 +467,13 @@ Expected output:
 Arithmetic that overflows gives infinity, and infinity minus infinity gives NaN. They display as `Infinity`, `-Infinity`, and `NaN`. Infinity equals itself; NaN never equals anything, not even itself:
 
 ```dudelang
-THIS WAS A VALUED big IT REALLY TIED THE ROOM TOGETHER AS 1
-THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 0
+MARK big AS 1
+MARK n AS 0
 KEEP ROLLING WHILE n DRAWS LESS WATER THAN 400
     NEW SHIT HAS COME TO LIGHT FOR big IT'S big TIMES 10
     NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
 SHUT THE FUCK UP DONNY
-THIS WAS A VALUED nan IT REALLY TIED THE ROOM TOGETHER AS big MINUS big
+MARK nan AS big MINUS big
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT big
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT -big
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT nan
@@ -577,13 +578,13 @@ FAR OUT
 Every row of the table, checked with a double `NOT` (infinity and NaN come from the previous section):
 
 ```dudelang
-THIS WAS A VALUED big IT REALLY TIED THE ROOM TOGETHER AS 1
-THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 0
+MARK big AS 1
+MARK n AS 0
 KEEP ROLLING WHILE n DRAWS LESS WATER THAN 400
     NEW SHIT HAS COME TO LIGHT FOR big IT'S big TIMES 10
     NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
 SHUT THE FUCK UP DONNY
-THIS WAS A VALUED values IT REALLY TIED THE ROOM TOGETHER AS [BUMMER, NOSSING, 0, -0.0, big MINUS big, "", [], FAR OUT, 42, -1, big, -big, "0", " ", "BUMMER", [NOSSING], [0], STRANDS]
+MARK values AS [BUMMER, NOSSING, 0, -0.0, big MINUS big, "", [], FAR OUT, 42, -1, big, -big, "0", " ", "BUMMER", [NOSSING], [0], STRANDS]
 FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER v IN values
     I'LL TELL YOU WHAT I'M BLATHERING ABOUT NOT NOT v
 SHUT THE FUCK UP DONNY
@@ -621,14 +622,14 @@ The first seven values (`BUMMER` to `[]`) are falsy, and everything after them i
 Syntax:
 
 ```text
-THIS WAS A VALUED <name> IT REALLY TIED THE ROOM TOGETHER AS <expression>
+MARK <name> AS <expression>
 NEW SHIT HAS COME TO LIGHT FOR <name> IT'S <expression>
 ```
 
 Every variable declaration includes an initializer. Reassignment changes an existing mutable binding; it does not declare a new name.
 
 ```dudelang
-THIS WAS A VALUED score IT REALLY TIED THE ROOM TOGETHER AS 10
+MARK score AS 10
 NEW SHIT HAS COME TO LIGHT FOR score IT'S score PLUS 5
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT score
 NEW SHIT HAS COME TO LIGHT FOR score IT'S "Game over"
@@ -672,9 +673,9 @@ Scopes determine which names are visible. The global scope is the parent of top-
 *Figure 2. Nested scopes. Name lookup starts in the innermost scope and moves outward.*
 
 ```dudelang
-THIS WAS A VALUED label IT REALLY TIED THE ROOM TOGETHER AS "outer"
+MARK label AS "outer"
 AM I WRONG THAT FAR OUT
-    THIS WAS A VALUED label IT REALLY TIED THE ROOM TOGETHER AS "inner"
+    MARK label AS "inner"
     I'LL TELL YOU WHAT I'M BLATHERING ABOUT label
 SHUT THE FUCK UP DONNY
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT label
@@ -873,7 +874,7 @@ I'LL TELL YOU WHAT I'M BLATHERING ABOUT 1 && 0
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT 0 || "yes"
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT NOT NOT 5
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT 0 OR MAYBE ""
-THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 3
+MARK n AS 3
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT NOT n IS 0
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT (NOT n) IS 0
 ```
@@ -964,9 +965,9 @@ Example with input lines `Maude` and `7`:
 
 ```dudelang
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Enter your name:"
-THIS WAS A VALUED player IT REALLY TIED THE ROOM TOGETHER AS WHERE'S THE FUCKING MONEY LEBOWSKI
+MARK player AS WHERE'S THE FUCKING MONEY LEBOWSKI
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Enter your score:"
-THIS WAS A VALUED entry IT REALLY TIED THE ROOM TOGETHER AS WHERE'S THE FUCKING MONEY LEBOWSKI
+MARK entry AS WHERE'S THE FUCKING MONEY LEBOWSKI
 AM I WRONG THAT player IS NOSSING OR MAYBE entry IS NOSSING
     I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Input ended."
 ALL RIGHT, PLAN B
@@ -992,7 +993,7 @@ Maude: 7
 Without any input, both reads give `NOSSING`:
 
 ```dudelang
-THIS WAS A VALUED line IT REALLY TIED THE ROOM TOGETHER AS WHERE'S THE FUCKING MONEY LEBOWSKI
+MARK line AS WHERE'S THE FUCKING MONEY LEBOWSKI
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT line IS NOSSING
 ```
 
@@ -1005,7 +1006,7 @@ FAR OUT
 A blank input line is an empty string, not `NOSSING`:
 
 ```dudelang
-THIS WAS A VALUED line IT REALLY TIED THE ROOM TOGETHER AS WHERE'S THE FUCKING MONEY LEBOWSKI
+MARK line AS WHERE'S THE FUCKING MONEY LEBOWSKI
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS(line)
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT WHERE'S THE FUCKING MONEY LEBOWSKI
 ```
@@ -1033,7 +1034,7 @@ NOSSING
 Lists are ordered, mutable collections that can hold mixed types, including other lists and functions. Both forms of list literal are equivalent:
 
 ```dudelang
-THIS WAS A VALUED items IT REALLY TIED THE ROOM TOGETHER AS OUR MOST MODESTLY PRICED RECEPTACLE [1, "two", [3, 4]]
+MARK items AS OUR MOST MODESTLY PRICED RECEPTACLE [1, "two", [3, 4]]
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT items
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT items[0]
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT items[2][1]
@@ -1054,7 +1055,7 @@ Indexes start at zero and must be finite whole numbers satisfying `0 <= index < 
 ### 8.2 Modify and append
 
 ```dudelang
-THIS WAS A VALUED pins IT REALLY TIED THE ROOM TOGETHER AS [3, 7]
+MARK pins AS [3, 7]
 NEW SHIT HAS COME TO LIGHT FOR pins[0] IT'S 5
 SLIP 10 UNDER MY DOOR pins
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT pins
@@ -1071,8 +1072,8 @@ Index assignment accepts a name followed by one index. The initializers may be e
 Nested indexing is supported for reads but not direct nested assignment. Use an intermediate alias for a nested list:
 
 ```dudelang
-THIS WAS A VALUED rows IT REALLY TIED THE ROOM TOGETHER AS [[1, 2], [3, 4]]
-THIS WAS A VALUED row IT REALLY TIED THE ROOM TOGETHER AS rows[1]
+MARK rows AS [[1, 2], [3, 4]]
+MARK row AS rows[1]
 NEW SHIT HAS COME TO LIGHT FOR row[0] IT'S 99
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT rows
 ```
@@ -1088,8 +1089,8 @@ Expected output:
 Assigning one list to another variable shares the same list. Passing it to a function does the same. Reassigning the alias to a new list does not reassign the original variable.
 
 ```dudelang
-THIS WAS A VALUED original IT REALLY TIED THE ROOM TOGETHER AS [1]
-THIS WAS A VALUED alias IT REALLY TIED THE ROOM TOGETHER AS original
+MARK original AS [1]
+MARK alias AS original
 SLIP 2 UNDER MY DOOR alias
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT original
 SLIP original UNDER MY DOOR original
@@ -1113,7 +1114,7 @@ A self-reference displays as `[...]` rather than expanding forever. This is not 
 Strings support indexed reads and iteration but not mutation through index assignment or `SLIP`.
 
 ```dudelang
-THIS WAS A VALUED word IT REALLY TIED THE ROOM TOGETHER AS "Dude"
+MARK word AS "Dude"
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT word[0]
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT word[STRANDS(word) - 1]
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS("😀")
@@ -1134,7 +1135,7 @@ A UTF-16 code unit is not always a complete Unicode character. Supplementary cha
 An if-chain evaluates conditions in order. The first truthy branch runs; all later branches are skipped. If none match, the optional else branch runs. Each selected branch has its own local scope.
 
 ```dudelang
-THIS WAS A VALUED score IT REALLY TIED THE ROOM TOGETHER AS 8
+MARK score AS 8
 AM I WRONG THAT score IS 10
     I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Strike!"
 HAS IT EVER OCCURRED TO YOU MAN THAT score >= 7
@@ -1175,7 +1176,7 @@ nested
 `KEEP ROLLING WHILE <condition>` evaluates the condition before every iteration. The body does not execute when the initial condition is falsy. A new local scope is created each iteration.
 
 ```dudelang
-THIS WAS A VALUED frame IT REALLY TIED THE ROOM TOGETHER AS 1
+MARK frame AS 1
 KEEP ROLLING WHILE frame <= 3
     I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Frame " PLUS frame
     NEW SHIT HAS COME TO LIGHT FOR frame IT'S frame PLUS 1
@@ -1218,7 +1219,7 @@ e
 Lists are iterated using a shallow snapshot of their elements. Appending or replacing top-level slots during iteration does not change the scheduled sequence. Nested lists remain shared, so mutations to their contents are visible.
 
 ```dudelang
-THIS WAS A VALUED rolls IT REALLY TIED THE ROOM TOGETHER AS [1, 2]
+MARK rolls AS [1, 2]
 FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER roll IN rolls
     SLIP roll TIMES 10 UNDER MY DOOR rolls
     I'LL TELL YOU WHAT I'M BLATHERING ABOUT roll
@@ -1337,7 +1338,7 @@ Longest-match lexing treats `IT'S YOUR ROLL` as a single phrase. The grammar exp
 THIS IS WHAT HAPPENS WHEN YOU timesTen(n)
     THROWING ROCKS TONIGHT n TIMES 10
 SHUT THE FUCK UP DONNY
-THIS WAS A VALUED result IT REALLY TIED THE ROOM TOGETHER AS 0
+MARK result AS 0
 NEW SHIT HAS COME TO LIGHT FOR result IT'S YOUR ROLL timesTen(1) PLUS 2
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT result
 NEW SHIT HAS COME TO LIGHT FOR result IT'S timesTen(2)
@@ -1357,7 +1358,7 @@ Writing the explicit separator followed by the prefixed call (`IT'S IT'S YOUR RO
 THIS IS WHAT HAPPENS WHEN YOU timesTen(n)
     THROWING ROCKS TONIGHT n TIMES 10
 SHUT THE FUCK UP DONNY
-THIS WAS A VALUED xs IT REALLY TIED THE ROOM TOGETHER AS [0, 0]
+MARK xs AS [0, 0]
 NEW SHIT HAS COME TO LIGHT FOR xs[1] IT'S YOUR ROLL timesTen(1) PLUS 2
 NEW SHIT HAS COME TO LIGHT FOR xs[0] IT'S IT'S YOUR ROLL timesTen(5)
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT xs
@@ -1429,15 +1430,15 @@ Functions are values. They may be stored in variables and lists, passed as argum
 
 ```dudelang
 THIS IS WHAT HAPPENS WHEN YOU makeCounter(start)
-    THIS WAS A VALUED count IT REALLY TIED THE ROOM TOGETHER AS start
+    MARK count AS start
     THIS IS WHAT HAPPENS WHEN YOU next()
         NEW SHIT HAS COME TO LIGHT FOR count IT'S count PLUS 1
         THROWING ROCKS TONIGHT count
     SHUT THE FUCK UP DONNY
     THROWING ROCKS TONIGHT next
 SHUT THE FUCK UP DONNY
-THIS WAS A VALUED first IT REALLY TIED THE ROOM TOGETHER AS makeCounter(0)
-THIS WAS A VALUED second IT REALLY TIED THE ROOM TOGETHER AS makeCounter(100)
+MARK first AS makeCounter(0)
+MARK second AS makeCounter(100)
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT [first(), first(), second(), first()]
 ```
 
@@ -1456,7 +1457,7 @@ SHUT THE FUCK UP DONNY
 THIS IS WHAT HAPPENS WHEN YOU apply(fn, value)
     THROWING ROCKS TONIGHT fn(value)
 SHUT THE FUCK UP DONNY
-THIS WAS A VALUED functions IT REALLY TIED THE ROOM TOGETHER AS [doubleIt]
+MARK functions AS [doubleIt]
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT apply(functions[0], 6)
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT functions[0](7)
 ```
@@ -1482,7 +1483,7 @@ Normal calls accept any postfix callee, including `makeCounter(0)()` and `functi
 A function made inside a loop captures that iteration's own loop variable, and a parameter can be reassigned without touching the caller's variable:
 
 ```dudelang
-THIS WAS A VALUED makers IT REALLY TIED THE ROOM TOGETHER AS []
+MARK makers AS []
 FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER n IN [1, 2, 3]
     THIS IS WHAT HAPPENS WHEN YOU show()
         THROWING ROCKS TONIGHT n TIMES 10
@@ -1494,8 +1495,8 @@ THIS IS WHAT HAPPENS WHEN YOU bump(n, found)
     NEW SHIT HAS COME TO LIGHT FOR n IT'S n PLUS 1
     SLIP n UNDER MY DOOR found
 SHUT THE FUCK UP DONNY
-THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 5
-THIS WAS A VALUED seen IT REALLY TIED THE ROOM TOGETHER AS []
+MARK n AS 5
+MARK seen AS []
 bump(n, seen)
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT [n, seen]
 ```
@@ -1514,7 +1515,7 @@ Output:
 All five built-ins are available from the start of an interpreter session. Their names are case-sensitive identifiers, so uppercase spelling matters. User code may shadow them in a nearer scope, but cannot reassign the original constant binding:
 
 ```dudelang
-THIS WAS A VALUED STRANDS IT REALLY TIED THE ROOM TOGETHER AS "mine now"
+MARK STRANDS AS "mine now"
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS
 AM I WRONG THAT FAR OUT
     I'LL TELL YOU WHAT I'M BLATHERING ABOUT STRANDS
@@ -1603,7 +1604,7 @@ Other argument types raise a type-mismatch error.
 Returns a random whole number between `min` and `max`, inclusive. Both arguments must be whole numbers in the range -9007199254740992 to 9007199254740992, and the lower bound cannot exceed the upper bound.
 
 ```dudelang
-THIS WAS A VALUED roll IT REALLY TIED THE ROOM TOGETHER AS SOMETIMES_YOU_EAT_THE_BAR(1, 6)
+MARK roll AS SOMETIMES_YOU_EAT_THE_BAR(1, 6)
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT roll >= 1 AND ALSO DUDE roll <= 6
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT SOMETIMES_YOU_EAT_THE_BAR(10, 10)
 ```
@@ -1796,13 +1797,13 @@ Error:
 **A comment after code**
 
 ```dudelang
-THIS WAS A VALUED pins IT REALLY TIED THE ROOM TOGETHER AS 10 REM a full rack
+MARK pins AS 10 REM a full rack
 ```
 
 Error:
 
 ```error
-1:63: Smokey, this is not 'Nam. This is Dudelang. There are rules. (REM only starts a comment at the beginning of a line)
+1:17: Smokey, this is not 'Nam. This is Dudelang. There are rules. (REM only starts a comment at the beginning of a line)
 ```
 
 **A bracket that never closes**
@@ -1896,13 +1897,13 @@ Error:
 **A reserved word used as a name**
 
 ```dudelang
-THIS WAS A VALUED IS IT REALLY TIED THE ROOM TOGETHER AS 1
+MARK IS AS 1
 ```
 
 Error:
 
 ```error
-1:19: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a name, but found 'IS')
+1:6: Smokey, this is not 'Nam. This is Dudelang. There are rules. (Expected a name, but found 'IS')
 ```
 
 **A chained comparison**
@@ -2159,14 +2160,14 @@ Error:
 **A name declared twice in one scope**
 
 ```dudelang
-THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 1
-THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 2
+MARK x AS 1
+MARK x AS 2
 ```
 
 Error:
 
 ```error
-2:19: That's just, like, your opinion, man. 'x' is already declared in this scope.
+2:6: That's just, like, your opinion, man. 'x' is already declared in this scope.
 ```
 
 **A constant that is reassigned**
@@ -2317,7 +2318,7 @@ Error:
 **Index assignment to something that is not a list**
 
 ```dudelang
-THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 5
+MARK n AS 5
 NEW SHIT HAS COME TO LIGHT FOR n[0] IT'S 1
 ```
 
@@ -2344,7 +2345,7 @@ Error:
 **Appending to something that is not a list**
 
 ```dudelang
-THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 5
+MARK n AS 5
 SLIP 1 UNDER MY DOOR n
 ```
 
@@ -2468,7 +2469,7 @@ Error:
 **Calling a variable that holds a non-function**
 
 ```dudelang
-THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 5
+MARK n AS 5
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT n(1)
 ```
 
@@ -2532,8 +2533,8 @@ Error:
 **A list nested too deeply to display**
 
 ```dudelang
-THIS WAS A VALUED deep IT REALLY TIED THE ROOM TOGETHER AS []
-THIS WAS A VALUED i IT REALLY TIED THE ROOM TOGETHER AS 0
+MARK deep AS []
+MARK i AS 0
 KEEP ROLLING WHILE i < 130
     NEW SHIT HAS COME TO LIGHT FOR deep IT'S [deep]
     NEW SHIT HAS COME TO LIGHT FOR i IT'S i PLUS 1
@@ -2550,7 +2551,7 @@ Error:
 **A string that keeps doubling (the error points at the `PLUS`)**
 
 ```dudelang
-THIS WAS A VALUED s IT REALLY TIED THE ROOM TOGETHER AS "Dude"
+MARK s AS "Dude"
 KEEP ROLLING WHILE FAR OUT
     NEW SHIT HAS COME TO LIGHT FOR s IT'S s PLUS s
 SHUT THE FUCK UP DONNY
@@ -2567,7 +2568,7 @@ Error:
 An assertion checks an expected condition at runtime. A truthy condition does nothing; a falsy one raises the assertion-failed runtime error, located at the start of the statement.
 
 ```dudelang
-THIS WAS A VALUED roll IT REALLY TIED THE ROOM TOGETHER AS 7
+MARK roll AS 7
 THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES roll >= 0 AND ALSO DUDE roll <= 10
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Valid roll"
 ```
@@ -2581,7 +2582,7 @@ Valid roll
 A failing assertion stops the program (or is caught by a `try`/`catch`):
 
 ```dudelang
-THIS WAS A VALUED roll IT REALLY TIED THE ROOM TOGETHER AS 11
+MARK roll AS 11
 THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES roll >= 0 AND ALSO DUDE roll <= 10
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Valid roll"
 ```
@@ -2709,7 +2710,7 @@ The catch variable and anything declared in the try body are local to their bodi
 
 ```dudelang
 NOTHING IS FUCKED HERE
-    THIS WAS A VALUED inside IT REALLY TIED THE ROOM TOGETHER AS 1
+    MARK inside AS 1
 THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
     I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
 SHUT THE FUCK UP DONNY
@@ -2783,7 +2784,7 @@ This example computes the sum and average of a list of practice-roll pin counts.
 THIS STORY I'M ABOUT TO UNFOLD
 
 THIS IS WHAT HAPPENS WHEN YOU summarize(rolls)
-    THIS WAS A VALUED total IT REALLY TIED THE ROOM TOGETHER AS 0
+    MARK total AS 0
     FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER roll IN rolls
         THIS IS NOT NAM, THIS IS BOWLING, THERE ARE RULES roll >= 0 AND ALSO DUDE roll <= 10
         NEW SHIT HAS COME TO LIGHT FOR total IT'S total PLUS roll
@@ -2818,7 +2819,7 @@ A loop combines multiple conditions and remainder arithmetic in this language ad
 
 ```dudelang
 THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
-    THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 1
+    MARK n AS 1
 
     KEEP ROLLING WHILE n <= limit
         AM I WRONG THAT n MODULO 15 IS 0
@@ -2866,7 +2867,7 @@ Build a new list of values greater than or equal to a threshold without modifyin
 
 ```dudelang
 THIS IS WHAT HAPPENS WHEN YOU selectAtLeast(values, threshold)
-    THIS WAS A VALUED selected IT REALLY TIED THE ROOM TOGETHER AS []
+    MARK selected AS []
     FOR EVERY LITTLE LEBOWSKI URBAN ACHIEVER value IN values
         AM I WRONG THAT value >= threshold
             SLIP value UNDER MY DOOR selected
@@ -2875,8 +2876,8 @@ THIS IS WHAT HAPPENS WHEN YOU selectAtLeast(values, threshold)
     THROWING ROCKS TONIGHT selected
 SHUT THE FUCK UP DONNY
 
-THIS WAS A VALUED scores IT REALLY TIED THE ROOM TOGETHER AS [2, 10, 5, 8]
-THIS WAS A VALUED high IT REALLY TIED THE ROOM TOGETHER AS selectAtLeast(scores, 7)
+MARK scores AS [2, 10, 5, 8]
+MARK high AS selectAtLeast(scores, 7)
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT high
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT scores
 ```
@@ -2896,7 +2897,7 @@ A function returns the index of the first matching element, or `NOSSING` if no s
 
 ```dudelang
 THIS IS WHAT HAPPENS WHEN YOU findIndex(values, target)
-    THIS WAS A VALUED i IT REALLY TIED THE ROOM TOGETHER AS 0
+    MARK i AS 0
     KEEP ROLLING WHILE i < STRANDS(values)
         AM I WRONG THAT values[i] IS target
             THROWING ROCKS TONIGHT i
@@ -2906,8 +2907,8 @@ THIS IS WHAT HAPPENS WHEN YOU findIndex(values, target)
     FUCK IT, LET'S GO BOWLING
 SHUT THE FUCK UP DONNY
 
-THIS WAS A VALUED names IT REALLY TIED THE ROOM TOGETHER AS ["Dude", "Maude", "Walter"]
-THIS WAS A VALUED found IT REALLY TIED THE ROOM TOGETHER AS findIndex(names, "Dude")
+MARK names AS ["Dude", "Maude", "Walter"]
+MARK found AS findIndex(names, "Dude")
 AM I WRONG THAT found IS NOT NOSSING
     I'LL TELL YOU WHAT I'M BLATHERING ABOUT names[found]
 SHUT THE FUCK UP DONNY
@@ -3064,8 +3065,8 @@ Left-associated chains of operators, calls, and indexes do not add parse nesting
 Exactly 10,000 elements print in full. One more, and the text stops at 10,000 with `...`, though the list itself is untouched:
 
 ```dudelang
-THIS WAS A VALUED big IT REALLY TIED THE ROOM TOGETHER AS []
-THIS WAS A VALUED i IT REALLY TIED THE ROOM TOGETHER AS 0
+MARK big AS []
+MARK i AS 0
 KEEP ROLLING WHILE i DRAWS LESS WATER THAN 10000
     SLIP 0 UNDER MY DOOR big
     NEW SHIT HAS COME TO LIGHT FOR i IT'S i PLUS 1
@@ -3087,7 +3088,7 @@ Output:
 A string can hold exactly 1,000,000 code units; making one longer with `PLUS`, or displaying a list whose text would be longer, raises `Nothing is fucked?! Maximum string length (1000000) exceeded.` The error points where the nesting-depth error would: at the `PLUS`, at the argument of `WHITE_RUSSIAN`, or at the value being printed or thrown. String literals in source are not limited. The string being built is left as it was, so a program can catch the error and carry on:
 
 ```dudelang
-THIS WAS A VALUED s IT REALLY TIED THE ROOM TOGETHER AS "Dude"
+MARK s AS "Dude"
 NOTHING IS FUCKED HERE
     KEEP ROLLING WHILE FAR OUT
         NEW SHIT HAS COME TO LIGHT FOR s IT'S s PLUS s
@@ -3166,20 +3167,20 @@ A missing file prints `dudelang: can't find file 'nope.dude'` and exits with 2.
 For a file `small.dude` holding
 
 ```text
-THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 2 PLUS 3
+MARK x AS 2 PLUS 3
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT x
 ```
 
 `dudelang --tokens small.dude` prints
 
 ```text
-1:1  DeclareVariable  THIS WAS A VALUED
-1:19  Identifier  x
-1:21  VariableValue  IT REALLY TIED THE ROOM TOGETHER AS
-1:57  NumberLiteral  2
-1:59  Plus  PLUS
-1:64  NumberLiteral  3
-1:65  Newline  \n
+1:1  DeclareVariable  MARK
+1:6  Identifier  x
+1:8  As  AS
+1:11  NumberLiteral  2
+1:13  Plus  PLUS
+1:18  NumberLiteral  3
+1:19  Newline  \n
 2:1  Print  I'LL TELL YOU WHAT I'M BLATHERING ABOUT
 2:41  Identifier  x
 2:42  Newline  \n
@@ -3218,7 +3219,7 @@ Running `dudelang` with no arguments starts a read-evaluate-print loop. It promp
 The session always exits with 0. A short session, as it appears in a terminal (each line after a prompt is what was typed):
 
 ```text
-> THIS WAS A VALUED score IT REALLY TIED THE ROOM TOGETHER AS 7
+> MARK score AS 7
 > AM I WRONG THAT score IS 7
 ... >     I'LL TELL YOU WHAT I'M BLATHERING ABOUT "Strike!"
 ... > SHUT THE FUCK UP DONNY
@@ -3245,7 +3246,7 @@ Syntax templates use angle brackets for placeholders, which you must replace (do
 | Begin program | `THIS STORY I'M ABOUT TO UNFOLD` |
 | End program | `WELP, THAT ABOUT DOES HER` |
 | Comment (whole line) | `REM <comment>` |
-| Variable | `THIS WAS A VALUED <name> IT REALLY TIED THE ROOM TOGETHER AS <value>` |
+| Variable | `MARK <name> AS <value>` |
 | Constant | `DRAWING A LINE IN THE SAND FOR <name> AS <value>` |
 | Reassign | `NEW SHIT HAS COME TO LIGHT FOR <name> IT'S <value>` |
 | Replace list item | `NEW SHIT HAS COME TO LIGHT FOR <name>[<index>] IT'S <value>` |
@@ -3271,7 +3272,7 @@ Syntax templates use angle brackets for placeholders, which you must replace (do
 | Catch | `THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS <name>` |
 | Throw | `YOU'RE ENTERING A WORLD OF PAIN <value>` |
 
-The complete operator aliases and their precedence are in [section 6](#6-expressions-and-operators). The reserved single words are `AS`, `BUMMER`, `IN`, `IS`, `MINUS`, `MODULO`, `NOSSING`, `NOT`, `PLUS`, `SLIP`, and `TIMES` ([section 3.5](#35-reserved-words)). Multi-word phrases are recognized as units; individual component words are not reserved.
+The complete operator aliases and their precedence are in [section 6](#6-expressions-and-operators). The reserved single words are `AS`, `BUMMER`, `IN`, `IS`, `MARK`, `MINUS`, `MODULO`, `NOSSING`, `NOT`, `PLUS`, `SLIP`, and `TIMES` ([section 3.5](#35-reserved-words)). Multi-word phrases are recognized as units; individual component words are not reserved.
 
 ## 19. Syntax grammar
 
@@ -3291,8 +3292,7 @@ statement      = varDecl | constDecl | assignment | print
                | returnStmt | tryStmt | throwStmt | assertStmt
                | appendStmt | "OVER THE LINE" | "NEXT FRAME"
                | callStmt ;
-varDecl        = "THIS WAS A VALUED", IDENT,
-                 "IT REALLY TIED THE ROOM TOGETHER AS", expression ;
+varDecl        = "MARK", IDENT, "AS", expression ;
 constDecl      = "DRAWING A LINE IN THE SAND FOR", IDENT, "AS", expression ;
 assignment     = "NEW SHIT HAS COME TO LIGHT FOR", IDENT, [ index ],
                  ( "IT'S", expression | prefixedExpression ) ;

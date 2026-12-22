@@ -45,10 +45,8 @@ public enum TokenType
     ProgramEnd,
 
     // Declarations and assignment
-    /// <summary><c>THIS WAS A VALUED</c></summary>
+    /// <summary><c>MARK</c></summary>
     DeclareVariable,
-    /// <summary><c>IT REALLY TIED THE ROOM TOGETHER AS</c></summary>
-    VariableValue,
     /// <summary><c>DRAWING A LINE IN THE SAND FOR</c></summary>
     DeclareConstant,
     /// <summary><c>AS</c></summary>

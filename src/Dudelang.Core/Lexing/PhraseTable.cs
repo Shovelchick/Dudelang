@@ -107,8 +107,7 @@ public static class PhraseTable
         new(new("THIS STORY I'M ABOUT TO UNFOLD"), TokenType.ProgramStart),
         new(new("WELP, THAT ABOUT DOES HER"), TokenType.ProgramEnd),
 
-        new(new("THIS WAS A VALUED"), TokenType.DeclareVariable),
-        new(new("IT REALLY TIED THE ROOM TOGETHER AS"), TokenType.VariableValue),
+        new(new("MARK"), TokenType.DeclareVariable),
         new(new("DRAWING A LINE IN THE SAND FOR"), TokenType.DeclareConstant),
         new(new("AS"), TokenType.As),
         new(new("NEW SHIT HAS COME TO LIGHT FOR"), TokenType.Reassign),

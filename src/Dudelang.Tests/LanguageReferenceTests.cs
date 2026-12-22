@@ -201,7 +201,7 @@ public sealed partial class LanguageReferenceTests
     // ------------------------------------------------------------ the command-line examples
 
     private static string SmallProgram =>
-        "THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 2 PLUS 3\n" + Print + "x\n";
+        "MARK x AS 2 PLUS 3\n" + Print + "x\n";
 
     private const string Print = "I'LL TELL YOU WHAT I'M BLATHERING ABOUT ";
 
@@ -271,7 +271,7 @@ public sealed partial class LanguageReferenceTests
     {
         string[] lines =
         [
-            "THIS WAS A VALUED score IT REALLY TIED THE ROOM TOGETHER AS 7",
+            "MARK score AS 7",
             "AM I WRONG THAT score IS 7",
             "    " + Print + "\"Strike!\"",
             "SHUT THE FUCK UP DONNY",

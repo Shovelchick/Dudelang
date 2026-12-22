@@ -41,7 +41,7 @@ public class DudeRunnerTests
         var output = Writer();
         var runner = new DudeRunner(Options(output));
 
-        runner.Run("THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 1");
+        runner.Run("MARK x AS 1");
         runner.Run(Print + "x");
 
         Assert.Equal("1\n", output.ToString());

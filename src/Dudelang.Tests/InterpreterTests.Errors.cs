@@ -112,7 +112,7 @@ public partial class InterpreterTests
     [Fact]
     public void CatchVariable_CannotBeRedeclaredDirectlyInTheBody()
     {
-        AssertFails([Try, Throw + "1", Catch + "e", Var("e", "2"), End], Redeclared("e"), (4, 19));
+        AssertFails([Try, Throw + "1", Catch + "e", Var("e", "2"), End], Redeclared("e"), (4, 6));
         AssertPrints([Try, Throw + "1", Catch + "e", If + "FAR OUT", Var("e", "2"), Print + "e", End, End], "2");
     }
 

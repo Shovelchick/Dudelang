@@ -20,8 +20,7 @@ public class LexerTests
     {
         { "THIS STORY I'M ABOUT TO UNFOLD", TokenType.ProgramStart },
         { "WELP, THAT ABOUT DOES HER", TokenType.ProgramEnd },
-        { "THIS WAS A VALUED", TokenType.DeclareVariable },
-        { "IT REALLY TIED THE ROOM TOGETHER AS", TokenType.VariableValue },
+        { "MARK", TokenType.DeclareVariable },
         { "DRAWING A LINE IN THE SAND FOR", TokenType.DeclareConstant },
         { "AS", TokenType.As },
         { "NEW SHIT HAS COME TO LIGHT FOR", TokenType.Reassign },
@@ -701,7 +700,7 @@ public class LexerTests
     public void Spans_AreExact()
     {
         const string source =
-            "THIS WAS A VALUED x  IT REALLY TIED THE ROOM TOGETHER AS\t[1,\r\n" +
+            "MARK x  AS\t[1,\r\n" +
             "  \"two\"]\r\n" +
             "REM note\r\n" +
             "\r\n" +
@@ -711,12 +710,12 @@ public class LexerTests
 
         Assert.Equal(
             [
-                (TokenType.DeclareVariable, new SourceSpan(1, 1, 17)),
-                (TokenType.Identifier, new SourceSpan(1, 19, 1)),
-                (TokenType.VariableValue, new SourceSpan(1, 22, 35)),
-                (TokenType.LeftBracket, new SourceSpan(1, 58, 1)),
-                (TokenType.NumberLiteral, new SourceSpan(1, 59, 1)),
-                (TokenType.Comma, new SourceSpan(1, 60, 1)),
+                (TokenType.DeclareVariable, new SourceSpan(1, 1, 4)),
+                (TokenType.Identifier, new SourceSpan(1, 6, 1)),
+                (TokenType.As, new SourceSpan(1, 9, 2)),
+                (TokenType.LeftBracket, new SourceSpan(1, 12, 1)),
+                (TokenType.NumberLiteral, new SourceSpan(1, 13, 1)),
+                (TokenType.Comma, new SourceSpan(1, 14, 1)),
                 (TokenType.StringLiteral, new SourceSpan(2, 3, 5)),
                 (TokenType.RightBracket, new SourceSpan(2, 8, 1)),
                 (TokenType.Newline, new SourceSpan(2, 9, 2)),
@@ -751,7 +750,7 @@ public class LexerTests
 
             REM A function to run FizzBuzz Lebowski-style
             THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
-                THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 1
+                MARK n AS 1
 
                 KEEP ROLLING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
                     AM I WRONG THAT (n MODULO 15) IS 0
@@ -773,7 +772,7 @@ public class LexerTests
             """
             <ProgramStart>
             <DefineFunction> fizzbuzz <LeftParen> limit <RightParen>
-            <DeclareVariable> n <VariableValue> <NumberLiteral>
+            <DeclareVariable> n <As> <NumberLiteral>
             <While> n <LessOrEqual> limit
             <If> <LeftParen> n <Modulo> <NumberLiteral> <RightParen> <Equal> <NumberLiteral>
             <Print> <StringLiteral>

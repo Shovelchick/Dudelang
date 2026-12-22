@@ -29,7 +29,7 @@ public partial class InterpreterTests
 
     public static TheoryData<string> Cultures => TestCultures.All;
 
-    private static string Var(string name, string value) => $"THIS WAS A VALUED {name} IT REALLY TIED THE ROOM TOGETHER AS {value}";
+    private static string Var(string name, string value) => $"MARK {name} AS {value}";
 
     private static string Const(string name, string value) => $"DRAWING A LINE IN THE SAND FOR {name} AS {value}";
 
@@ -239,9 +239,9 @@ public partial class InterpreterTests
     {
         foreach (var first in new[] { Var("x", "1"), Const("x", "1") })
         {
-            AssertFails([first, Var("x", "2")], Redeclared("x"), (2, 19));
+            AssertFails([first, Var("x", "2")], Redeclared("x"), (2, 6));
             AssertFails([first, Const("x", "2")], Redeclared("x"), (2, 32));
-            AssertFails([If + "FAR OUT", first, Var("x", "2"), End], Redeclared("x"), (3, 19));
+            AssertFails([If + "FAR OUT", first, Var("x", "2"), End], Redeclared("x"), (3, 6));
         }
     }
 
@@ -252,7 +252,7 @@ public partial class InterpreterTests
         AssertPrints(
             [While + "FAR OUT", Var("x", "1"), Print + "x", Break, Var("x", "2"), End],
             "1");
-        AssertFails([Var("x", "1"), Print + "x", Var("x", "2")], Redeclared("x"), (3, 19), "1");
+        AssertFails([Var("x", "1"), Print + "x", Var("x", "2")], Redeclared("x"), (3, 6), "1");
     }
 
     [Fact]
@@ -719,7 +719,7 @@ public partial class InterpreterTests
     [Fact]
     public void ForEach_VariableCannotBeRedeclaredDirectlyInTheBody()
     {
-        AssertFails([ForEach + "x IN [1]", Var("x", "2"), End], Redeclared("x"), (2, 19));
+        AssertFails([ForEach + "x IN [1]", Var("x", "2"), End], Redeclared("x"), (2, 6));
         AssertPrints([ForEach + "x IN [1]", If + "FAR OUT", Var("x", "2"), Print + "x", End, Print + "x", End], "2", "1");
     }
 

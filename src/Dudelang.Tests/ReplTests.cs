@@ -12,7 +12,7 @@ public class ReplTests
     private const string P = "> ";
     private const string C = "... > ";
 
-    private static string Var(string name, string value) => $"THIS WAS A VALUED {name} IT REALLY TIED THE ROOM TOGETHER AS {value}";
+    private static string Var(string name, string value) => $"MARK {name} AS {value}";
 
     private static (int Code, string Out, string Err) Session(params string[] lines)
     {
@@ -222,7 +222,7 @@ public class ReplTests
 
         Assert.Equal($"{P}{P}{P}1\n{P}", output);
         Assert.Equal(
-            "<repl>:1:19: That's just, like, your opinion, man. 'x' is already declared in this scope.\n",
+            "<repl>:1:6: That's just, like, your opinion, man. 'x' is already declared in this scope.\n",
             error);
     }
 

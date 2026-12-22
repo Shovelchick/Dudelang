@@ -16,7 +16,7 @@ public sealed class LineEndingTests : IDisposable
     [
         "THIS STORY I\u2019M ABOUT TO UNFOLD",
         "REM a comment",
-        "THIS WAS A VALUED greeting IT REALLY TIED THE ROOM TOGETHER AS \u201CEl Duderino \u00E9 \U0001F3B3\u201D",
+        "MARK greeting AS \u201CEl Duderino \u00E9 \U0001F3B3\u201D",
         "REM a block",
         "  rem of comments",
         "REM",

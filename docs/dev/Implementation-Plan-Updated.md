@@ -55,6 +55,7 @@
 | 40 | On Windows the CLI reads and writes redirected streams as UTF-8 and a console window as Unicode (UTF-16), so the em-dash in two messages and non-ASCII program text survive whatever the console's code page. The console's code page is never changed (owner decision in the Step 10B review, 2026-12-21). | §4 Detail 6 |
 | 41 | `SHUT THE FUCK UP DONNY: note` is not a comment: the phrase takes `DONNY` and the colon is an unexpected character. The rule stays, and the language reference warns about it (owner decision in the Step 10B review, 2026-12-21). | §3 Lexical |
 | 42 | 0.1.0.1 (owner decision, 2026-12-22): comments start with `REM` as the first thing on the line, apart from spaces and tabs. `DONNY:` and the `I AM THE WALRUS` … `V.I. LENIN` block comment are removed, which replaces the comment rules of rows 39 and 41. A `REM` after code is a syntax error, so `REM` cannot be a name. |
+| 43 | 0.1.0.1 (owner decision, 2026-12-22): a variable is declared with `MARK <name> AS <value>`, which replaces `THIS WAS A VALUED … IT REALLY TIED THE ROOM TOGETHER AS`. The old phrases are removed, and `MARK` is a reserved word. | §3 Lexical, Grammar |
 
 ## 1. Objective, Scope, and Non-Goals
 
@@ -108,7 +109,7 @@
 | --- | --- | --- |
 | Program start *(optional)* | `THIS STORY I'M ABOUT TO UNFOLD` | Optional bookend. If present, it must be the first statement; only blank lines and comments may come before it. It has no runtime effect. |
 | Program end *(optional)* | `WELP, THAT ABOUT DOES HER` | Optional bookend. If present, it must be the last statement; only blank lines and comments may come after it. It has no runtime effect. (The REPL also treats it as a quit command; see §4.) |
-| Variable declaration | `THIS WAS A VALUED <ident> IT REALLY TIED THE ROOM TOGETHER AS <expr>` | Declares a mutable variable in the current scope. Redeclaring a name **in the same scope** is a runtime error, checked when the declaration runs (a duplicate that never runs never fails). Shadowing in an inner scope is allowed. In the REPL, every submission shares one global scope, so redeclaring a name from an earlier submission is the same error. |
+| Variable declaration | `MARK <ident> AS <expr>` | Declares a mutable variable in the current scope. Redeclaring a name **in the same scope** is a runtime error, checked when the declaration runs (a duplicate that never runs never fails). Shadowing in an inner scope is allowed. In the REPL, every submission shares one global scope, so redeclaring a name from an earlier submission is the same error. |
 | Constant declaration | `DRAWING A LINE IN THE SAND FOR <ident> AS <expr>` | Declares an immutable binding in the current scope. Same redeclaration rules. Only the **binding** is constant: a list held in a constant can still be changed with `SLIP` or index assignment. |
 | Reassignment | `NEW SHIT HAS COME TO LIGHT FOR <ident> IT'S <expr>` | Updates the nearest enclosing mutable binding. Fails if the name is undefined or constant. See the `IT'S YOUR ROLL` special case below. |
 | Index assignment | `NEW SHIT HAS COME TO LIGHT FOR <ident>[<index>] IT'S <expr>` | Mutates the list element at an integer index (one level of indexing only in v0.1). |
@@ -186,8 +187,7 @@ statement      = varDecl | constDecl | assignment | print | ifStmt | whileStmt
                | forEach | funcDecl | return | tryStmt | throw | assert | append
                | "OVER THE LINE" | "NEXT FRAME" | callStmt ;
 
-varDecl        = "THIS WAS A VALUED" , IDENT ,
-                 "IT REALLY TIED THE ROOM TOGETHER AS" , expression ;
+varDecl        = "MARK" , IDENT , "AS" , expression ;
 constDecl      = "DRAWING A LINE IN THE SAND FOR" , IDENT , "AS" , expression ;
 assignment     = "NEW SHIT HAS COME TO LIGHT FOR" , IDENT , [ index ] ,
                  ( "IT'S" , expression
@@ -426,7 +426,7 @@ THIS STORY I'M ABOUT TO UNFOLD
 
 REM A function to run FizzBuzz Lebowski-style
 THIS IS WHAT HAPPENS WHEN YOU fizzbuzz(limit)
-    THIS WAS A VALUED n IT REALLY TIED THE ROOM TOGETHER AS 1
+    MARK n AS 1
 
     KEEP ROLLING WHILE n AT MOST DRAWS AS MUCH WATER AS limit
         AM I WRONG THAT (n MODULO 15) IS 0
@@ -458,7 +458,7 @@ Small programs with agreed results, so every step works toward the same behavior
 THIS IS WHAT HAPPENS WHEN YOU f(n)
     THROWING ROCKS TONIGHT n TIMES 10
 SHUT THE FUCK UP DONNY
-THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 0
+MARK x AS 0
 NEW SHIT HAS COME TO LIGHT FOR x IT'S YOUR ROLL f(1) PLUS 2
 I'LL TELL YOU WHAT I'M BLATHERING ABOUT x
 ```
@@ -467,8 +467,8 @@ I'LL TELL YOU WHAT I'M BLATHERING ABOUT x
 
 ```text
 NOTHING IS FUCKED HERE
-    THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 1
-    THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 2
+    MARK x AS 1
+    MARK x AS 2
 THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err
     I'LL TELL YOU WHAT I'M BLATHERING ABOUT err
 SHUT THE FUCK UP DONNY

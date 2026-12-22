@@ -108,7 +108,7 @@ public partial class InterpreterTests
     [Fact]
     public void Parameters_CannotBeRedeclaredDirectlyInTheBody()
     {
-        AssertFails([Function + "f(a)", Var("a", "2"), End, "f(1)"], Redeclared("a"), (2, "THIS WAS A VALUED ".Length + 1));
+        AssertFails([Function + "f(a)", Var("a", "2"), End, "f(1)"], Redeclared("a"), (2, "MARK ".Length + 1));
         AssertPrints([Function + "f(a)", If + "FAR OUT", Var("a", "2"), Print + "a", End, Print + "a", End, "f(1)"], "2", "1");
     }
 

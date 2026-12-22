@@ -111,7 +111,7 @@ public sealed class EndToEndExampleTests : IDisposable
             "THIS IS WHAT HAPPENS WHEN YOU f(n)\n"
             + "    THROWING ROCKS TONIGHT n TIMES 10\n"
             + "SHUT THE FUCK UP DONNY\n"
-            + "THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 0\n"
+            + "MARK x AS 0\n"
             + "NEW SHIT HAS COME TO LIGHT FOR x IT'S YOUR ROLL f(1) PLUS 2\n"
             + Print + "x\n";
 
@@ -124,8 +124,8 @@ public sealed class EndToEndExampleTests : IDisposable
     {
         const string source =
             "NOTHING IS FUCKED HERE\n"
-            + "    THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 1\n"
-            + "    THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS 2\n"
+            + "    MARK x AS 1\n"
+            + "    MARK x AS 2\n"
             + "THE GODDAMN PLANE HAS CRASHED INTO THE MOUNTAIN AS err\n"
             + "    " + Print + "err\n"
             + "SHUT THE FUCK UP DONNY\n";

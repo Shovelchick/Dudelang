@@ -29,8 +29,8 @@ public sealed class StackHeadroomTests(ITestOutputHelper output)
             + "THROWING ROCKS TONIGHT " + wrap + "down(n MINUS 1)\nSHUT THE FUCK UP DONNY\n" + Print + "down(511)";
 
     private static string Deep(string name) =>
-        $"THIS WAS A VALUED {name} IT REALLY TIED THE ROOM TOGETHER AS []\n"
-            + $"THIS WAS A VALUED {name}i IT REALLY TIED THE ROOM TOGETHER AS 1\n"
+        $"MARK {name} AS []\n"
+            + $"MARK {name}i AS 1\n"
             + $"KEEP ROLLING WHILE {name}i < 128\n"
             + $"NEW SHIT HAS COME TO LIGHT FOR {name} IT'S [{name}]\n"
             + $"NEW SHIT HAS COME TO LIGHT FOR {name}i IT'S {name}i PLUS 1\n"
@@ -43,7 +43,7 @@ public sealed class StackHeadroomTests(ITestOutputHelper output)
         ["256 NOT"] = Print + Repeat("NOT ", 256) + "BUMMER",
         ["256 unary minuses"] = Print + Repeat("- ", 256) + "1",
         ["256 lists"] = Print + "STRANDS(" + Repeat("[", 255) + "1" + Repeat("]", 255) + ")",
-        ["256 indexes"] = "THIS WAS A VALUED x IT REALLY TIED THE ROOM TOGETHER AS [0]\n" + Print + Repeat("x[", 256) + "0" + Repeat("]", 256),
+        ["256 indexes"] = "MARK x AS [0]\n" + Print + Repeat("x[", 256) + "0" + Repeat("]", 256),
         ["256 argument lists"] = "THIS IS WHAT HAPPENS WHEN YOU f(a)\nTHROWING ROCKS TONIGHT a\nSHUT THE FUCK UP DONNY\n"
             + Print + Repeat("f(", 256) + "1" + Repeat(")", 256),
         ["256 blocks"] = Repeat("AM I WRONG THAT FAR OUT\n", 256) + Print + "1\n" + Repeat("SHUT THE FUCK UP DONNY\n", 256),
